@@ -95,14 +95,67 @@ Các bộ ước lượng tuân theo giao diện scikit-learn (`fit`, `predict`,
 pytest -q                                  # 36 unit test, vài giây
 python -m experiments.theory_checks        # kiểm tra số cho các định lý và mệnh đề
 python -m experiments.smoke_test           # CCK so với SVM, XGBoost, LightGBM, Random Forest (khoảng 4 phút, 4 nhân)
-python -m experiments.ablation             # các biến thể của CCK (khoảng 15 phút)
-python -m experiments.gp_reference         # mốc tham chiếu Gaussian process ARD (khoảng 30 phút)
+python -m experiments.ablation             # các biến thể của CCK (khoảng 11 phút)
+python -m experiments.gp_reference         # mốc tham chiếu Gaussian process ARD (khoảng 35 phút)
 python -m experiments.smoke_test --datasets steps wine --seeds 0 --tag quick   # chạy nhanh một phần
 ```
 
 Cấu hình (seed, tỉ lệ chia, lưới của baseline) nằm trong [experiments/config.json](experiments/config.json). Mọi phương pháp dùng chung một phép chia train/test cho mỗi seed. Mọi lựa chọn siêu tham số chỉ dùng phần train. Dữ liệu là dữ liệu tổng hợp hoặc dữ liệu công khai đi kèm các gói scikit-learn, ISLP và river, nên không cần mạng khi chạy.
 
-<!--RESULTS-->
+## Kết quả ban đầu
+
+Smoke test trên CPU, 20 bộ dữ liệu nhỏ (n train từ 124 tới 1400), 3 seed, cùng phép chia 70/30 cho mọi phương pháp. CCK chạy với cấu hình mặc định, không chỉnh. Điểm thấp hơn là tốt hơn, số in đậm là tốt nhất trên dòng. Bộ có dấu (P) đã được dùng trong lúc thiết kế thuật toán nên kết quả trên đó lạc quan hơn thực tế.
+
+Hồi quy, nRMSE (RMSE chia độ lệch chuẩn của nhãn train):
+
+| Bộ dữ liệu | CCK | SVM | XGBoost | LightGBM | Random Forest |
+|---|---:|---:|---:|---:|---:|
+| friedman1 (P) | **0.2262** | 0.2697 | 0.2554 | 0.2517 | 0.3678 |
+| friedman2 | 0.3006 | **0.2979** | 0.3264 | 0.3290 | 0.3192 |
+| friedman3 | **0.3252** | 0.4055 | 0.3562 | 0.3584 | 0.3664 |
+| steps (P) | 0.2807 | 0.5425 | 0.2874 | 0.2912 | **0.2754** |
+| diabetes (P) | 0.7373 | **0.7081** | 0.7941 | 0.7780 | 0.7630 |
+| auto\_mpg (P) | **0.3515** | 0.3685 | 0.3672 | 0.3627 | 0.3624 |
+| carseats | 0.4128 | **0.4004** | 0.5106 | 0.4933 | 0.5459 |
+| college | 0.4308 | **0.4191** | 0.4235 | 0.4228 | 0.4256 |
+| credit | **0.1159** | 0.1475 | 0.1901 | 0.1981 | 0.2302 |
+| hitters | 0.5050 | 0.5567 | **0.4693** | 0.5444 | 0.4834 |
+| wage | 0.8163 | **0.7965** | 0.8572 | 0.8342 | 0.8808 |
+| bikeshare | **0.2641** | 0.6735 | 0.2765 | 0.2774 | 0.3294 |
+
+Phân loại, tỉ lệ lỗi:
+
+| Bộ dữ liệu | CCK | SVM | XGBoost | LightGBM | Random Forest |
+|---|---:|---:|---:|---:|---:|
+| checkerboard (P) | **0.0919** | 0.5000 | 0.1526 | 0.1674 | 0.3756 |
+| breast\_cancer | 0.0409 | **0.0312** | 0.0370 | 0.0429 | 0.0390 |
+| wine (P) | 0.0247 | 0.0062 | 0.0123 | 0.0062 | **0.0000** |
+| digits | 0.0222 | **0.0191** | 0.0302 | 0.0259 | 0.0290 |
+| orange\_juice | **0.1693** | 0.1724 | 0.1994 | 0.1931 | 0.2077 |
+| phishing (P) | **0.0738** | 0.0809 | 0.0836 | 0.0889 | 0.0800 |
+| segment | 0.0267 | 0.0372 | **0.0261** | 0.0267 | 0.0289 |
+| banana | 0.0944 | **0.0833** | 0.1106 | 0.1056 | 0.1044 |
+
+Hạng trung bình (1 là tốt nhất) và số bộ dữ liệu CCK tốt hơn / bằng / kém hơn từng baseline:
+
+| Nhóm | CCK | SVM | XGBoost | LightGBM | Random Forest | so với SVM | so với XGBoost | so với LightGBM | so với Random Forest |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Cả 20 bộ | 2.08 | 2.83 | 3.25 | 3.40 | 3.45 | 11 / 0 / 9 | 15 / 0 / 5 | 17 / 1 / 2 | 15 / 0 / 5 |
+| 7 bộ phát triển | 1.86 | 3.64 | 3.57 | 3.36 | 2.57 | 5 / 0 / 2 | 6 / 0 / 1 | 6 / 0 / 1 | 5 / 0 / 2 |
+| 13 bộ giữ lại | 2.19 | 2.38 | 3.08 | 3.42 | 3.92 | 6 / 0 / 7 | 9 / 0 / 4 | 11 / 1 / 1 | 10 / 0 / 3 |
+
+**Đọc các con số này thế nào** (phân tích đầy đủ ở mục 11, 12 và 15 của [báo cáo](docs/REPORT.md)):
+
+* CCK có hạng trung bình tốt nhất trong năm phương pháp, nhưng trên 13 trong 20 bộ khoảng cách giữa CCK và baseline tốt nhất nhỏ hơn một độ lệch chuẩn giữa các seed. CCK hơn rõ trên 5 bộ có đặc trưng thừa, tương tác hoặc ngưỡng (checkerboard, friedman1, friedman3, credit, bikeshare).
+* **CCK thua** baseline tốt nhất trên 12 trong 20 bộ, rõ nhất ở breast\_cancer, digits, banana, hitters và wine. Trên 13 bộ giữ lại, SVM với một lưới nhỏ thắng CCK trên 7 bộ.
+* **Thứ hạng tốt chủ yếu không đến từ cơ chế mới.** Biến thể không học metric (`metric="uniform"`, chỉ gồm các thành phần đã biết) đạt hạng trung bình 1.88 so với cùng bốn baseline. Bước học độ đo cắt giúp nhiều ở vài bộ (checkerboard từ 0.42 xuống 0.09, steps từ 0.36 xuống 0.28) và làm hại nhẹ ở 8 bộ khác (digits từ 0.014 lên 0.022).
+* **Gaussian process ARD chuẩn chính xác hơn CCK** trên 8 trong 12 bộ hồi quy. CCK chỉ hơn rõ trên hàm có ngưỡng, và huấn luyện nhanh hơn khoảng 24 lần.
+* Một trọng số cho mỗi ngưỡng (`cut`) không hơn một trọng số cho mỗi đặc trưng (`feature`): tốt hơn trên 8 bộ, kém hơn trên 10 bộ.
+* Giảm chấn, lặp nhiều vòng và dùng cặp gần nhau đều cần thiết, đúng như lý thuyết dự đoán: bỏ mỗi thứ làm kết quả xấu đi trên 16 trong 20 bộ.
+* Thời gian huấn luyện của CCK là 1.8 tới 3.6 giây khi có 1050 tới 1400 điểm train, chậm hơn các baseline từ vài lần tới hơn mười lần ở cỡ dữ liệu đó, và tăng bậc ba theo số điểm.
+* Không chạy CatBoost. Dữ liệu lấy từ các gói Python vì máy chủ OpenML và UCI không truy cập được từ môi trường chạy thử.
+
+**Kết luận ngắn.** Cơ chế hoạt động đúng như phần toán mô tả và có ích ở một chế độ hẹp (ít đặc trưng có ích, có ngưỡng và tương tác, dữ liệu nhỏ). Chưa có bằng chứng rằng nó cạnh tranh được với XGBoost, LightGBM hay CatBoost nói chung, và chưa đủ cơ sở cho một bài báo ở hội nghị hạng đầu.
 
 ## Cấu trúc thư mục
 

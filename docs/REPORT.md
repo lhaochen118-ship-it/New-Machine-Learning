@@ -436,3 +436,492 @@ Ký hiệu $`n`$ số điểm (sau khi lấy mẫu con, tối đa 4000), $`d`$ s
 
 Tổng thể chi phí huấn luyện là bậc ba theo $`n`$ như mọi phương pháp kernel chính xác, với hằng số khoảng 8 lần một phân rã Cholesky. Phần học metric là bậc hai theo $`n`$ và rẻ hơn phần kriging khi $`n`$ từ khoảng 1000 trở lên. So với Gaussian process ARD khớp bằng hợp lý biên (hàng chục tới hàng trăm phân rã $`O(n^3)`$), CCK dùng số phân rã cố định và nhỏ. Với $`n`$ lớn hơn vài nghìn, bản hiện tại chỉ dùng tập con dữ liệu, đây là hạn chế chính về quy mô.
 
+## 10. Thiết kế thực nghiệm
+
+Mục tiêu của thực nghiệm là smoke test: kiểm tra thuật toán chạy đúng, xem nó có tín hiệu tích cực ở chế độ nào và thua ở đâu. Đây không phải benchmark và không đủ để kết luận về thứ hạng giữa các phương pháp.
+
+**Môi trường.** Máy 4 nhân CPU, 15 GB RAM, không GPU. Python 3.13, NumPy 2.5.3, SciPy 1.18.1, scikit-learn 1.10.0, XGBoost 3.4.1, LightGBM 4.7.0.
+
+**Dữ liệu.** 20 bộ, 12 hồi quy và 8 phân loại. Máy chủ tải dữ liệu của OpenML và UCI không truy cập được từ môi trường làm việc, nên tôi dùng dữ liệu tổng hợp và các bộ dữ liệu công khai đi kèm ba gói Python (scikit-learn, ISLP, river). Nhiều bộ trong số đó là dữ liệu kinh điển của UCI (diabetes, breast cancer Wisconsin, wine, digits, Auto MPG, image segmentation, phishing). Cột phân loại được mã hóa one-hot, dòng thiếu giá trị bị bỏ, bảng lớn hơn 2000 dòng được lấy mẫu con một lần với seed cố định.
+
+| Bộ dữ liệu | Nguồn | Bài toán | $`n`$ | $`d`$ | Nhóm |
+|---|---|---|---:|---:|---|
+| friedman1 | tổng hợp (scikit-learn), 5 trong 10 đặc trưng có ích | hồi quy | 1500 | 10 | phát triển |
+| friedman2 | tổng hợp, thêm nhiễu 30% độ lệch chuẩn | hồi quy | 1500 | 4 | giữ lại |
+| friedman3 | tổng hợp, thêm nhiễu 30% độ lệch chuẩn | hồi quy | 1500 | 4 | giữ lại |
+| steps | tổng hợp, hàm bậc thang có tương tác, 3 trong 8 đặc trưng có ích | hồi quy | 1500 | 8 | phát triển |
+| diabetes | scikit-learn | hồi quy | 442 | 10 | phát triển |
+| auto_mpg | ISLP (Auto) | hồi quy | 392 | 9 | phát triển |
+| carseats | ISLP | hồi quy | 400 | 14 | giữ lại |
+| college | ISLP (mục tiêu Outstate) | hồi quy | 777 | 18 | giữ lại |
+| credit | ISLP (mục tiêu Balance) | hồi quy | 400 | 15 | giữ lại |
+| hitters | ISLP (log Salary) | hồi quy | 263 | 22 | giữ lại |
+| wage | ISLP, lấy mẫu con | hồi quy | 2000 | 22 | giữ lại |
+| bikeshare | ISLP (log1p bikers), lấy mẫu con | hồi quy | 2000 | 25 | giữ lại |
+| checkerboard | tổng hợp, bàn cờ 4x4 trên 2 trong 8 đặc trưng, 5% nhãn nhiễu | phân loại, 2 lớp | 1500 | 8 | phát triển |
+| breast_cancer | scikit-learn | phân loại, 2 lớp | 569 | 30 | giữ lại |
+| wine | scikit-learn | phân loại, 3 lớp | 178 | 13 | phát triển |
+| digits | scikit-learn | phân loại, 10 lớp | 1797 | 64 | giữ lại |
+| orange_juice | ISLP (OJ) | phân loại, 2 lớp | 1070 | 18 | giữ lại |
+| phishing | river | phân loại, 2 lớp | 1250 | 9 | phát triển |
+| segment | river, lấy mẫu con | phân loại, 7 lớp | 2000 | 18 | giữ lại |
+| banana | river, lấy mẫu con | phân loại, 2 lớp | 2000 | 2 | giữ lại |
+
+**Nhóm phát triển và nhóm giữ lại.** Bảy bộ "phát triển" được dùng trong lúc thiết kế thuật toán (chọn giảm chấn, cách hiệu chỉnh, giá trị mặc định). Mười ba bộ "giữ lại" chỉ được chạy lần đầu sau khi thiết kế đã chốt. Kết quả được báo cáo riêng cho từng nhóm, vì kết quả trên nhóm phát triển lạc quan hơn thực tế.
+
+**Giao thức.** Với mỗi bộ dữ liệu và mỗi seed (0, 1, 2), một phép chia 70/30 (phân tầng theo lớp với phân loại) được dùng chung cho mọi phương pháp. Không có gì được khớp trên phần test: chuẩn hóa cho SVM nằm trong pipeline, mọi lựa chọn siêu tham số chỉ dùng phần train.
+
+**Thước đo.** Hồi quy: nRMSE = RMSE chia độ lệch chuẩn của nhãn train (0 là hoàn hảo, 1 là ngang với dự đoán hằng). Phân loại: tỉ lệ lỗi. Thời gian huấn luyện (gồm cả phần chọn siêu tham số của từng phương pháp) và thời gian dự đoán trên phần test, theo đồng hồ treo tường.
+
+**Phương pháp và cấu hình.** Mỗi phương pháp có một bộ cấu hình nhỏ, chọn theo nguyên tắc chứ không dò rộng.
+
+| Phương pháp | Cấu hình |
+|---|---|
+| CCK | Mặc định, không chỉnh: `metric="cut"`, 8 ô, 12 láng giềng, 4 vòng |
+| SVM (RBF) | Chuẩn hóa đặc trưng (và nhãn với hồi quy); lưới $`C \in \{1, 10, 100\}`$, $`\gamma \in \{0.3, 1, 3\}/d`$, chọn bằng cross-validation 3 phần trong train |
+| XGBoost | Tốt nhất trong 2 cấu hình theo cross-validation 3 phần: mặc định của thư viện; hoặc 500 cây, tốc độ học 0.05, độ sâu 4, lấy mẫu dòng và cột 0.8 |
+| LightGBM | Tốt nhất trong 2 cấu hình: mặc định; hoặc 500 cây, tốc độ học 0.03, 15 lá, ít nhất 10 mẫu mỗi lá, lấy mẫu dòng và cột 0.8 |
+| Random Forest | 500 cây, còn lại mặc định |
+
+CatBoost không được chạy.
+
+**Ablation.** Bảy biến thể của CCK trên cùng các phép chia: `cut` (mặc định), `feature`, `uniform`, `auto`, `undamped` (bỏ giảm chấn), `one_round` (một vòng), `random_pairs` (cặp ngẫu nhiên thay cho cặp gần).
+
+**Mốc tham chiếu trong cùng họ mô hình.** Gaussian process với kernel Matérn ARD (một thang cho mỗi đặc trưng) khớp bằng cực đại hợp lý biên của scikit-learn, với độ trơn 1/2 (cùng độ trơn với kernel của CCK) và 5/2, trên 12 bộ hồi quy. Đây không phải baseline bắt buộc. Nó trả lời câu hỏi: bước học metric lồi của CCK được và mất gì so với cách học metric tiêu chuẩn.
+
+**Ghi chú về thứ tự công việc.** Sau lần chạy đầy đủ đầu tiên, tôi sửa luật chọn láng giềng khi bằng khoảng cách (mục 6.2) vì một unit test về tính bất biến với biến đổi giảm bị sai, rồi chạy lại toàn bộ. Quyết định sửa dựa trên unit test, không dựa trên kết quả so sánh. Sau khi sửa, điểm trung bình của CCK thay đổi không quá 3% tương đối trên 19 bộ, và trên wine đổi từ 0.031 xuống 0.025 (một mẫu test); hạng trung bình và số bộ dữ liệu hơn kém so với từng baseline không đổi. Mọi con số trong báo cáo là của mã cuối cùng. Riêng hai cột GP ở mục 11.6 được chạy một lần, với 2 luồng BLAS và một phần song song với lần chạy ablation, nên thời gian của GP chỉ đúng về bậc độ lớn.
+
+**Những điều không làm.** Không có dữ liệu lớn ($`n`$ train không quá 1400), không có dữ liệu số chiều rất cao, không dò siêu tham số rộng cho baseline, không kiểm định thống kê (chỉ 3 seed), không so với CatBoost hay mạng nơ-ron cho dữ liệu bảng.
+
+## 11. Kết quả smoke test
+
+Mọi con số dưới đây được sinh trực tiếp từ các tệp trong `experiments/results/` của mã cuối cùng. Điểm thấp hơn là tốt hơn. Số in đậm là trung bình tốt nhất trên dòng. Dấu ± là độ lệch chuẩn giữa 3 seed. Bộ dữ liệu có dấu (P) thuộc nhóm phát triển.
+
+### 11.1 Hồi quy (nRMSE)
+
+| Bộ dữ liệu | n train | d | CCK | SVM | XGBoost | LightGBM | Random Forest |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| friedman1 (P) | 1050 | 10 | **0.2262** ± 0.0104 | 0.2697 ± 0.0148 | 0.2554 ± 0.0101 | 0.2517 ± 0.0146 | 0.3678 ± 0.0187 |
+| friedman2 | 1050 | 4 | 0.3006 ± 0.0029 | **0.2979** ± 0.0036 | 0.3264 ± 0.0031 | 0.3290 ± 0.0054 | 0.3192 ± 0.0107 |
+| friedman3 | 1050 | 4 | **0.3252** ± 0.0100 | 0.4055 ± 0.0060 | 0.3562 ± 0.0095 | 0.3584 ± 0.0136 | 0.3664 ± 0.0277 |
+| steps (P) | 1050 | 8 | 0.2807 ± 0.0049 | 0.5425 ± 0.0309 | 0.2874 ± 0.0135 | 0.2912 ± 0.0089 | **0.2754** ± 0.0127 |
+| diabetes (P) | 309 | 10 | 0.7373 ± 0.0408 | **0.7081** ± 0.0236 | 0.7941 ± 0.0152 | 0.7780 ± 0.0093 | 0.7630 ± 0.0124 |
+| auto\_mpg (P) | 274 | 9 | **0.3515** ± 0.0567 | 0.3685 ± 0.0700 | 0.3672 ± 0.0637 | 0.3627 ± 0.0719 | 0.3624 ± 0.0611 |
+| carseats | 280 | 14 | 0.4128 ± 0.0143 | **0.4004** ± 0.0054 | 0.5106 ± 0.0572 | 0.4933 ± 0.0329 | 0.5459 ± 0.0499 |
+| college | 543 | 18 | 0.4308 ± 0.0105 | **0.4191** ± 0.0053 | 0.4235 ± 0.0106 | 0.4228 ± 0.0106 | 0.4256 ± 0.0112 |
+| credit | 280 | 15 | **0.1159** ± 0.0280 | 0.1475 ± 0.0144 | 0.1901 ± 0.0304 | 0.1981 ± 0.0200 | 0.2302 ± 0.0294 |
+| hitters | 184 | 22 | 0.5050 ± 0.0239 | 0.5567 ± 0.0502 | **0.4693** ± 0.0535 | 0.5444 ± 0.0329 | 0.4834 ± 0.0527 |
+| wage | 1400 | 22 | 0.8163 ± 0.0373 | **0.7965** ± 0.0538 | 0.8572 ± 0.0187 | 0.8342 ± 0.0225 | 0.8808 ± 0.0303 |
+| bikeshare | 1400 | 25 | **0.2641** ± 0.0071 | 0.6735 ± 0.0436 | 0.2765 ± 0.0109 | 0.2774 ± 0.0066 | 0.3294 ± 0.0210 |
+
+### 11.2 Phân loại (tỉ lệ lỗi)
+
+| Bộ dữ liệu | n train | d | CCK | SVM | XGBoost | LightGBM | Random Forest |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| checkerboard (P) | 1050 | 8 | **0.0919** ± 0.0013 | 0.5000 ± 0.0156 | 0.1526 ± 0.0318 | 0.1674 ± 0.0495 | 0.3756 ± 0.0097 |
+| breast\_cancer | 398 | 30 | 0.0409 ± 0.0058 | **0.0312** ± 0.0068 | 0.0370 ± 0.0089 | 0.0429 ± 0.0089 | 0.0390 ± 0.0089 |
+| wine (P) | 124 | 13 | 0.0247 ± 0.0283 | 0.0062 ± 0.0107 | 0.0123 ± 0.0107 | 0.0062 ± 0.0107 | **0.0000** ± 0.0000 |
+| digits | 1257 | 64 | 0.0222 ± 0.0032 | **0.0191** ± 0.0047 | 0.0302 ± 0.0039 | 0.0259 ± 0.0081 | 0.0290 ± 0.0043 |
+| orange\_juice | 749 | 18 | **0.1693** ± 0.0188 | 0.1724 ± 0.0177 | 0.1994 ± 0.0112 | 0.1931 ± 0.0054 | 0.2077 ± 0.0118 |
+| phishing (P) | 875 | 9 | **0.0738** ± 0.0067 | 0.0809 ± 0.0031 | 0.0836 ± 0.0041 | 0.0889 ± 0.0041 | 0.0800 ± 0.0092 |
+| segment | 1400 | 18 | 0.0267 ± 0.0050 | 0.0372 ± 0.0079 | **0.0261** ± 0.0136 | 0.0267 ± 0.0101 | 0.0289 ± 0.0082 |
+| banana | 1400 | 2 | 0.0944 ± 0.0170 | **0.0833** ± 0.0126 | 0.1106 ± 0.0121 | 0.1056 ± 0.0067 | 0.1044 ± 0.0200 |
+
+### 11.3 Tổng hợp
+
+**Hạng trung bình** (1 là tốt nhất, xếp theo điểm trung bình trên từng bộ dữ liệu):
+
+| Nhóm | Số bộ | CCK | SVM | XGBoost | LightGBM | Random Forest |
+|---|---:|---:|---:|---:|---:|---:|
+| Cả 20 bộ | 20 | 2.08 | 2.83 | 3.25 | 3.40 | 3.45 |
+| 7 bộ phát triển | 7 | 1.86 | 3.64 | 3.57 | 3.36 | 2.57 |
+| 13 bộ giữ lại | 13 | 2.19 | 2.38 | 3.08 | 3.42 | 3.92 |
+
+**CCK so với từng baseline** (số bộ dữ liệu mà điểm trung bình của CCK tốt hơn / bằng / kém hơn):
+
+| Nhóm | SVM | XGBoost | LightGBM | Random Forest |
+|---|---:|---:|---:|---:|
+| Cả 20 bộ | 11 / 0 / 9 | 15 / 0 / 5 | 17 / 1 / 2 | 15 / 0 / 5 |
+| 7 bộ phát triển | 5 / 0 / 2 | 6 / 0 / 1 | 6 / 0 / 1 | 5 / 0 / 2 |
+| 13 bộ giữ lại | 6 / 0 / 7 | 9 / 0 / 4 | 11 / 1 / 1 | 10 / 0 / 3 |
+
+**CCK so với baseline tốt nhất trên từng bộ dữ liệu.** Tỉ số lớn hơn 1 nghĩa là CCK kém hơn. Cột cuối là hiệu số tính theo độ lệch chuẩn giữa các seed (lấy giá trị lớn hơn trong hai phương pháp), để thấy khác biệt nào nằm trong mức nhiễu.
+
+| Bộ dữ liệu | Baseline tốt nhất | Điểm của nó | CCK | Tỉ số | Hiệu số / độ lệch chuẩn |
+|---|---|---:|---:|---:|---:|
+| checkerboard (P) | XGBoost | 0.1526 | 0.0919 | 0.60 | -1.9 |
+| credit | SVM | 0.1475 | 0.1159 | 0.79 | -1.1 |
+| friedman1 (P) | LightGBM | 0.2517 | 0.2262 | 0.90 | -1.8 |
+| friedman3 | XGBoost | 0.3562 | 0.3252 | 0.91 | -3.1 |
+| phishing (P) | Random Forest | 0.0800 | 0.0738 | 0.92 | -0.7 |
+| bikeshare | XGBoost | 0.2765 | 0.2641 | 0.96 | -1.1 |
+| auto\_mpg (P) | Random Forest | 0.3624 | 0.3515 | 0.97 | -0.2 |
+| orange\_juice | SVM | 0.1724 | 0.1693 | 0.98 | -0.2 |
+| friedman2 | SVM | 0.2979 | 0.3006 | 1.01 | +0.7 |
+| steps (P) | Random Forest | 0.2754 | 0.2807 | 1.02 | +0.4 |
+| segment | XGBoost | 0.0261 | 0.0267 | 1.02 | +0.0 |
+| wage | SVM | 0.7965 | 0.8163 | 1.02 | +0.4 |
+| college | SVM | 0.4191 | 0.4308 | 1.03 | +1.1 |
+| carseats | SVM | 0.4004 | 0.4128 | 1.03 | +0.9 |
+| diabetes (P) | SVM | 0.7081 | 0.7373 | 1.04 | +0.7 |
+| hitters | XGBoost | 0.4693 | 0.5050 | 1.08 | +0.7 |
+| banana | SVM | 0.0833 | 0.0944 | 1.13 | +0.7 |
+| digits | SVM | 0.0191 | 0.0222 | 1.16 | +0.7 |
+| breast\_cancer | SVM | 0.0312 | 0.0409 | 1.31 | +1.4 |
+| wine (P) | Random Forest | 0.0000 | 0.0247 | không xác định | +0.9 |
+
+CCK có điểm trung bình tốt hơn mọi baseline trên 8 trong 20 bộ dữ liệu, và kém baseline tốt nhất trên 12 bộ còn lại.
+
+Trung bình nhân của tỉ số trên 19 bộ có tỉ số xác định: 0.983.
+
+**Cấu hình booster được chọn** bằng cross-validation trong train (số lần trên 60 lần khớp): XGBoost: `default` 12, `slow_shallow` 48; LightGBM: `default` 18, `slow_small` 42.
+
+### 11.4 Thời gian
+
+Giây, trung bình trên 3 seed, 4 nhân CPU. Thời gian huấn luyện gồm cả phần chọn siêu tham số của từng phương pháp (leave-one-out của CCK, lưới của SVM, hai cấu hình của booster).
+
+| Bộ dữ liệu | n train | CCK huấn luyện | dự đoán | SVM huấn luyện | dự đoán | XGBoost huấn luyện | dự đoán | LightGBM huấn luyện | dự đoán | Random Forest huấn luyện | dự đoán |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| friedman1 | 1050 | 2.35 | 0.009 | 1.15 | 0.009 | 0.69 | 0.001 | 0.58 | 0.004 | 0.60 | 0.085 |
+| friedman2 | 1050 | 1.91 | 0.003 | 0.93 | 0.009 | 0.52 | 0.001 | 0.45 | 0.001 | 0.49 | 0.089 |
+| friedman3 | 1050 | 1.86 | 0.005 | 1.07 | 0.008 | 0.48 | 0.002 | 0.49 | 0.003 | 0.48 | 0.089 |
+| steps | 1050 | 1.81 | 0.007 | 0.66 | 0.009 | 0.60 | 0.001 | 0.50 | 0.002 | 0.60 | 0.089 |
+| diabetes | 309 | 0.21 | 0.001 | 0.14 | 0.001 | 0.46 | 0.001 | 0.30 | 0.001 | 0.41 | 0.082 |
+| auto\_mpg | 274 | 0.08 | 0.001 | 0.15 | 0.001 | 0.41 | 0.001 | 0.30 | 0.002 | 0.41 | 0.078 |
+| carseats | 280 | 0.16 | 0.001 | 0.13 | 0.001 | 0.40 | 0.001 | 0.34 | 0.002 | 0.42 | 0.086 |
+| college | 543 | 0.39 | 0.002 | 0.22 | 0.004 | 0.71 | 0.001 | 0.60 | 0.002 | 0.50 | 0.085 |
+| credit | 280 | 0.08 | 0.001 | 0.13 | 0.001 | 0.44 | 0.001 | 0.37 | 0.002 | 0.42 | 0.093 |
+| hitters | 184 | 0.16 | 0.001 | 0.13 | 0.001 | 0.55 | 0.002 | 0.24 | 0.001 | 0.44 | 0.093 |
+| wage | 1400 | 2.67 | 0.013 | 0.71 | 0.026 | 0.44 | 0.003 | 0.58 | 0.004 | 0.52 | 0.092 |
+| bikeshare | 1400 | 3.06 | 0.011 | 0.81 | 0.028 | 0.56 | 0.002 | 0.65 | 0.004 | 0.68 | 0.104 |
+| checkerboard | 1050 | 2.39 | 0.004 | 0.36 | 0.010 | 0.52 | 0.001 | 0.56 | 0.003 | 0.79 | 0.096 |
+| breast\_cancer | 398 | 0.27 | 0.002 | 0.13 | 0.001 | 0.37 | 0.001 | 0.51 | 0.002 | 0.57 | 0.075 |
+| wine | 124 | 0.14 | 0.001 | 0.10 | 0.000 | 0.43 | 0.001 | 0.51 | 0.002 | 0.61 | 0.079 |
+| digits | 1257 | 3.61 | 0.023 | 0.35 | 0.013 | 3.41 | 0.007 | 4.94 | 0.036 | 0.89 | 0.110 |
+| orange\_juice | 749 | 1.43 | 0.003 | 0.17 | 0.004 | 0.42 | 0.001 | 0.57 | 0.003 | 0.72 | 0.085 |
+| phishing | 875 | 1.51 | 0.004 | 0.17 | 0.003 | 0.45 | 0.002 | 0.46 | 0.002 | 0.83 | 0.106 |
+| segment | 1400 | 3.19 | 0.013 | 0.24 | 0.007 | 2.54 | 0.003 | 3.76 | 0.022 | 0.88 | 0.099 |
+| banana | 1400 | 3.08 | 0.008 | 0.21 | 0.005 | 0.40 | 0.001 | 0.60 | 0.003 | 0.82 | 0.096 |
+
+### 11.5 Ablation
+
+Bảy biến thể của CCK trên cùng các phép chia. `cut` là mặc định (một trọng số cho mỗi ô hạng), `feature` học một trọng số cho mỗi đặc trưng, `uniform` không học metric, `auto` chọn một trong ba bằng cross-validation, `undamped` bỏ giảm chấn, `one_round` chỉ lặp một vòng, `random_pairs` dùng cặp ngẫu nhiên thay cho cặp gần nhau.
+
+| Bộ dữ liệu | `cut` | `feature` | `uniform` | `auto` | `undamped` | `one_round` | `random_pairs` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| friedman1 | 0.2262 | **0.2160** | 0.2538 | **0.2160** | 0.2526 | 0.2425 | 0.3075 |
+| friedman2 | 0.3006 | **0.2982** | 0.3090 | **0.2982** | 0.3007 | 0.3017 | 0.3232 |
+| friedman3 | **0.3252** | 0.3368 | 0.3551 | 0.3272 | 0.3278 | 0.3392 | 0.4147 |
+| steps | **0.2807** | 0.3092 | 0.3648 | **0.2807** | 0.2817 | 0.2826 | 0.3035 |
+| diabetes | 0.7373 | 0.7258 | **0.7058** | 0.7269 | 0.7409 | 0.7297 | 0.7255 |
+| auto\_mpg | **0.3515** | 0.3684 | 0.3535 | 0.3665 | 0.3616 | 0.3598 | 0.3874 |
+| carseats | **0.4128** | 0.4151 | 0.4184 | 0.4151 | 0.5073 | 0.4568 | 0.4860 |
+| college | 0.4308 | **0.4113** | 0.4181 | 0.4152 | 0.4452 | 0.4257 | 0.4462 |
+| credit | 0.1159 | **0.0964** | 0.1421 | 0.0966 | 0.2589 | 0.4144 | 0.4157 |
+| hitters | **0.5050** | 0.5607 | 0.5079 | 0.5079 | 0.5587 | 0.5141 | 0.5192 |
+| wage | 0.8163 | 0.8084 | **0.7898** | **0.7898** | 0.8704 | 0.8232 | 0.8127 |
+| bikeshare | **0.2641** | 0.2719 | 0.3069 | 0.2675 | 0.3376 | 0.3816 | 0.5257 |
+| checkerboard | 0.0919 | 0.0919 | 0.4185 | 0.0919 | **0.0874** | 0.2178 | 0.4704 |
+| breast\_cancer | **0.0409** | 0.0487 | **0.0409** | 0.0468 | **0.0409** | **0.0409** | 0.0507 |
+| wine | 0.0247 | 0.0185 | **0.0000** | 0.0185 | 0.0247 | 0.0062 | 0.0123 |
+| digits | 0.0222 | 0.0222 | **0.0142** | 0.0222 | 0.0654 | 0.0512 | 0.0167 |
+| orange\_juice | 0.1693 | 0.1734 | **0.1672** | 0.1734 | 0.1724 | 0.1713 | 0.1724 |
+| phishing | 0.0738 | 0.0729 | 0.0738 | 0.0729 | **0.0676** | 0.0782 | 0.0756 |
+| segment | 0.0267 | **0.0233** | 0.0250 | **0.0233** | 0.0350 | 0.0278 | 0.0300 |
+| banana | 0.0944 | **0.0861** | 0.0894 | **0.0861** | 0.0956 | 0.0972 | 0.1022 |
+| **Hạng trung bình** | 3.10 | 3.45 | 3.45 | 2.83 | 4.83 | 4.67 | 5.67 |
+| **Giây huấn luyện trung bình** | 1.22 | 1.16 | 1.00 | 4.18 | 1.21 | 0.99 | 1.02 |
+
+Mặc định `cut` so với từng biến thể (số bộ dữ liệu `cut` tốt hơn / bằng / kém hơn), và trung bình nhân của tỉ số điểm biến thể chia cho `cut` (lớn hơn 1 nghĩa là biến thể kém hơn; bỏ các bộ có điểm 0):
+
+| | `feature` | `uniform` | `auto` | `undamped` | `one_round` | `random_pairs` |
+|---|---:|---:|---:|---:|---:|---:|
+| `cut` tốt hơn / bằng / kém hơn | 8 / 2 / 10 | 10 / 2 / 8 | 7 / 3 / 10 | 16 / 2 / 2 | 16 / 1 / 3 | 16 / 0 / 4 |
+| Trung bình nhân của tỉ số | 0.984 | 1.094 | 0.970 | 1.153 | 1.124 | 1.226 |
+
+Biến thể `auto` chọn: `cut` 14 lần, `feature` 35 lần, `uniform` 11 lần trên 60 lần khớp.
+
+**Từng biến thể đặt cạnh bốn baseline của smoke test** (cùng phép chia). Hạng trung bình của biến thể khi xếp chung với bốn baseline (1 tới 5), và số bộ dữ liệu biến thể tốt hơn / bằng / kém hơn từng baseline. Dòng `uniform` cho biết các thành phần đã biết (tọa độ hạng, kernel mũ trên khoảng cách $`\ell_1`$, kriging thường, leave-one-out) tự chúng đạt được gì khi không có bước học metric.
+
+| Biến thể | Hạng trung bình | so với SVM | so với XGBoost | so với LightGBM | so với Random Forest |
+|---|---:|---:|---:|---:|---:|
+| `cut` | 2.08 | 11 / 0 / 9 | 15 / 0 / 5 | 17 / 1 / 2 | 15 / 0 / 5 |
+| `feature` | 2.25 | 10 / 0 / 10 | 15 / 0 / 5 | 15 / 0 / 5 | 15 / 0 / 5 |
+| `uniform` | 1.88 | 16 / 0 / 4 | 15 / 0 / 5 | 16 / 0 / 4 | 15 / 1 / 4 |
+| `auto` | 1.95 | 12 / 0 / 8 | 17 / 0 / 3 | 17 / 0 / 3 | 15 / 0 / 5 |
+| `undamped` | 2.98 | 8 / 1 / 11 | 11 / 0 / 9 | 10 / 0 / 10 | 11 / 0 / 9 |
+| `one_round` | 2.60 | 10 / 1 / 9 | 12 / 0 / 8 | 13 / 1 / 6 | 12 / 0 / 8 |
+| `random_pairs` | 3.35 | 7 / 1 / 12 | 8 / 1 / 11 | 9 / 0 / 11 | 8 / 0 / 12 |
+
+### 11.6 Mốc tham chiếu Gaussian process ARD
+
+nRMSE trên 12 bộ hồi quy, cùng phép chia và seed. Cột CCK lấy từ smoke test. Cột giây là thời gian huấn luyện trung bình.
+
+| Bộ dữ liệu | n train | d | CCK | giây | GP ARD Matérn 1/2 | giây | GP ARD Matérn 5/2 | giây |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| friedman1 | 1050 | 10 | 0.2262 ± 0.0104 | 2.4 | 0.2219 ± 0.0081 | 31.6 | **0.2000** ± 0.0068 | 13.2 |
+| friedman2 | 1050 | 4 | 0.3006 ± 0.0029 | 1.9 | 0.2991 ± 0.0052 | 6.2 | **0.2910** ± 0.0046 | 6.1 |
+| friedman3 | 1050 | 4 | 0.3252 ± 0.0100 | 1.9 | 0.3344 ± 0.0080 | 7.5 | **0.3230** ± 0.0061 | 6.7 |
+| steps | 1050 | 8 | **0.2807** ± 0.0049 | 1.8 | 0.3657 ± 0.0062 | 19.1 | 0.3682 ± 0.0033 | 23.2 |
+| diabetes | 309 | 10 | 0.7373 ± 0.0408 | 0.2 | 0.7207 ± 0.0064 | 1.2 | **0.7066** ± 0.0118 | 1.5 |
+| auto\_mpg | 274 | 9 | **0.3515** ± 0.0567 | 0.1 | 0.3598 ± 0.0552 | 1.1 | 0.3653 ± 0.0495 | 1.0 |
+| carseats | 280 | 14 | 0.4128 ± 0.0143 | 0.2 | 0.4127 ± 0.0170 | 2.0 | **0.3671** ± 0.0211 | 0.7 |
+| college | 543 | 18 | 0.4308 ± 0.0105 | 0.4 | 0.4137 ± 0.0169 | 8.6 | **0.4128** ± 0.0110 | 13.0 |
+| credit | 280 | 15 | 0.1159 ± 0.0280 | 0.1 | 0.0609 ± 0.0074 | 0.9 | **0.0351** ± 0.0055 | 1.2 |
+| hitters | 184 | 22 | 0.5050 ± 0.0239 | 0.2 | **0.4475** ± 0.0330 | 2.3 | 0.5571 ± 0.0221 | 1.4 |
+| wage | 1400 | 22 | 0.8163 ± 0.0373 | 2.7 | 0.7904 ± 0.0371 | 118.9 | **0.7902** ± 0.0344 | 86.8 |
+| bikeshare | 1400 | 25 | **0.2641** ± 0.0071 | 3.1 | 0.2725 ± 0.0067 | 152.6 | 0.2734 ± 0.0089 | 202.7 |
+
+Số bộ dữ liệu mà mỗi phương pháp có điểm trung bình tốt nhất: CCK 3, GP ARD Matérn 1/2 1, GP ARD Matérn 5/2 8.
+
+CCK so với GP ARD Matérn 1/2: tốt hơn trên 4 bộ, kém hơn trên 8 bộ, trung bình nhân của tỉ số điểm CCK chia cho điểm của nó là 1.046.
+
+CCK so với GP ARD Matérn 5/2: tốt hơn trên 4 bộ, kém hơn trên 8 bộ, trung bình nhân của tỉ số điểm CCK chia cho điểm của nó là 1.101.
+
+Hạng trung bình khi xếp chung cả bảy phương pháp trên 12 bộ hồi quy (1 là tốt nhất):
+
+| CCK | SVM | XGBoost | LightGBM | Random Forest | GP ARD Matérn 1/2 | GP ARD Matérn 5/2 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 3.25 | 4.67 | 4.92 | 5.00 | 5.25 | 2.50 | 2.42 |
+
+Tổng thời gian huấn luyện trên 36 lần khớp: CCK 44 giây, GP ARD Matérn 1/2 1056 giây, GP ARD Matérn 5/2 1073 giây.
+
+## 12. Phân tích kết quả
+
+### 12.1 CCK so với bốn baseline
+
+* **Hạng trung bình.** CCK có hạng trung bình tốt nhất trong năm phương pháp: 2.08 trên cả 20 bộ và 2.19 trên 13 bộ giữ lại. Trên nhóm giữ lại, SVM đứng sát ngay sau (2.38) và có điểm tốt hơn CCK trên 7 trong 13 bộ. So với XGBoost, LightGBM và Random Forest, CCK tốt hơn trên 9, 11 và 10 trong 13 bộ giữ lại.
+* **Phần lớn khác biệt nằm trong mức nhiễu.** Trên 13 trong 20 bộ, khoảng cách giữa CCK và baseline tốt nhất nhỏ hơn một độ lệch chuẩn giữa các seed. Trong 7 bộ còn lại, CCK hơn rõ trên 5 bộ (checkerboard, friedman1, friedman3, credit, bikeshare) và kém rõ trên 2 bộ (college, breast\_cancer). Trung bình nhân của tỉ số so với baseline tốt nhất là 0.983, tức gần như ngang.
+* **Nơi CCK hơn rõ** đều là các bài toán có cấu trúc mà cơ chế nhắm tới: nhiều đặc trưng thừa, tương tác, ngưỡng. Ba trong năm bộ đó là dữ liệu tổng hợp, và hai trong ba (checkerboard, friedman1) thuộc nhóm phát triển.
+* **SVM thất bại ở ba bộ** (checkerboard 0.50, steps 0.54, bikeshare 0.67), một phần vì lưới của SVM được giữ nhỏ. Điều này làm thứ hạng của SVM xấu đi và làm CCK trông tốt hơn so với SVM. Một lưới rộng hơn có thể thu hẹp khoảng cách ở bikeshare.
+
+### 12.2 Nơi CCK thua
+
+* CCK kém baseline tốt nhất trên 12 trong 20 bộ: breast\_cancer (0.0409 so với 0.0312 của SVM), digits (0.0222 so với 0.0191), banana (0.0944 so với 0.0833), hitters (0.5050 so với 0.4693 của XGBoost), wine (0.0247 so với 0 của Random Forest), diabetes, carseats, college, wage, steps, segment và friedman2.
+* Quy luật: SVM với kernel RBF thắng trên dữ liệu thật mà hầu hết đặc trưng đều mang tín hiệu và hàm mục tiêu trơn (college, wage, diabetes, carseats, breast\_cancer, digits, banana). Ở đó việc học một metric thưa không giúp gì, và kernel mũ thô hơn kernel RBF.
+* Trên steps, là bộ dữ liệu được dựng ra cho hàm có ngưỡng, Random Forest vẫn nhỉnh hơn CCK (0.2754 so với 0.2807).
+
+### 12.3 Thành phần nào tạo ra kết quả
+
+Đây là phần quan trọng nhất của phân tích, và nó không hoàn toàn thuận lợi cho cơ chế mới.
+
+1. **Ba thành phần mà lý thuyết nói là cần thì đúng là cần.** Bỏ giảm chấn làm kết quả xấu đi trên 16 trong 20 bộ (trung bình nhân của tỉ số 1.153), chỉ lặp một vòng xấu đi trên 16 bộ (1.124), dùng cặp ngẫu nhiên xấu đi trên 16 bộ (1.226). Ví dụ: credit từ 0.1159 lên 0.4144 khi chỉ lặp một vòng; bikeshare từ 0.2641 lên 0.5257 và checkerboard từ 0.0919 lên 0.4704 (gần mức đoán mò) khi dùng cặp ngẫu nhiên. Điều này khớp với Mệnh đề 8.6 và 8.7.
+2. **Học metric giúp nhiều ở một số bộ và làm hại nhẹ ở nhiều bộ khác.** So với `uniform` (không học), mặc định `cut` tốt hơn trên 10 bộ, bằng trên 2, kém trên 8; trung bình nhân của tỉ số là 1.094 có lợi cho `cut`. Mức lợi lớn ở checkerboard (0.4185 xuống 0.0919), steps (0.3648 xuống 0.2807), bikeshare (0.3069 xuống 0.2641), credit, friedman1, friedman3. Mức hại ở digits (0.0142 lên 0.0222), wine (0 lên 0.0247), diabetes, wage, college, banana.
+3. **Ưu thế về hạng so với bốn baseline không đến từ cơ chế mới.** Biến thể `uniform`, chỉ gồm các thành phần đã biết (tọa độ hạng, kernel mũ trên khoảng cách $`\ell_1`$, kriging thường, leave-one-out), có hạng trung bình 1.88 khi xếp chung với bốn baseline, tốt hơn mặc định `cut` (2.08). Cái mà cơ chế mới thêm vào là năm trường hợp hơn rõ ở mục 12.1: không có bước học metric thì checkerboard và bikeshare thành thua (0.4185 so với 0.1526 và 0.3069 so với 0.2765 của XGBoost), friedman1 và friedman3 thành ngang. Đổi lại, nó làm mất các trường hợp mà `uniform` lẽ ra tốt nhất (digits, wine, diabetes, wage).
+4. **Độ phân giải theo ngưỡng không hơn một trọng số cho mỗi đặc trưng.** `cut` tốt hơn `feature` trên 8 bộ, bằng trên 2, kém trên 10; trung bình nhân của tỉ số 0.984 hơi có lợi cho `feature`. `cut` hơn ở steps (0.2807 so với 0.3092), hitters, auto\_mpg, friedman3, bikeshare và kém ở credit (0.1159 so với 0.0964), college, friedman1, banana, segment. Giả thuyết C chỉ được ủng hộ trên bộ dữ liệu được dựng ra cho nó. Đây là phần mới nhất của ý tưởng và cũng là phần có ít bằng chứng thực nghiệm nhất.
+5. **Chọn họ metric bằng cross-validation (`auto`)** có hạng tốt nhất trong các biến thể (2.83, và 1.95 khi xếp với bốn baseline) nhưng tốn khoảng 3.4 lần thời gian, và vẫn chọn sai ở digits và wine, nơi `uniform` tốt nhất nhưng không được chọn.
+
+### 12.4 So với Gaussian process ARD
+
+* Trên 12 bộ hồi quy, GP ARD Matérn 5/2 có điểm trung bình tốt nhất trên 8 bộ, CCK trên 3 bộ (steps, auto\_mpg, bikeshare), GP ARD Matérn 1/2 trên 1 bộ. Khi xếp chung bảy phương pháp, hai bản GP có hạng trung bình 2.42 và 2.50, CCK 3.25, bốn baseline từ 4.67 tới 5.25.
+* Trung bình nhân của tỉ số điểm CCK chia cho GP là 1.101 (Matérn 5/2) và 1.046 (Matérn 1/2). Bản GP cùng độ trơn với CCK (Matérn 1/2) cũng tốt hơn CCK trên 8 trong 12 bộ, nên khoảng cách không chỉ do độ trơn của kernel.
+* CCK thua xa nhất ở credit (0.1159 so với 0.0351), carseats (0.4128 so với 0.3671) và friedman1 (0.2262 so với 0.2000). Một giải thích hợp lý, chưa được kiểm tra riêng: ở credit hàm mục tiêu gần tuyến tính theo vài đặc trưng ở thang gốc, và phép đổi sang hạng phá tính tuyến tính đó. Đây là cái giá của tính bất biến với biến đổi đơn điệu.
+* CCK hơn xa nhất ở steps (0.2807 so với 0.3682), là hàm có ngưỡng mà kernel trơn không biểu diễn tốt.
+* Về thời gian, CCK nhanh hơn nhiều: tổng 44 giây cho 36 lần khớp so với 1056 và 1073 giây, tức khoảng 24 lần. Ở $`n = 1400`$, $`d = 25`$ là khoảng 3 giây so với 150 tới 200 giây. Các lần chạy GP dùng 2 luồng BLAS và một phần chạy song song với việc khác, nên thời gian của GP chỉ đúng về bậc độ lớn.
+* **Kết luận thẳng:** trong cùng họ mô hình, phương pháp tiêu chuẩn chính xác hơn CCK trên phần lớn các bài hồi quy nhỏ này. Lý do để dùng CCK không phải là độ chính xác mà là tốc độ, tính lồi và tất định của bước học metric, tính bất biến với biến đổi đơn điệu, và các hàm mục tiêu có ngưỡng.
+
+### 12.5 Lý thuyết đối chiếu mô phỏng
+
+Kết quả của `experiments/theory_checks.py` (lưu ở `experiments/results/theory_checks.json`):
+
+| Kết quả | Kiểm tra | Lý thuyết | Mô phỏng |
+|---|---|---|---|
+| Định lý 8.1 | trị riêng nhỏ nhất trên 600 kernel ngẫu nhiên | không âm | $`-3.3 \times 10^{-15}`$ (sai số làm tròn) |
+| Định lý 8.2 | sai lệch lớn nhất giữa xác suất cùng ô và $`e^{-D/\ell}`$ trên 66 cặp | 0 | 0.0033 (sai số Monte Carlo cỡ 0.0025) |
+| Mệnh đề 8.6 | hệ số góc với XOR, bán kính 0.05, 0.2, 0.5, 1.0 | 1.949, 1.789, 1.427, 0.664 | 1.944, 1.791, 1.432, 0.666 |
+| Mệnh đề 8.6 | hệ số góc với cặp ngẫu nhiên | 0 | 0.000 |
+| Mệnh đề 8.7 | hệ số góc có hệ số chặn, 4 đặc trưng | 1.3714, 0.1714, 0.1714, 0 | 1.3702, 0.1690, 0.1716, 0.0038 |
+| Mệnh đề 8.7 | hệ số góc không có hệ số chặn | 0.8933, −0.7848, 1.3038, −0.3600 | 0.8908, −0.7817, 1.3035, −0.3590 |
+| Mệnh đề 8.7 | điểm bất động của phép lặp giảm chấn, $`n = 4000`$ | 1, 0.5, 0.25, 0 | 1, 0.495, 0.256, 0.009 |
+| Mệnh đề 8.5 | phần khối lượng cắt rơi vào 4 đặc trưng thừa | tiến về 0 | 4.9% ở $`n = 500`$, 2.7% ở $`n = 2000`$ |
+| Định lý 8.9 | sai phân hỗn hợp bậc hai khi $`\ell = 10^2, 10^3, 10^4, 10^5`$ | giảm như $`1/\ell`$ | 0.137, 0.0168, 0.00172, 0.000172 |
+| Mệnh đề 8.10 | thay đổi của dự đoán sau biến đổi tăng, giảm, và sau $`y \mapsto -3y + 7`$ | 0 | 0, $`3.4 \times 10^{-14}`$, $`7.1 \times 10^{-14}`$ |
+
+Các mô phỏng khớp với công thức trong sai số Monte Carlo. Chúng xác nhận phần toán của cơ chế. Chúng không cho thấy đây là cách tốt nhất để học một metric: mục 12.4 cho thấy về độ chính xác thì không phải.
+
+### 12.6 Thời gian
+
+* Với $`n`$ train từ 1050 tới 1400, CCK huấn luyện mất 1.8 tới 3.6 giây. SVM mất 0.2 tới 1.2 giây, Random Forest 0.5 tới 0.9 giây, hai booster 0.4 tới 0.7 giây trên hầu hết các bộ và 2.5 tới 4.9 giây trên hai bộ nhiều lớp (digits, segment).
+* Với $`n`$ train không quá 543, CCK mất 0.08 tới 0.39 giây, cùng bậc với các baseline. Ở hai bộ cỡ giữa (749 và 875 điểm) CCK mất khoảng 1.5 giây.
+* Dự đoán của CCK mất vài mili giây tới vài chục mili giây cho cả phần test, cùng bậc với SVM và các booster.
+* Chi phí của CCK tăng bậc ba theo $`n`$, nên khoảng cách về thời gian huấn luyện so với cây sẽ rộng nhanh khi dữ liệu lớn hơn.
+
+### 12.7 Những điều không được kết luận từ các con số này
+
+* Không kết luận CCK ngang hay hơn XGBoost, LightGBM, SVM hay Random Forest nói chung. Dữ liệu nhỏ là chế độ thuận lợi cho phương pháp kernel, baseline chỉ được chỉnh nhẹ, chỉ có 3 seed và không có kiểm định thống kê.
+* Không kết luận bước học độ đo cắt là nguyên nhân của thứ hạng tốt: mục 12.3 cho thấy các thành phần đã biết tự chúng đã đạt thứ hạng đó.
+* Không kết luận gì về dữ liệu lớn, dữ liệu số chiều cao, hay dữ liệu có nhiều đặc trưng phân loại.
+
+## 13. Hạn chế hiện tại
+
+**Về lý thuyết.**
+
+* Tính vững chỉ được chứng minh cho trọng số chọn cặp cố định (Định lý 8.4). Thủ tục thật chọn láng giềng theo metric đang học, và phần đó mới chỉ có phân tích tuyến tính cục bộ cùng bằng chứng số.
+* Chưa có tốc độ hội tụ, chưa có chặn sai số dự đoán, chưa có kết quả tối ưu trên một lớp hàm.
+* Các kết quả "tự chứng minh" đều sơ cấp. Đóng góp nằm ở chỗ ghép chúng thành một thủ tục, không ở độ sâu của từng kết quả.
+
+**Về phương pháp.**
+
+* Chi phí bậc ba theo $`n`$ và bộ nhớ bậc hai. Trên vài nghìn điểm, bản hiện tại chỉ dùng một tập con.
+* Nhát cắt theo trục không biểu diễn được cấu trúc xiên hay dữ liệu bị quay.
+* Kernel mũ (độ trơn 1/2) thô. Trên hàm mục tiêu trơn, kernel trơn hơn cho kết quả tốt hơn.
+* Bình phương hiệu nhãn nhạy với ngoại lai.
+* Bước học metric có thể làm hại: trên 8 trong 20 bộ dữ liệu, metric đều trên hạng (không học) tốt hơn metric học được, và biến thể `auto` không phải lúc nào cũng nhận ra điều đó.
+* Trong cùng họ mô hình, Gaussian process ARD khớp bằng hợp lý biên chính xác hơn CCK trên 8 trong 12 bộ hồi quy. Lợi thế đã đo được của CCK so với nó chỉ là tốc độ và các hàm có ngưỡng.
+* Độ phân giải theo ngưỡng (`cut`) chưa cho thấy lợi ích so với một trọng số cho mỗi đặc trưng (`feature`).
+* Phép đổi sang hạng làm mất thông tin về thang đo. Khi hàm mục tiêu gần tuyến tính ở thang gốc, đây là bất lợi.
+* Xác suất lớp không được hiệu chỉnh. Đặc trưng phân loại nhiều mức và giá trị thiếu chưa được xử lý trực tiếp.
+
+**Về thực nghiệm.**
+
+* Dữ liệu nhỏ, là chế độ thuận lợi cho phương pháp kernel. Không có kết luận nào về dữ liệu lớn.
+* Chỉ 3 seed, không kiểm định thống kê. Nhiều khác biệt nằm trong khoảng một độ lệch chuẩn giữa các seed.
+* Lưới của SVM và hai cấu hình của booster được giữ nhỏ có chủ ý. Baseline được chỉnh kỹ hơn có thể cho kết quả khác.
+* Bảy bộ dữ liệu được dùng khi thiết kế. Chỉ kết quả trên 13 bộ giữ lại mới là ước lượng trung thực hơn, và 13 là con số nhỏ.
+* Thứ hạng tốt so với bốn baseline chủ yếu đến từ các thành phần đã biết (mục 12.3), không phải từ bước học độ đo cắt.
+* Dữ liệu lấy từ các gói Python thay vì tải từ OpenML hay UCI, nên không có bộ benchmark chuẩn như OpenML-CC18.
+* Không chạy CatBoost.
+* Danh mục tài liệu tham khảo được lập từ một đợt tra cứu có giới hạn. Có thể còn công trình gần hơn mà tôi chưa tìm thấy.
+
+## 14. Hướng nghiên cứu tiếp theo
+
+1. **Chứng minh Giả thuyết A.** Tính vững và tốc độ của phép lặp điểm bất động với láng giềng thích nghi, ít nhất cho họ một trọng số mỗi đặc trưng. Hướng tiếp cận: xem phép lặp giảm chấn như một phép lặp Krasnosel'skii–Mann và tìm điều kiện để ánh xạ quần thể là không giãn trong tọa độ $`\log g`$ (Mệnh đề 8.7 cho thấy trong tọa độ này ánh xạ là phép phản xạ qua điểm bất động).
+2. **Kernel trơn hơn trên cùng metric.** Thay $`e^{-D/\ell}`$ bằng tích các kernel Matérn 3/2 hoặc 5/2 theo tọa độ đã bóp méo. Tính xác định dương vẫn giữ. Cần kiểm tra bước học metric có còn phù hợp không, vì variogram gần gốc khi đó không còn tuyến tính.
+3. **Quy mô.** Xấp xỉ Nyström hoặc đặc trưng phân hoạch ngẫu nhiên (Định lý 8.2 cho sẵn một bản đồ đặc trưng ngẫu nhiên không chệch), hoặc kriging cục bộ theo láng giềng trong metric đã học.
+4. **Nhát cắt xiên.** Thêm vào từ điển các nhát cắt theo vài hướng chiếu (ngẫu nhiên hoặc học được), vẫn giữ bài toán NNLS lồi.
+5. **Chọn họ metric tốt hơn.** Dùng chính sai số leave-one-out để chọn giữa `uniform`, `feature` và `cut`, hoặc co trọng số về độ đo đều, để tránh các trường hợp học metric làm hại.
+6. **Loss vững và phân loại đúng nghĩa.** Thay bình phương hiệu nhãn bằng loss vững; thay kriging trên one-hot bằng mô hình có liên kết logistic.
+7. **Benchmark nghiêm túc.** OpenML-CC18 và bộ dữ liệu của Grinsztajn và cộng sự (2022), có CatBoost, baseline được dò siêu tham số đầy đủ, nhiều seed và kiểm định thống kê.
+
+## 15. Kết luận nghiên cứu
+
+Phần này trả lời thẳng năm câu hỏi của đề bài.
+
+### 15.1 Thuật toán có thực sự mới không?
+
+**Mới một phần, và không mới về nền tảng.**
+
+* Không mới: dạng kernel (kernel mũ trên một metric cắt, tức kernel của phân hoạch ngẫu nhiên theo trục), không gian hàm, kriging thường, công thức leave-one-out, và ý tưởng chung "học trọng số hay metric từ hiệu nhãn của các điểm gần nhau" (Relief và các biến thể, Gamma test, Delta test, NPDR, SDPP, MLKR).
+* Theo đợt tra cứu của tôi thì chưa thấy ở đâu: (i) ước lượng một độ đo cắt phi tham số, một trọng số cho mỗi ô hạng của mỗi đặc trưng, bằng một bài toán NNLS hồi quy variogram trên các cặp gần nhau, rồi dùng làm kernel kriging; (ii) phân tích điểm bất động của thủ tục đó: ánh xạ quần thể là một phép đối hợp, phép lặp trần dao động chu kỳ 2, lấy trung bình chính là phép lặp Heron.
+* Vì vậy cách gọi trung thực là: **một tổ hợp mới trong họ phương pháp kernel và Gaussian process, không phải một mô hình tính toán mới.** Đề bài yêu cầu một thuật toán mới về nền tảng, và kết quả này chưa đạt mức đó.
+* Kết luận về tính mới cũng chỉ ở mức "chưa tìm thấy". Đợt tra cứu có giới hạn thời gian, và các công trình về hồi quy khoảng cách chiếu theo láng giềng (NPDR) và về ước lượng variogram bằng bình phương tối thiểu không âm (Shapiro và Botha 1991) nằm rất gần. Một người bình duyệt hiểu rõ hai mảng này có thể xem CCK là hệ quả tự nhiên của chúng.
+
+### 15.2 Đóng góp toán học quan trọng nhất là gì?
+
+* **Mệnh đề 8.7** là kết quả đáng giá nhất: trong chế độ tuyến tính cục bộ, ánh xạ từ metric dùng để chọn láng giềng sang metric ước lượng được có dạng đóng $`\hat g_j \propto a_j^2/g_j`$, nên phép lặp trần là một phép đối hợp và không hội tụ, còn phép lặp có giảm chấn hội tụ về metric tỉ lệ với độ nhạy $`|a_j|`$ của hàm theo từng trục. Kết quả này giải thích vì sao cần giảm chấn và cho biết thủ tục đang ước lượng đại lượng nào. Ablation xác nhận nó: bỏ giảm chấn làm kết quả xấu đi trên 16 trong 20 bộ.
+* Đi kèm là **Định lý 8.4 và Mệnh đề 8.5** (bài toán lồi, nghiệm duy nhất, ước lượng vững với trọng số chọn cặp cố định, đặc trưng thừa nhận trọng số 0) và **Mệnh đề 8.6** (với hàm kiểu XOR, cặp ngẫu nhiên không mang thông tin, cặp gần nhau thì có).
+* Tất cả đều là kết quả sơ cấp, chứng minh bằng kỹ thuật chuẩn. Không có kết quả nào là một định lý sâu. Định lý thật sự cần có, tức tính vững và tốc độ của thủ tục đầy đủ với láng giềng thích nghi (Giả thuyết A và B), chưa được chứng minh.
+
+### 15.3 Kết quả thực nghiệm có triển vọng không?
+
+**Có tín hiệu, nhưng yếu hơn con số tổng hợp cho thấy.**
+
+* Thuận lợi: với cấu hình mặc định, CCK có hạng trung bình tốt nhất trong năm phương pháp (2.08 trên 20 bộ, 2.19 trên 13 bộ giữ lại), và hơn rõ các baseline trên các bài có đặc trưng thừa, tương tác và ngưỡng (checkerboard 0.092 so với 0.153 của XGBoost, friedman3 0.325 so với 0.356, credit 0.116 so với 0.148 của SVM).
+* Không thuận lợi, thứ nhất: biến thể không học metric, chỉ gồm các thành phần đã biết, đạt hạng trung bình 1.88 so với cùng bốn baseline. Thứ hạng tốt vì vậy chủ yếu nói rằng kriging với kernel mũ trên tọa độ hạng là một baseline mạnh trên dữ liệu nhỏ, không nói rằng cơ chế mới tốt.
+* Không thuận lợi, thứ hai: Gaussian process ARD, phương pháp tiêu chuẩn trong cùng họ, chính xác hơn CCK trên 8 trong 12 bộ hồi quy. CCK chỉ hơn rõ trên hàm có ngưỡng và nhanh hơn khoảng 24 lần.
+* Không thuận lợi, thứ ba: độ phân giải theo ngưỡng, phần mới nhất của ý tưởng, không hơn một trọng số cho mỗi đặc trưng (8 bộ tốt hơn, 10 bộ kém hơn).
+* Không thuận lợi, thứ tư: trên nhóm giữ lại, SVM với một lưới nhỏ thắng CCK trên 7 trong 13 bộ, và phần lớn khác biệt nằm trong một độ lệch chuẩn giữa các seed.
+* Tóm lại: cơ chế hoạt động đúng như lý thuyết mô tả và có ích ở một chế độ hẹp (ít đặc trưng có ích, có ngưỡng và tương tác, dữ liệu nhỏ, cần huấn luyện nhanh và tất định). Chưa có bằng chứng rằng nó cạnh tranh được với XGBoost, LightGBM hay CatBoost nói chung.
+
+### 15.4 Đã đủ cơ sở để phát triển thành bài báo chưa?
+
+**Chưa đủ cho hội nghị hạng đầu.** Ở trạng thái hiện tại, đây là một ghi chú kỹ thuật hoặc tối đa là một bài workshop. Để thành một bài báo nghiêm túc cần ít nhất:
+
+1. Một định lý thật: chứng minh Giả thuyết A, ít nhất cho họ một trọng số mỗi đặc trưng, kèm tốc độ hội tụ.
+2. Một lợi thế rõ so với họ hàng gần nhất (GP ARD, RFM và xRFM, MLKR, NPDR), không chỉ so với cây và SVM. Hiện tại lợi thế duy nhất đã đo được so với GP ARD là tốc độ và hàm có ngưỡng.
+3. Benchmark chuẩn (OpenML-CC18, bộ của Grinsztajn và cộng sự), có CatBoost, baseline được chỉnh đầy đủ, nhiều seed và kiểm định thống kê.
+4. Một lời giải cho việc học metric làm hại trên dữ liệu mà mọi đặc trưng đều có ích.
+5. Một lời giải cho quy mô.
+
+### 15.5 Nên làm gì tiếp theo?
+
+Theo thứ tự ưu tiên:
+
+1. **Quyết định có nên tiếp tục hay không bằng một thí nghiệm rẻ.** So CCK với GP ARD và RFM trên khoảng 30 bộ dữ liệu chuẩn, đo cả độ chính xác lẫn thời gian. Nếu CCK không có vùng nào hơn rõ ngoài hàm có ngưỡng thì nên dừng hướng này hoặc thu hẹp nó thành "một cách khởi tạo nhanh và lồi cho thang ARD".
+2. **Sửa điểm yếu đã thấy:** co độ đo học được về độ đo đều theo sai số leave-one-out (để không thua `uniform`), và thay kernel mũ bằng kernel trơn hơn trên cùng metric (để thu hẹp khoảng cách với GP ARD Matérn 5/2).
+3. **Chứng minh Giả thuyết A** cho họ `feature`, vì đây là điều kiện để phần lý thuyết có giá trị công bố.
+4. **Nếu ba bước trên cho kết quả tốt** thì mới đầu tư vào quy mô (Nyström, đặc trưng phân hoạch ngẫu nhiên) và benchmark đầy đủ.
+
+Mỗi thuật toán tiếp theo, nếu có, sẽ nằm trên một branch riêng mang tên thuật toán đó, theo yêu cầu của chủ repository.
+
+## 16. Tài liệu tham khảo
+
+Danh mục được lập từ một đợt tra cứu có giới hạn thời gian và từ hiểu biết sẵn có. Trước khi dùng cho một bản thảo gửi hội nghị, cần đối chiếu lại từng mục với bản gốc.
+
+**Kernel từ phân hoạch ngẫu nhiên và từ cây**
+
+* Rahimi, A. & Recht, B. (2007). Random features for large-scale kernel machines. NeurIPS.
+* Balog, M., Lakshminarayanan, B., Ghahramani, Z., Roy, D. M. & Teh, Y. W. (2016). The Mondrian kernel. UAI.
+* Lin, H.-T. & Li, L. (2008). Support vector machinery for infinite ensemble learning. JMLR 9.
+* Breiman, L. (2000). Some infinity theory for predictor ensembles. Technical Report 577, UC Berkeley.
+* Davies, A. & Ghahramani, Z. (2014). The random forest kernel and other kernels for big data from random partitions. arXiv:1402.4293.
+* Scornet, E. (2016). Random forests and kernel methods. IEEE Transactions on Information Theory 62.
+* Linero, A. R. (2017). A review of tree-based Bayesian methods. Communications for Statistical Applications and Methods 24.
+* Schwab, K., Schlather, M. & Potthoff, J. (2018). A general class of mosaic random fields. arXiv:1709.01441.
+
+**Địa thống kê, kriging, variogram**
+
+* Matheron, G. (1963). Principles of geostatistics. Economic Geology 58.
+* Cressie, N. (1993). Statistics for Spatial Data. Wiley.
+* Chilès, J.-P. & Delfiner, P. (2012). Geostatistics: Modeling Spatial Uncertainty, 2nd ed. Wiley.
+* Stein, M. L. (1999). Interpolation of Spatial Data: Some Theory for Kriging. Springer.
+* Dubrule, O. (1983). Cross validation of kriging in a unique neighborhood. Mathematical Geology 15.
+* Shapiro, A. & Botha, J. D. (1991). Variogram fitting with a general class of conditionally nonnegative definite functions. Computational Statistics & Data Analysis 11.
+* Sampson, P. D. & Guttorp, P. (1992). Nonparametric estimation of nonstationary spatial covariance structure. JASA 87.
+* Ying, Z. (1993). Maximum likelihood estimation of parameters under a spatial sampling scheme. Annals of Statistics 21.
+* Zhang, H. (2004). Inconsistent estimation and asymptotically equal interpolations in model-based geostatistics. JASA 99.
+* Rasmussen, C. E. & Williams, C. K. I. (2006). Gaussian Processes for Machine Learning. MIT Press.
+
+**Học trọng số đặc trưng và metric từ hiệu nhãn của láng giềng**
+
+* Kira, K. & Rendell, L. A. (1992). A practical approach to feature selection. ICML.
+* Kononenko, I. (1994). Estimating attributes: analysis and extensions of RELIEF. ECML.
+* Robnik-Šikonja, M. & Kononenko, I. (2003). Theoretical and empirical analysis of ReliefF and RReliefF. Machine Learning 53.
+* Pi, H. & Peterson, C. (1994). Finding the embedding dimension and variable dependencies in time series. Neural Computation 6.
+* Stefánsson, A., Končar, N. & Jones, A. J. (1997). A note on the Gamma test. Neural Computing & Applications 5.
+* Evans, D. & Jones, A. J. (2002). A proof of the Gamma test. Proceedings of the Royal Society A 458.
+* Le, T. T., Dawkins, B. A. & McKinney, B. A. (2020). Nearest-neighbor projected-distance regression (NPDR) for detecting network interactions with adjustments for multiple tests and confounding. Bioinformatics 36.
+* Zhu, Z., Similä, T. & Corona, F. (2013). Supervised distance preserving projections. Neural Processing Letters 38.
+* Sun, Y. (2007). Iterative RELIEF for feature weighting: algorithms, theories, and applications. IEEE TPAMI 29.
+* Sun, Y., Todorovic, S. & Goodison, S. (2010). Local-learning-based feature selection for high-dimensional data analysis. IEEE TPAMI 32.
+* Weinberger, K. Q. & Tesauro, G. (2007). Metric learning for kernel regression. AISTATS.
+* Shakhnarovich, G., Viola, P. & Darrell, T. (2003). Fast pose estimation with parameter-sensitive hashing. ICCV.
+* Shakhnarovich, G. (2005). Learning task-specific similarity. PhD thesis, MIT.
+
+**Học kernel, học đặc trưng, input warping**
+
+* Cortes, C., Mohri, M. & Rostamizadeh, A. (2012). Algorithms for learning kernels based on centered alignment. JMLR 13.
+* Srebro, N. & Ben-David, S. (2006). Learning bounds for support vector machines with learned kernels. COLT.
+* Radhakrishnan, A., Beaglehole, D., Pandit, P. & Belkin, M. (2024). Mechanism for feature learning in neural networks and backpropagation-free machine learning models. Science 383.
+* Beaglehole, D., Holzmüller, D., Radhakrishnan, A. & Belkin, M. (2025). xRFM: accurate, scalable, and interpretable feature learning models for tabular data. arXiv.
+* Trivedi, S., Wang, J., Kpotufe, S. & Shakhnarovich, G. (2014). A consistent estimator of the expected gradient outerproduct. UAI.
+* Kpotufe, S. & Boularias, A. (2012). Gradient weights help nonparametric regressors. NeurIPS.
+* Snoek, J., Swersky, K., Zemel, R. & Adams, R. P. (2014). Input warping for Bayesian optimization of non-stationary functions. ICML.
+* Xiong, Y., Chen, W., Apley, D. & Ding, X. (2007). A non-stationary covariance-based Kriging method for metamodelling in engineering design. International Journal for Numerical Methods in Engineering 71.
+
+**Không gian hàm, mô hình cộng tính, giới hạn phẳng**
+
+* Benkeser, D. & van der Laan, M. (2016). The highly adaptive lasso estimator. IEEE DSAA.
+* Schuler, A., Li, Y. & van der Laan, M. (2024). Highly adaptive ridge. arXiv.
+* Duvenaud, D., Nickisch, H. & Rasmussen, C. E. (2011). Additive Gaussian processes. NeurIPS.
+* Durrande, N., Ginsbourger, D. & Roustant, O. (2012). Additive covariance kernels for high-dimensional Gaussian process modeling. Annales de la Faculté des Sciences de Toulouse 21.
+* Lu, X., Boukouvalas, A. & Hensman, J. (2022). Additive Gaussian processes revisited. ICML.
+* Barthelmé, S., Amblard, P.-O., Tremblay, N. & Usevich, K. (2023). Gaussian process regression in the flat limit. Annals of Statistics 51.
+
+**Công cụ toán học**
+
+* Schoenberg, I. J. (1938). Metric spaces and positive definite functions. Transactions of the AMS 44.
+* Deza, M. M. & Laurent, M. (1997). Geometry of Cuts and Metrics. Springer.
+* Hoeffding, W. (1961). The strong law of large numbers for U-statistics. Institute of Statistics Mimeo Series 302, University of North Carolina.
+* Slawski, M. & Hein, M. (2013). Non-negative least squares for high-dimensional linear models: consistency and sparse recovery without regularization. Electronic Journal of Statistics 7.
+* Lawson, C. L. & Hanson, R. J. (1974). Solving Least Squares Problems. Prentice-Hall.
+
+**Baseline và benchmark**
+
+* Cortes, C. & Vapnik, V. (1995). Support-vector networks. Machine Learning 20.
+* Breiman, L. (2001). Random forests. Machine Learning 45.
+* Chen, T. & Guestrin, C. (2016). XGBoost: a scalable tree boosting system. KDD.
+* Ke, G. và cộng sự (2017). LightGBM: a highly efficient gradient boosting decision tree. NeurIPS.
+* Prokhorenkova, L. và cộng sự (2018). CatBoost: unbiased boosting with categorical features. NeurIPS.
+* Grinsztajn, L., Oyallon, E. & Varoquaux, G. (2022). Why do tree-based models still outperform deep learning on typical tabular data? NeurIPS Datasets and Benchmarks.
+* James, G., Witten, D., Hastie, T., Tibshirani, R. & Taylor, J. (2023). An Introduction to Statistical Learning with Applications in Python. Springer (nguồn của các bộ dữ liệu ISLP).
