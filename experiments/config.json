@@ -1,0 +1,27 @@
+{
+  "seeds": [0, 1, 2],
+  "test_size": 0.3,
+  "n_jobs": 4,
+  "datasets": {
+    "regression": ["friedman1", "friedman2", "friedman3", "steps", "diabetes", "auto_mpg", "carseats", "college", "credit", "hitters", "wage", "bikeshare"],
+    "classification": ["checkerboard", "breast_cancer", "wine", "digits", "orange_juice", "phishing", "segment", "banana"]
+  },
+  "development_datasets": ["friedman1", "steps", "checkerboard", "diabetes", "auto_mpg", "wine", "phishing"],
+  "cck": {"metric": "cut", "n_bins": 8, "n_neighbors": 12, "n_rounds": 4},
+  "svm": {"cv": 3, "C": [1.0, 10.0, 100.0], "gamma_times_n_features": [0.3, 1.0, 3.0]},
+  "xgboost": {
+    "cv": 3,
+    "configs": {
+      "default": {},
+      "slow_shallow": {"n_estimators": 500, "learning_rate": 0.05, "max_depth": 4, "subsample": 0.8, "colsample_bytree": 0.8}
+    }
+  },
+  "lightgbm": {
+    "cv": 3,
+    "configs": {
+      "default": {},
+      "slow_small": {"n_estimators": 500, "learning_rate": 0.03, "num_leaves": 15, "min_child_samples": 10, "subsample": 0.8, "subsample_freq": 1, "colsample_bytree": 0.8}
+    }
+  },
+  "random_forest": {"n_estimators": 500}
+}
