@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cut-cone-kriging"
+version = "0.1.0"
+description = "Cut-Cone Kriging: a cut metric learned from label increments by non-negative least squares, used as an ordinary-kriging kernel"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["numpy", "scipy", "scikit-learn"]
+
+[tool.setuptools]
+packages = ["cck"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

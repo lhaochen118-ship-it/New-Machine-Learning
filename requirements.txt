@@ -1,0 +1,4 @@
+# Core library (cck/)
+numpy
+scipy
+scikit-learn

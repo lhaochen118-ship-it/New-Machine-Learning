@@ -60,7 +60,8 @@ class RankQuantizer:
     constant feature gets ``B_j = 0`` (it is ignored) and a binary feature
     gets a single cut.  The map depends on the training sample only through
     the order of the values, hence it commutes with every strictly
-    increasing transformation of a feature.
+    increasing transformation of a feature; a strictly decreasing
+    transformation mirrors it (``z -> B_j - z``).
     """
 
     def __init__(self, n_bins: int = 8):
@@ -130,17 +131,27 @@ def cut_distance(Ua, Ub):
 # Pairs
 # --------------------------------------------------------------------------
 def near_pairs(U, n_neighbors, anchors=None, chunk=512):
-    """Pairs ``(i, j)`` with ``j`` among the nearest neighbours of ``i`` in l1."""
+    """Pairs ``(i, j)`` with ``j`` among the nearest neighbours of ``i`` in l1.
+
+    Candidates at exactly the same distance are taken in index order.  The
+    distances are first rounded to a relative precision of ``1e-9`` so that
+    this choice does not depend on floating point noise; rank coordinates
+    live on a grid, so exact ties are common.  With this rule the selected
+    pairs, and hence the whole fit, are unchanged when a feature is replaced
+    by a strictly monotone (increasing or decreasing) function of itself.
+    """
     n = U.shape[0]
     k = min(int(n_neighbors), n - 1)
     if anchors is None:
         anchors = np.arange(n)
+    scale = float(np.sum(U.max(axis=0) - U.min(axis=0)))  # upper bound on every distance
+    quantum = 1e9 / scale if scale > 0.0 else 1.0
     I, J = [], []
     for start in range(0, anchors.size, chunk):
         a = anchors[start : start + chunk]
-        D = cdist(U[a], U, metric="cityblock")
+        D = np.rint(cdist(U[a], U, metric="cityblock") * quantum)
         D[np.arange(a.size), a] = np.inf
-        nb = np.argpartition(D, k - 1, axis=1)[:, :k]
+        nb = np.argsort(D, axis=1, kind="stable")[:, :k]
         I.append(np.repeat(a, k))
         J.append(nb.ravel())
     return np.concatenate(I), np.concatenate(J)

@@ -39,6 +39,17 @@ def test_predictions_invariant_to_monotone_feature_transforms(friedman):
     np.testing.assert_allclose(p1, p2, rtol=1e-8, atol=1e-8)
 
 
+def test_predictions_invariant_to_decreasing_feature_transforms(friedman):
+    # A strictly decreasing transform mirrors the rank axis (z -> B - z), which
+    # permutes the cuts of that feature and leaves every cut distance unchanged.
+    Xtr, ytr, Xte, _ = friedman
+    f = lambda X: np.column_stack([-X[:, 0], np.exp(-2 * X[:, 1]), 1.0 / (X[:, 2] + 1.0)] + [X[:, j] for j in range(3, 8)])
+    for metric in ("cut", "feature"):
+        p1 = CCKRegressor(metric=metric).fit(Xtr, ytr).predict(Xte)
+        p2 = CCKRegressor(metric=metric).fit(f(Xtr), ytr).predict(f(Xte))
+        np.testing.assert_allclose(p1, p2, rtol=1e-6, atol=1e-6)
+
+
 def test_predictions_equivariant_to_affine_target_transforms(friedman):
     Xtr, ytr, Xte, _ = friedman
     p1 = CCKRegressor().fit(Xtr, ytr).predict(Xte)

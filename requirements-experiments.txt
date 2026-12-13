@@ -1,0 +1,9 @@
+# Needed only for experiments/ and tests/
+-r requirements.txt
+pytest
+pandas
+xgboost
+lightgbm
+river
+# ISLP is used only for the CSV files it ships. Install it without its
+# heavy dependencies:  pip install --no-deps ISLP
