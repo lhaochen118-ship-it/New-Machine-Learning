@@ -24,6 +24,30 @@ Hệ quả (chứng minh trong [REPORT.md](REPORT.md)):
 > trơn hoặc độ trơn hỗn hợp, nhưng kém hơn ở phân loại và chậm hơn ($O(n^3)$). Xem mục 11–13 của
 > báo cáo.
 
+## Vòng 2: phát triển CSAK thành thuật toán mới (kết quả: Failed)
+
+Module riêng `qsa/` (không sửa `csak/`) thử bốn hướng sửa các nguyên nhân gốc của CSAK:
+D1 GAM nhóm lồi trên đặc trưng cầu phương của nhân CSAK, D2 CSAK + likelihood Bernoulli (Laplace),
+D3 đặc trưng tương tác ngẫu nhiên, D4 cộng tính + cặp chọn bằng vi phạm KKT. Kế hoạch và ngưỡng
+PASS/FAIL được ghi trước khi chạy.
+
+**Kết quả trung thực:** cả bốn hướng đều FAIL gate Wave 0, nên Wave 1 (14 dataset, 8 baseline,
+kiểm định thống kê) và Wave 2 không chạy; đánh giá cuối là **Failed**. Điều sửa được: log loss
+phân loại giảm khoảng một nửa so với CSAK (D1, D4). Điều không đạt: hồi quy có tương tác
+(mixed_smoothness) vẫn kém CSAK hơn 5%. Không có bằng chứng nào về ưu thế so với XGBoost,
+LightGBM, SVM hay CatBoost.
+
+| Tệp | Nội dung |
+|---|---|
+| `docs/qsa_research_report.md` | kiểm toán, các hướng, prior art, kết quả, đánh giá cuối |
+| `docs/qsa_theory.md` | định nghĩa, mệnh đề Q1–Q7 kèm chứng minh, nhãn đã chứng minh / giả thuyết |
+| `docs/qsa_algorithm_spec.md` | đặc tả và mã giả, cách tái lập |
+| `docs/qsa_experiment_plan.md` | kế hoạch đăng ký trước, kết quả Wave 0, mọi thay đổi kèm lý do |
+| `qsa/` | `features.py`, `solvers.py` (FISTA), `models.py` (D1, D3), `laplace.py` (D2), `pairs.py` (D4) |
+| `tests/test_qsa.py` | 20 test |
+| `experiments/qsa_*.py`, `results/round2/` | script chạy, chấm gate, số liệu thô |
+| `experiments/fetch_seaborn_data.py` | tải CSV seaborn‑data vào `data/seaborn/` (không lưu trong repo; OpenML/UCI không truy cập được khi chạy) |
+
 ## Cài đặt
 
 ```bash
@@ -58,7 +82,7 @@ Tham số chính: `components` (mặc định `("stump","linear","hinge")`), `ma
 | `csak/kernels.py` | nhân stump, bin, tuyến tính, bản lề; tích phân Gram chính xác |
 | `csak/copula.py` | biến đổi copula thực nghiệm (mid‑rank) |
 | `csak/model.py` | `CSAKRegressor`, `CSAKClassifier`, evidence + gradient, chỉ số Sobol |
-| `tests/test_csak.py` | 19 test: các đồng nhất thức (Bổ đề 1–2), PSD, gradient, Định lý 1 bằng Monte Carlo, bất biến, API |
+| `tests/test_csak.py` | 20 test: các đồng nhất thức (Bổ đề 1–2), PSD, gradient, Định lý 1 bằng Monte Carlo, bất biến, API |
 | `docs/derivations.md` | các phép tính chi tiết |
 | `experiments/` | dataset, baseline, script chạy, khôi phục Sobol, tổng hợp bảng |
 | `results/` | CSV kết quả thô và `summary.md` |
