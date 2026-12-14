@@ -41,3 +41,10 @@ Chạy mới trên 21 bộ: CatBoost, LightGBM, XGBoost, EGA, RAND. Trên 14 b�
 Không làm được từ môi trường này (ghi trước để không bị coi là bỏ qua có chọn lọc): TabPFN v2 (tải trọng số cần
 huggingface.co, bị chặn), các bộ OpenML/TabArena/TALENT mới (openml.org bị chặn), TabM/RealMLP/xRFM (cần PyTorch, chưa
 cài; chỉ cài nếu được đồng ý).
+
+## Bổ sung trước khi có kết quả (2026-12-14, sau khi chạy đã bắt đầu, trước khi đọc bất kỳ kết quả S/A/E nào)
+Kiểm tra trên kết quả EGA đã lưu (14 bộ) cho thấy tỉ lệ năng lượng EGOP của 3 hướng đầu KHÔNG dự đoán được lợi ích
+(Spearman 0,16, p = 0,57). Vì vậy thêm một giả thuyết khám phá, ghi trước khi tính:
+- **D1** (khám phá): chỉ số "độ xiên" O = Σ_{j≤3} λ_j (1 − max_i V_ij²) / Σ_{j≤3} λ_j của 3 hướng EGOP (seed 0, mồi CatBoost
+  như EGA) có tương quan âm với sai số tương đối của EGA so với CatBoost trên 35 bộ: Spearman < 0 và p < 0,05.
+  O ≈ 0 nghĩa là hướng EGOP gần trùng một trục gốc, nên thêm cột không giúp gì cho cây chia theo trục.
