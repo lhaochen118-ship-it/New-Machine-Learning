@@ -127,3 +127,13 @@ See `docs/evt_root_cause.md`. The cut posterior is the wrong uncertainty under m
 and that is structural. Post-hoc smoothing of LightGBM at the sampling scale gives a small gain:
 2nd of 9 by mean rank, significantly worse than CatBoost, close to prior art. Rated Promising
 only through the mean-rank clause of the pre-registered rule.
+
+## 9. Addendum: round 3d (smoothing CatBoost)
+
+Smoothing the tuned CatBoost gives a PASS under the pre-registered rule: rank 1 of 9, and
+significantly better than XGBoost, LightGBM, CatBoost, HistGB and RandomForest. The M1 test
+against CatBoost itself passes narrowly (p = 0.040). M2 against temperature scaling fails. The
+improvement over CatBoost is at most 1.8% and zero on half the datasets, and plain CatBoost was
+already significantly better than the other four. The honest reading is a small, cheap,
+prior-art-adjacent post-processing gain, not a new algorithm. Details are in
+`docs/evt_smooth_catboost_results.md`.

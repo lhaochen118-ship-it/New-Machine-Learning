@@ -180,3 +180,15 @@ cd experiments && python evt_bench.py --out ../results/round3b/bench.jsonl && py
   significantly worse than CatBoost, and it is close to prior art.
 
 See `docs/evt_root_cause.md`; the plan is in `docs/evt_smooth_plan.md`.
+
+### Round 3d: smoothing the tuned CatBoost, rated PASS under the pre-registered rule (small effect)
+
+- **Method.** The same post-hoc split smoothing, applied to the tuned CatBoost's oblivious trees
+  (`soft_raw_catboost`).
+- **Result.** It ranks 1st of 9 and is significantly better than all five strong baselines,
+  including plain CatBoost (9 wins, 4 losses; p = 0.040).
+- **Caveat.** Most of that comes from CatBoost itself. The smoothing gain is up to −1.8% on
+  pol and elevators, zero on 7 datasets, not separable from temperature scaling on classification,
+  and close to prior art.
+
+See `docs/evt_smooth_catboost_results.md`; the plan is in `docs/evt_smooth_catboost_plan.md`.

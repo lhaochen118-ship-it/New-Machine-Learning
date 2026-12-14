@@ -1,0 +1,6 @@
+M1={'median_r': np.float64(-2.133431709749889e-05), 'ci_lo': np.float64(-0.002539630981349017), 'ci_hi': np.float64(1.3488618439971845e-06), 'wins': 9, 'losses': 4, 'p_better': np.float64(0.0401611328125), 'p_worse': np.float64(0.9659423828125)}
+M2={'median_r': np.float64(-0.0002533947171001749), 'ci_lo': np.float64(-0.0022661271075459233), 'ci_hi': np.float64(0.001273996016932788), 'wins': 4, 'losses': 3, 'p_better': np.float64(0.34375), 'p_worse': np.float64(0.7109375)}
+sig_better=['XGBoost', 'LightGBM', 'CatBoost', 'HistGB', 'RandomForest']
+sig_worse=[]
+position=1
+verdict=PASS
