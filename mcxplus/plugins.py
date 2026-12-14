@@ -227,3 +227,115 @@ MCXP = _algo("P", "MCX-P", "MCX hình dạng: đơn điệu trên một khoảng
 MCXE = _algo("E", "MCX-E", "EGA + MCX: ràng buộc đơn điệu trên 3 cột EGOP của EGA, chọn tham lam.")
 MCXS = _algo("S", "MCX-S", "MCX mềm: monotonicity hints, phạt vi phạm bằng điểm ảo, lambda chọn trong lưới 8 cấu hình.",
              grid=SOFT_GRID, n_pairs_per_feature=N_PAIRS, lambdas=str(SOFT_LAMBDAS))
+
+
+# ---------------------------------------------------------------- MCX* (theory-driven rule, docs/mcx_theory.md)
+from mcxplus import oracle  # noqa: E402
+
+
+class MCXStar(MCXPlus):
+    """mode 'O': original features; mode 'OE': EGA features (original + 3 EGOP columns), all columns are candidates."""
+
+    def fit(self, X, y):
+        X = np.asarray(X, float)
+        t_setup, cached = 0.0, True
+        if self.mode == "OE":
+            d, c = ega_plugin.seed_and_directions(X, y, self.task, self.seed)
+            self.mu_, self.sd_, self.V_ = d["mu"], d["sd"], d["V"]
+            t_setup += d["seed_time"]; cached &= c
+            X = np.hstack([X, ((X - self.mu_) / self.sd_) @ self.V_])
+        Xf, Xe, yf, ye = inner_split(X, y, self.task, self.seed)
+        p = X.shape[1]
+        ref, c = oracle.common_ice(self.task, self.seed, Xf, yf, Xe, ye, list(range(p)), tag=self.mode)
+        t_setup += ref["time"]; cached &= c
+        self.setup_time_s_, self.setup_cached_ = t_setup, cached
+        sel = oracle.select(ref, range(p))
+        signs = np.array([sel[j][0] for j in range(p)], int)
+        self.model_, l, self.rounds_ = self._mono_fit(self.cfg, Xf, yf, Xe, ye, signs)
+        self.signs_, self.specs_ = signs, {}
+        self.info_ = dict(n_constrained=int((signs != 0).sum()), inner_loss=float(l),
+                          z=[None if not np.isfinite(sel[j][1]) else round(sel[j][1], 3) for j in range(p)])
+        return self
+
+    def _prep(self, X):
+        X = np.asarray(X, float)
+        if self.mode == "OE":
+            return np.hstack([X, ((X - self.mu_) / self.sd_) @ self.V_])
+        return X
+
+
+def _star(mode, name, desc):
+    return Algorithm(name=name, family="Gradient boosting (MCX*)", grid=CATBOOST_GRID, description=desc,
+                     make=lambda cfg, task, seed: MCXStar(mode=mode, task=task, seed=seed, cfg=cfg),
+                     fixed_params=dict(base="CatBoost", reference_cfg=str(core.REF_CFG), folds=core.N_FOLDS,
+                                       ice_rows=core.N_ICE_ROWS, z_max=oracle.Z_MAX, model_shrink_rate=0.0))
+
+
+MCXO = _star("O", "MCX*", "MCX*: ràng buộc mọi cột có độ không đơn điệu ICE ≤ 2 lần mức do nhiễu (quy tắc oracle).")
+MCXOE = _star("OE", "MCX*-E", "MCX* trên đặc trưng EGA (gốc + 3 cột EGOP).")
+
+
+# ---------------------------------------------------------------- MCX-R (post-hoc rearrangement, docs/mcx_theory.md)
+from scipy.stats import t as _t  # noqa: E402
+
+from mcxplus import rearrange as RA  # noqa: E402
+
+R_ALPHA = None  # dev change (seed 0): keep a column only if the paired inner loss does not rise at all
+
+
+class MCXR(MCXPlus):
+    def fit(self, X, y):
+        X = np.asarray(X, float)
+        Xf, Xe, yf, ye = inner_split(X, y, self.task, self.seed)
+        ref, c = core.crossfit_ice(self.task, self.seed, Xf, yf, Xe, ye)
+        self.setup_time_s_, self.setup_cached_ = ref["time"], c
+        p = X.shape[1]
+        self.model_, l0, self.rounds_ = fit_catboost(self.task, self.seed, self.cfg, Xf, yf, Xe, ye)
+        cands = sorted([(j,) + core.rule_a(ref, j) for j in range(p)], key=lambda c: -c[2])
+        cands = [c for c in cands if c[1]][:core.MAX_CAND]
+        ye_ = np.asarray(ye, float)
+        rawf = lambda Z: raw(self.model_, Z)
+        base = RA.pointwise_loss(self.task, ye_, rawf(Xe))
+        self.specs_r_, tried = [], []
+        cur = base
+        for j, s, _ in cands:
+            if len(self.specs_r_) >= RA.MAX_K:
+                break
+            spec = self.specs_r_ + [(j, s, RA.grid_of(Xf[:, j]))]
+            new = RA.pointwise_loss(self.task, ye_, RA.rearranged_raw(rawf, Xe, spec))
+            d = new - cur
+            se = d.std(ddof=1) / np.sqrt(len(d)) + 1e-18
+            pval = 1 - _t.cdf(d.mean() / se, len(d) - 1)   # H0: no increase in loss
+            tried.append([int(j), float(d.mean()), float(pval)])
+            if d.mean() <= 0:
+                self.specs_r_, cur = spec, new
+        self.signs_ = np.zeros(p, int)
+        for j, s, _ in self.specs_r_:
+            self.signs_[j] = s
+        self.info_ = dict(n_candidates=len(cands), n_constrained=len(self.specs_r_), tried=tried,
+                          inner_loss_raw=float(base.mean()), inner_loss_final=float(cur.mean()))
+        return self
+
+    def extra_info(self):
+        return dict(self.info_, signs=[int(v) for v in self.signs_])
+
+    def _raw(self, X):
+        X = np.asarray(X, float)
+        return RA.rearranged_raw(lambda Z: raw(self.model_, Z), X, self.specs_r_)
+
+    def predict(self, X):
+        r = self._raw(X)
+        if self.task == "clf":
+            return (r >= 0).astype(int)
+        return r
+
+    def predict_proba(self, X):
+        p1 = 1 / (1 + np.exp(-self._raw(X)))
+        return np.column_stack([1 - p1, p1])
+
+
+MCXRA = Algorithm(name="MCX-R", family="Gradient boosting (MCX*)", grid=CATBOOST_GRID,
+                  description="MCX-R: sắp xếp lại (rearrangement) mô hình CatBoost đã fit theo tối đa 2 cột đơn điệu, "
+                              "giữ cột nếu loss trong theo cặp không tăng.",
+                  make=lambda cfg, task, seed: MCXR(mode="R", task=task, seed=seed, cfg=cfg),
+                  fixed_params=dict(base="CatBoost", grid_points=RA.G_GRID, max_columns=RA.MAX_K, alpha=R_ALPHA))
