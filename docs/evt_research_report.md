@@ -137,3 +137,13 @@ improvement over CatBoost is at most 1.8% and zero on half the datasets, and pla
 already significantly better than the other four. The honest reading is a small, cheap,
 prior-art-adjacent post-processing gain, not a new algorithm. Details are in
 `docs/evt_smooth_catboost_results.md`.
+
+## 10. Addendum: round 3e (generalisation of smoothing)
+
+Smoothing was applied to 5 more tree models. M1 passes (Holm) for DecisionTree (−10% median),
+RandomForest (barely, gains of at most 0.6%) and HistGB (−0.09% median, up to −5.4%). It fails
+for ExtraTrees and XGBoost. The verdict under the pre-registered rule is PARTLY GENERALISES.
+
+The size of the effect follows how step-like the model is: large for a single tree, small for
+boosting, near zero for forests. On classification, the gain is not separable from temperature
+scaling except for the single tree. Details are in `docs/evt_smooth_general_results.md`.

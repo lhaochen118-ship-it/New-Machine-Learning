@@ -192,3 +192,15 @@ See `docs/evt_root_cause.md`; the plan is in `docs/evt_smooth_plan.md`.
   and close to prior art.
 
 See `docs/evt_smooth_catboost_results.md`; the plan is in `docs/evt_smooth_catboost_plan.md`.
+
+### Round 3e: does smoothing generalise to other tree models? Rated PARTLY GENERALISES
+
+- **Models tested.** The same post-hoc smoothing on DecisionTree, RandomForest, ExtraTrees,
+  XGBoost and HistGB, each compared with its own unsmoothed version.
+- **Result.** It passes for 3 of 5 models (DecisionTree, RandomForest, HistGB):
+  - single tree: −10% median gain;
+  - boosting: small gains on smooth-target data;
+  - forests: almost none.
+- **Caveat.** It rarely hurts, but it is not a new algorithm.
+
+See `docs/evt_smooth_general_results.md`; the plan is in `docs/evt_smooth_general_plan.md`.
