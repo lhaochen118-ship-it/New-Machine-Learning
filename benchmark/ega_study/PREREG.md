@@ -48,3 +48,11 @@ Kiểm tra trên kết quả EGA đã lưu (14 bộ) cho thấy tỉ lệ năng 
 - **D1** (khám phá): chỉ số "độ xiên" O = Σ_{j≤3} λ_j (1 − max_i V_ij²) / Σ_{j≤3} λ_j của 3 hướng EGOP (seed 0, mồi CatBoost
   như EGA) có tương quan âm với sai số tương đối của EGA so với CatBoost trên 35 bộ: Spearman < 0 và p < 0,05.
   O ≈ 0 nghĩa là hướng EGOP gần trùng một trục gốc, nên thêm cột không giúp gì cho cây chia theo trục.
+
+## Bổ sung 2 (sau khi có kết quả E và F, trước khi chạy DUP)
+Quan sát: trên pol và pol_reg, 3 hướng EGOP mà EGA dùng gần trùng trục (1 − max V² từ 0,006 đến 0,1), vậy mà EGA giảm
+sai số 20–35%. Câu chuyện "hướng xiên" (THEORY.md, Mệnh đề 1) không giải thích được các bộ này. Giả thuyết thay thế:
+EGA có ích vì thêm bản sao (gần như) của các đặc trưng quan trọng, làm CatBoost chia trên chúng thường xuyên và mịn hơn.
+- **DUP** (khám phá): thêm 3 cột = 3 đặc trưng quan trọng nhất của mô hình mồi (đã chuẩn hoá), mọi thứ khác như EGA.
+  Nếu DUP đạt ≥ 70% mức giảm của EGA trên pol, pol_reg, elevators, cpu_act, Brazilian_houses thì cơ chế chính trên các bộ đó
+  là nhân bản đặc trưng chứ không phải hướng xiên.

@@ -88,3 +88,51 @@
 | Bioresponse (mới) | +3.23% |
 | MiniBooNE (mới) | +3.30% |
 
+- D1 (khám phá): Spearman(độ xiên O, sai số tương đối) = 0.358, p=0.035 trên 35 bộ → TRƯỢT
+
+## F. EGA-2 (EGA2.md)
+
+- F1: 14 bộ, EGA-2 thắng CatBoost 8/14, TB -1.70%, p=0.086 → TRƯỢT
+- F2: số bộ kém CatBoost > 1%: EGA-2 0, EGA 2 → ĐẠT
+- F3: 35 bộ, thắng CatBoost 21/35, TB -1.44%, trung vị -0.11%, p=0.0420 → TRƯỢT
+- F4: 35 bộ, EGA-2 thắng EGA 15/35, TB +3.17% → TRƯỢT
+- Cấu hình được chọn có thêm cột: 71/175 lần chạy
+
+| bộ | EGA-2 vs CatBoost | EGA vs CatBoost |
+|---|---|---|
+| Brazilian_houses | -24.81% | -43.46% |
+| elevators | -18.32% | -16.81% |
+| cpu_act | -3.17% | -6.88% |
+| MiniBooNE | -2.09% | +3.30% |
+| abalone | -2.03% | -2.29% |
+| house_16H_reg | -1.44% | -0.37% |
+| eye_movements | -1.37% | -1.20% |
+| pol_reg | -1.16% | -34.78% |
+| california | -0.76% | +1.55% |
+| wine_quality | -0.65% | -1.96% |
+| MagicTelescope | -0.54% | -2.18% |
+| MiamiHousing2016 | -0.52% | +1.66% |
+| Ailerons | -0.51% | -1.67% |
+| nyc-taxi-green-dec-2016 | -0.45% | -1.93% |
+| sulfur | -0.44% | -3.68% |
+| superconduct | -0.32% | -0.22% |
+| jannis | -0.27% | -1.20% |
+| Diabetes130US | -0.11% | +1.08% |
+| Higgs | -0.09% | -0.48% |
+| delays_zurich_transport | -0.05% | -0.12% |
+| pol | -0.00% | -19.72% |
+| credit | +0.04% | +0.84% |
+| houses | +0.04% | -1.63% |
+| heloc | +0.09% | +0.05% |
+| diamonds | +0.11% | -0.09% |
+| default-of-credit-card-clients | +0.15% | -0.43% |
+| house_sales | +0.27% | +1.26% |
+| Bike_Sharing_Demand | +0.28% | +0.92% |
+| electricity | +0.31% | +2.81% |
+| yprop_4_1 | +0.33% | -0.17% |
+| medical_charges | +0.59% | +0.42% |
+| bank-marketing | +0.67% | +1.31% |
+| house_16H | +0.72% | +0.75% |
+| covertype | +2.33% | -1.22% |
+| Bioresponse | +2.85% | +3.23% |
+

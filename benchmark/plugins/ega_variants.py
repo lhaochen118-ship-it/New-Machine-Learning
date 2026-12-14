@@ -72,8 +72,13 @@ def directions(X, y, task, seed, k, how, pilot):
         fit, grid = (fit_lgb, LGB_GRID) if pilot == "lightgbm" else (fit_catboost, CATBOOST_GRID)
         fits = [fit(task, seed, cfg, Xf, yf, Xe, ye) for cfg in grid]
         best = fits[int(np.argmin([f[1] for f in fits]))][0]
-        vec, ev = egop(best, X, mu, sd, seed=seed)
-        V = vec[:, :k]
+        if how == "dup":
+            imp = np.asarray(best.get_feature_importance() if hasattr(best, "get_feature_importance")
+                             else best.feature_importances_, float)
+            V, ev = np.eye(X.shape[1])[:, np.argsort(-imp)[:k]], imp[np.argsort(-imp)]
+        else:
+            vec, ev = egop(best, X, mu, sd, seed=seed)
+            V = vec[:, :k]
     out = dict(mu=mu, sd=sd, V=V, eigvals=ev, time=time.perf_counter() - t0)
     _CACHE[key] = out
     return out, False
@@ -122,3 +127,5 @@ EGA_PCA = _variant("EGA_PCA", "Như EGA nhưng hướng = 3 thành phần chính
 EGA_PLGB = _variant("EGA_PLGB", "Như EGA nhưng mô hình mồi là LightGBM (8 cấu hình).", pilot="lightgbm")
 LGB_EGA = _variant("LGB_EGA", "EGA trên LightGBM: mồi LightGBM, fit lại LightGBM với 3 cột EGOP.", grid=LGB_GRID,
                    pilot="lightgbm", base="lightgbm")
+EGA_DUP = _variant("EGA_DUP", "Đối chứng cơ chế: thêm bản sao chuẩn hoá của 3 đặc trưng quan trọng nhất của mô hình mồi.",
+                   how="dup")
