@@ -47,3 +47,27 @@ def test_compare_counts_wins():
     assert D.loc["cpu_act", "Best baseline"] == "B2" and D.loc["cpu_act", "Rank among 11"] == 2
     V = res["vs_baseline"].set_index("Baseline")
     assert V.loc["B1", "Wins"] == 2 and V.loc["B2", "Wins"] == 1
+
+
+def test_new_plugins_have_8_configs_and_wos_rho1_is_l2():
+    from benchmark.plugins import ega_plugin, mcx_plugin, wos_plugin
+    for a in (ega_plugin.EGA, mcx_plugin.MCX, wos_plugin.WOS):
+        a.check()
+        assert len(a.grid) == 8
+    assert wos_plugin.selfcheck()
+
+
+def test_ega_with_k0_is_catboost_and_mcx_finds_monotone_sign():
+    import numpy as np
+    from benchmark.baselines import _ESBoost
+    from benchmark.plugins.ega_plugin import EGAModel
+    from benchmark.plugins.mcx_plugin import MCXModel
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(1200, 4))
+    y = 2 * X[:, 0] - np.tanh(3 * X[:, 1]) + 0.5 * X[:, 2] * X[:, 3] + 0.1 * rng.normal(size=1200)
+    cfg = dict(learning_rate=0.1, depth=4, l2_leaf_reg=3)
+    a = _ESBoost("catboost", "reg", 0, cfg).fit(X, y).predict(X)
+    b = EGAModel("reg", 0, cfg, k=0).fit(X, y).predict(X)
+    assert np.max(np.abs(a - b)) == 0.0
+    m = MCXModel("reg", 0, cfg).fit(X, y)
+    assert m.candidates_[0] == 1 and m.candidates_[1] == -1

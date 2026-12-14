@@ -1,0 +1,13 @@
+{
+  "algorithm": "MCX",
+  "datasets": 14,
+  "mean_rank_among_11": 2.357142857142857,
+  "rank_1_count": 4,
+  "beats_best_baseline": 1,
+  "mean_rel_error_change_vs_best_pct": 3.6352881111981463,
+  "mean_std_over_seeds_new": 0.005462764486970316,
+  "mean_std_over_seeds_best_baseline": 0.004947627473170799,
+  "median_train_time_ratio_vs_best": 7.947158329216505,
+  "median_predict_time_ratio_vs_best": 0.3227600766387947,
+  "complete": true
+}

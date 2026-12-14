@@ -20,6 +20,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", default=os.path.join(HERE, "results", "baselines_v1.0.jsonl"))
     ap.add_argument("--xlsx", default=os.path.join(HERE, "results", "ML_Benchmark_14_Datasets.xlsx"))
+    ap.add_argument("--n-algos", type=int, default=10, help="algorithm rows expected on each dataset sheet")
     a = ap.parse_args(argv)
     raw = {}
     for line in open(a.runs):
@@ -42,8 +43,8 @@ def main(argv=None):
             if row[1] is None or row[0] is None or not isinstance(row[0], (int, float)):
                 break
             rows[row[1]] = dict(zip(head, row))
-        if len(rows) != 10:
-            problems.append(f"{ds}: {len(rows)} algorithm rows, expected 10")
+        if len(rows) != a.n_algos:
+            problems.append(f"{ds}: {len(rows)} algorithm rows, expected {a.n_algos}")
         for al, rec in rows.items():
             runs = raw.get((ds, al), [])
             if len(runs) != len(P.SEEDS):
@@ -51,7 +52,7 @@ def main(argv=None):
             for m in P.METRICS[task]:
                 col = next(h for h in head if h and h.startswith((f"Main metric: {P.METRIC_LABEL[m]} ",
                                                                    f"{P.METRIC_LABEL[m]} ")) and h.endswith("(Mean)"))
-                vals = [r[f"test_{m}"] for r in runs if r[f"test_{m}"] == r[f"test_{m}"]]
+                vals = [r.get(f"test_{m}") for r in runs if r.get(f"test_{m}") is not None and r[f"test_{m}"] == r[f"test_{m}"]]
                 exp = statistics.fmean(vals) if vals else None
                 got = rec[col]
                 checked += 1

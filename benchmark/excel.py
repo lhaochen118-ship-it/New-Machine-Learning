@@ -227,7 +227,7 @@ def summary_sheet(wb, S):
     ws.column_dimensions["A"].width = 22
 
 
-def readme_sheet(wb, runs, algos, versions):
+def readme_sheet(wb, runs, algos, versions, extra_lines=()):
     ws = wb.active
     ws.title = "README"
     lines = [
@@ -264,6 +264,8 @@ def readme_sheet(wb, runs, algos, versions):
         ("", False),
         ("Phiên bản thư viện: " + ", ".join(f"{k} {v}" for k, v in versions.items()), False),
     ]
+    if extra_lines:
+        lines[1:1] = list(extra_lines)
     for i, (t, bold) in enumerate(lines, 1):
         c = ws.cell(row=i, column=1, value=t)
         c.font = Font(bold=True, size=13 if i == 1 else 11, color="1F4E78") if bold else Font()
@@ -271,21 +273,24 @@ def readme_sheet(wb, runs, algos, versions):
     ws.column_dimensions["A"].width = 140
 
 
-def build(runs_path, out_path, audit_path=None):
+def build(runs_path, out_path, audit_path=None, extra_algos=(), extra_readme=()):
+    """`extra_algos`: Algorithm objects of new methods whose runs are in `runs_path` next to the baselines
+    (their family and grid then show in the workbook like the baselines')."""
     runs = read_runs(runs_path)
     S = summarize(runs)
-    algos = all_registered()
+    algos = dict(all_registered())
+    algos.update({a.name: a for a in extra_algos})
     audit = pd.read_csv(audit_path or os.path.join(HERE, "results", "dataset_audit.csv"))
     versions = next((v for v in runs.get("versions", []) if isinstance(v, dict)), {})
     wb = Workbook()
-    readme_sheet(wb, runs, algos, versions)
+    readme_sheet(wb, runs, algos, versions, extra_readme)
     summary_sheet(wb, S)
     for ds in P.DATASETS:
         dataset_sheet(wb, ds, S, audit, algos)
     table_sheet(wb, "Datasets", audit.drop(columns=[]), widths={"Q": 60})
     alg_rows = []
     from .baselines import BASELINES
-    for name in BASELINES:
+    for name in list(BASELINES) + [a.name for a in extra_algos]:
         a = algos[name]
         alg_rows.append({"Algorithm": name, "Family": a.family, "Description": a.description,
                          "Fixed params": json.dumps(a.fixed_params, ensure_ascii=False),

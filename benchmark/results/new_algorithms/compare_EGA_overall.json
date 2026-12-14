@@ -1,0 +1,13 @@
+{
+  "algorithm": "EGA",
+  "datasets": 14,
+  "mean_rank_among_11": 2.5,
+  "rank_1_count": 5,
+  "beats_best_baseline": 5,
+  "mean_rel_error_change_vs_best_pct": 0.17428087462453568,
+  "mean_std_over_seeds_new": 0.006471375225167604,
+  "mean_std_over_seeds_best_baseline": 0.004947627473170799,
+  "median_train_time_ratio_vs_best": 6.791162835599799,
+  "median_predict_time_ratio_vs_best": 0.30965658765743104,
+  "complete": true
+}

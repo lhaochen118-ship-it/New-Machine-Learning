@@ -70,6 +70,14 @@ def one_job(algo_spec: str, ds: str, seed: int) -> dict:
            "n_train": len(y_tr), "n_val": len(y_va), "n_test": len(y_te), "n_features": X.shape[1]}
     if hasattr(m, "rounds_"):
         rec["boosting_rounds"] = m.rounds_
+    # Plug-ins whose fit has a config-independent setup step (computed once per dataset and seed and cached)
+    # report it here, so the selected model's training time includes it even when it came from the cache.
+    if getattr(m, "setup_cached_", False):
+        rec["train_time_s"] = fit_s + float(m.setup_time_s_)
+    if hasattr(m, "setup_time_s_"):
+        rec["setup_time_s"] = float(m.setup_time_s_)
+    if hasattr(m, "extra_info"):
+        rec["extra"] = _jsonable(m.extra_info())
     return rec
 
 

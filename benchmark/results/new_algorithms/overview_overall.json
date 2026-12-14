@@ -1,0 +1,54 @@
+{
+ "EGA": {
+  "algorithm": "EGA",
+  "datasets": 14,
+  "mean_rank_among_11": 2.5,
+  "rank_1_count": 5,
+  "beats_best_baseline": 5,
+  "mean_rel_error_change_vs_best_pct": 0.17428087462453568,
+  "mean_std_over_seeds_new": 0.006471375225167604,
+  "mean_std_over_seeds_best_baseline": 0.004947627473170799,
+  "median_train_time_ratio_vs_best": 6.791162835599799,
+  "median_predict_time_ratio_vs_best": 0.30965658765743104,
+  "complete": true
+ },
+ "MCX": {
+  "algorithm": "MCX",
+  "datasets": 14,
+  "mean_rank_among_11": 2.357142857142857,
+  "rank_1_count": 4,
+  "beats_best_baseline": 1,
+  "mean_rel_error_change_vs_best_pct": 3.6352881111981463,
+  "mean_std_over_seeds_new": 0.005462764486970316,
+  "mean_std_over_seeds_best_baseline": 0.004947627473170799,
+  "median_train_time_ratio_vs_best": 7.947158329216505,
+  "median_predict_time_ratio_vs_best": 0.3227600766387947,
+  "complete": true
+ },
+ "WOS": {
+  "algorithm": "WOS",
+  "datasets": 14,
+  "mean_rank_among_11": 3.857142857142857,
+  "rank_1_count": 0,
+  "beats_best_baseline": 0,
+  "mean_rel_error_change_vs_best_pct": 8.07875136264204,
+  "mean_std_over_seeds_new": 0.006063662042064852,
+  "mean_std_over_seeds_best_baseline": 0.004947627473170799,
+  "median_train_time_ratio_vs_best": 0.9762510240103919,
+  "median_predict_time_ratio_vs_best": 1.6801943965564046,
+  "complete": true
+ },
+ "PST": {
+  "algorithm": "PST",
+  "datasets": 14,
+  "mean_rank_among_11": 3.5714285714285716,
+  "rank_1_count": 0,
+  "beats_best_baseline": 0,
+  "mean_rel_error_change_vs_best_pct": 7.045208887021942,
+  "mean_std_over_seeds_new": 0.005602244636156645,
+  "mean_std_over_seeds_best_baseline": 0.004947627473170799,
+  "median_train_time_ratio_vs_best": 3.316148627633739,
+  "median_predict_time_ratio_vs_best": 4.16955201864525,
+  "complete": true
+ }
+}

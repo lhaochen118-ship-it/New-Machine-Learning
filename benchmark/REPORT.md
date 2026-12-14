@@ -1,7 +1,8 @@
 # Báo cáo thực nghiệm: benchmark 10 baseline × 14 bộ dữ liệu (v1.0)
 
 Ngày chạy: 2026-12-14. Toàn bộ số liệu dưới đây lấy từ `results/baselines_v1.0.jsonl`
-(700 lượt chạy, 700 thành công, 0 lỗi) và `results/new_algorithms/PST.jsonl` (70 lượt, 0 lỗi).
+(700 lượt chạy, 700 thành công, 0 lỗi), `results/new_algorithms/PST.jsonl` (70 lượt, 0 lỗi) và
+`results/new_algorithms/{EGA,MCX,WOS}.jsonl` (210 lượt, 0 lỗi).
 File Excel: `results/ML_Benchmark_14_Datasets.xlsx` (đã đối chiếu 1 253 giá trị với dữ liệu gốc bằng
 `python -m benchmark.verify_excel`, không có sai lệch).
 
@@ -13,6 +14,9 @@ File Excel: `results/ML_Benchmark_14_Datasets.xlsx` (đã đối chiếu 1 253 g
   seed: thứ tự ở đó chưa đáng tin.
 - **PST chạy qua quy trình đánh giá mới**: hạng 2/11 (trung bình 3.57), thua CatBoost trên 13/14 bộ, không
   thắng baseline tốt nhất ở bộ nào.
+- **EGA, MCX, WOS đã chạy đủ 14 bộ** (mục 8). EGA (trên CatBoost) đứng hạng chung 1/14 (hạng TB 3.07,
+  CatBoost 3.14), tốt hơn CatBoost trên 9/14 bộ nhưng Wilcoxon p = 0.052, chưa đủ chắc. MCX gần như trùng
+  CatBoost. WOS (trên booster numpy) hạng 7, kém CatBoost 13/14 bộ.
 - Hai bộ có kết quả cần thận trọng: **eye_movements** (cột lineNo rò thông tin thứ tự: chỉ một quy tắc
   láng giềng trên lineNo đạt 75.6%, cao hơn mọi mô hình) và **wine_quality** (21–22% dòng test có X giống
   hệt một dòng train).
@@ -185,14 +189,90 @@ và thời gian. Thêm thuật toán mới chỉ cần một tệp plug-in theo 
 Chi tiết từng bộ: `results/new_algorithms/compare_PST.md`. Kết luận khớp với vòng 4 trước đó: PST đứng thứ
 hai, kém CatBoost.
 
-### Tình trạng các thuật toán mới khác
+### Kết quả: EGA, MCX, WOS (chạy ngày 2026-12-14)
 
-- **EGA**: mới có kịch bản kiểm tra nhanh trên một booster numpy (`experiments/round4_egop_*.py`), chưa đóng
-  gói thành estimator có fit/predict, nên chưa chạy được trên benchmark.
-- **MCX**: chưa có code.
-- **WOS**: có kịch bản kiểm tra nhanh bằng numpy (`experiments/round4_wos_sanity.py`), đã không qua các
-  ngưỡng kiểm tra nhanh; chưa đóng gói thành estimator.
-- Mỗi thuật toán chỉ cần một tệp plug-in (estimator + 8 cấu hình) là chạy được bằng lệnh trên.
+Cả ba được đóng gói thành plug-in (`plugins/ega_plugin.py`, `mcx_plugin.py`, `wos_plugin.py`) theo đặc tả ở
+`docs/next_directions_round4.md` §2–§4, chạy 14 bộ × 5 seed đúng giao thức (210 lượt, 0 lỗi, 50 phút trên 4
+nhân), rồi so với baseline đã lưu, không chạy lại baseline. Lệnh tái tạo:
+
+```bash
+python -m benchmark.run --algos benchmark.plugins.mcx_plugin:MCX,benchmark.plugins.ega_plugin:EGA,benchmark.plugins.wos_plugin:WOS \
+    --jobs 4 --out benchmark/results/new_algorithms/round4_runs.jsonl
+python -m benchmark.new_algorithms_report --runs benchmark/results/new_algorithms/round4_runs.jsonl \
+    --plugins benchmark.plugins.ega_plugin:EGA,benchmark.plugins.mcx_plugin:MCX,benchmark.plugins.wos_plugin:WOS \
+    --also benchmark/results/new_algorithms/PST.jsonl:benchmark.plugins.pst_plugin:PST
+```
+
+**Cách cài đặt và nền (base) của từng thuật toán**
+
+| | Nền | Cài đặt |
+|---|---|---|
+| EGA | CatBoost | Mồi: CatBoost với 8 cấu hình của baseline, chọn trên 15% early-stopping bên trong train (không dùng validation). EGOP từ đầu ra thô (log-odds với phân loại) trên ≤ 2000 dòng train, toạ độ chuẩn hoá, sai phân trung tâm h = 0.25 sd; thêm 3 cột X·V₃; fit lại CatBoost, 8 cấu hình chọn trên validation như mọi thuật toán. Kiểm tra G4: với k = 0 mã cho lại đúng từng giá trị dự đoán của CatBoost baseline. |
+| MCX | CatBoost | 3 fold cross-fitting trên 85% train; dấu phụ thuộc riêng phần đọc ở 10 phân vị, ≤ 500 dòng; ràng buộc đặc trưng có Spearman ≥ 0.9 cùng dấu trên cả 3 fold (và biên độ ≥ 1% sd đầu ra); ràng buộc cùng lúc, giữ nếu loss trên 15% bên trong train không tăng quá 0.2%, không thì trả về CatBoost thường. Các ngưỡng đặt trước khi chạy. |
+| WOS | Booster cây đối xứng numpy của kiểm tra nhanh (64 bin, Newton, lr 0.1, early stopping như baseline) | CatBoost không cho đặt giá trị lá khi đang huấn luyện, nên không thể đặt WOS lên CatBoost. Lưới: độ sâu {4, 6} × ρ {1, 0.5, 0.25, 0.1}, λ = 3; ρ = 1 là lá L2 kiểu CatBoost (đã kiểm tra số). |
+
+**Điểm chính trên từng bộ** (Accuracy hoặc R², trung bình 5 seed trên test; hạng trong 14 thuật toán: 10
+baseline + EGA, MCX, WOS, PST)
+
+| Bộ dữ liệu | Baseline tốt nhất | CatBoost | EGA | MCX | WOS |
+|---|---|---:|---:|---:|---:|
+| electricity | RandomForest 0.8411 | 0.8348 | 0.8302 (6) | 0.8341 (3) | 0.8199 (9) |
+| MagicTelescope | MLP 0.8543 | 0.8532 | **0.8564 (1)** | 0.8532 (3) | 0.8515 (6) |
+| house_16H | LightGBM 0.8782 | 0.8778 | 0.8769 (5) | 0.8781 (2) | 0.8767 (6) |
+| pol | CatBoost 0.9858 | 0.9858 | **0.9886 (1)** | 0.9858 (2) | 0.9823 (8) |
+| credit | CatBoost 0.7762 | 0.7762 | 0.7744 (4) | 0.7741 (5) | 0.7752 (2) |
+| eye_movements | ExtraTrees 0.6567 | 0.6080 | 0.6106 (6) | 0.6080 (7) | 0.6071 (8) |
+| california | CatBoost 0.8942 | 0.8942 | 0.8926 (3) | 0.8942 (1, bằng CatBoost) | 0.8924 (5) |
+| cpu_act | ExtraTrees 0.9835 | 0.9822 | 0.9834 (2) | 0.9822 (3) | 0.9816 (6) |
+| elevators | MLP 0.8992 | 0.8891 | **0.9077 (1)** | 0.8891 (3) | 0.8783 (6) |
+| Ailerons | CatBoost 0.8456 | 0.8456 | **0.8482 (1)** | 0.8459 (2) | 0.8442 (4) |
+| houses | CatBoost 0.8278 | 0.8278 | **0.8306 (1)** | 0.8278 (2) | 0.8178 (6) |
+| wine_quality | ExtraTrees 0.5053 | 0.4461 | 0.4570 (4) | 0.4461 (5) | 0.4308 (9) |
+| Bike_Sharing_Demand | CatBoost 0.6908 | 0.6908 | 0.6880 (3) | 0.6901 (2) | 0.6876 (5) |
+| diamonds | ExtraTrees 0.9435 | 0.9432 | 0.9432 (5) | 0.9432 (6) | 0.9432 (8) |
+
+**Xếp hạng chung trong 14 thuật toán** (hạng trung bình trên 14 bộ; đầy đủ ở `new_algorithms/overview.md`)
+
+| Hạng | Thuật toán | Hạng TB | Đứng đầu | Top 3 | Train trung vị (s) |
+|---:|---|---:|---:|---:|---:|
+| 1 | **EGA** | 3.07 | 5 | 8 | 13.9 |
+| 2 | CatBoost | 3.14 | 3 | 11 | 1.4 |
+| 3 | **MCX** | 3.29 | 1 | 10 | 12.5 |
+| 4 | PST | 5.64 | 0 | 1 | 4.7 |
+| 5 | LightGBM | 5.93 | 1 | 2 | 0.2 |
+| 6 | ExtraTrees | 6.07 | 4 | 4 | 2.0 |
+| 7 | **WOS** | 6.29 | 0 | 1 | 1.3 |
+| 8 | RandomForest | 6.64 | 1 | 3 | 4.7 |
+| 9 | XGBoost | 7.07 | 0 | 2 | 0.4 |
+| 10–14 | MLP, SVM, DecisionTree, kNN, Linear | 9.07–13.36 | | | |
+
+Hạng bằng nhau được tính cùng hạng (MCX trùng CatBoost trên 8 bộ).
+
+**Đọc kết quả**
+
+- **EGA** là thuật toán duy nhất vượt CatBoost một cách nhất quán: sai số tốt hơn CatBoost trên 9/14 bộ,
+  trung bình −3.2% (trung vị −1.4%), thắng 43/69 cặp seed khác nhau. Lợi ích dồn vào pol (−19.7% sai số),
+  elevators (−16.8%) và cpu_act (−6.9%), đúng những bộ mà kiểm tra nhanh đã chỉ ra. Kém hơn CatBoost trên
+  electricity (+2.8%), california (+1.6%), Bike_Sharing_Demand, credit, house_16H (< 1%).
+  Cổng Wave 0: G1 cần ≥ 9/14 bộ **và** Wilcoxon một phía p < 0.05: đạt 9/14 nhưng p = 0.052, **trượt sát**.
+  G3 (thời gian tune trung vị ≤ 3× CatBoost): 2.5×, **đạt**. G4 (k = 0 cho lại CatBoost): **đạt**.
+  G2 (so với 3 hướng ngẫu nhiên RAND) **chưa chạy**. Lưu ý: ở đây dùng 5 seed của benchmark thay vì 3 seed
+  trong kế hoạch Wave 0.
+- **MCX** gần như là CatBoost: mô hình được chọn dùng ràng buộc ở 9/70 lượt (credit 4, electricity 3,
+  eye_movements 1, house_16H 1); 56/70 lượt cho đúng điểm của CatBoost. Thắng CatBoost 3 bộ, thua 3, hoà 8;
+  Wilcoxon p = 0.70. Đặc trưng thường qua bước (a) nhưng ràng buộc cùng lúc làm loss bên trong tăng quá 0.2%.
+  Chi phí ~12× thời gian tune của CatBoost. Khớp dự đoán trong đặc tả: "với n = 5000 lợi ích có thể gần 0".
+- **WOS** kém CatBoost trên 13/14 bộ (sai số trung bình +4.4%), chủ yếu vì booster numpy nền yếu hơn
+  CatBoost, không đo được riêng cơ chế co. Trong chính WOS, cấu hình được chọn trên validation có ρ < 1 ở
+  31/70 lượt (ρ = 0.5: 20, 0.25: 9, 0.1: 2). Muốn tách hiệu ứng của ρ cần so WOS với chính booster đó khi
+  cố định ρ = 1; lần chạy này chưa làm.
+- Hai bộ bất thường vẫn do ExtraTrees dẫn (eye_movements, wine_quality); không thuật toán mới nào thay đổi
+  điều đó.
+
+Chi tiết từng thuật toán (so với từng baseline, theo seed, Wilcoxon, thời gian):
+`results/new_algorithms/compare_{EGA,MCX,WOS}.md` và `.xlsx`. Sổ Excel ghép 10 baseline và 4 thuật toán mới,
+cùng bố cục với sổ baseline: `results/new_algorithms/ML_Benchmark_14_Datasets_new_algorithms.xlsx` (đã
+đối chiếu 1 757 giá trị với dữ liệu gốc, không sai lệch). Sổ baseline gốc giữ nguyên.
 
 ## 9. Giới hạn của benchmark
 

@@ -20,6 +20,8 @@ Báo cáo thực nghiệm: [`REPORT.md`](REPORT.md). File Excel: `results/ML_Ben
 | `evaluate.py` | Chạy thuật toán mới và so với baseline đã lưu, xuất Excel + Markdown |
 | `plugins/template.py` | Mẫu để thêm thuật toán mới |
 | `plugins/pst_plugin.py` | Ví dụ đã chạy: PST |
+| `plugins/ega_plugin.py`, `mcx_plugin.py`, `wos_plugin.py` | EGA, MCX, WOS (đã chạy; kết quả ở `REPORT.md` mục 8) |
+| `new_algorithms_report.py` | So nhiều thuật toán mới cùng lúc, xuất sổ Excel ghép baseline + thuật toán mới |
 | `results/baselines_v1.0.jsonl` | **Kết quả gốc** của 10 baseline (700 lượt) — nguồn của mọi con số |
 
 ## Chuẩn bị
