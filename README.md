@@ -212,3 +212,13 @@ See `docs/evt_smooth_general_results.md`; the plan is in `docs/evt_smooth_genera
 - **Consequence.** The 14-dataset benchmark was not run.
 
 See `docs/pst_results.md`; the plan is in `docs/pst_plan.md`.
+
+**PST against the 5 best-suited algorithms per dataset** (descriptive, not pre-registered as a
+benchmark):
+
+- PST ranks 2nd of 10 overall and is significantly better than XGBoost, LightGBM, HistGB,
+  RandomForest, MLP, kNN and Linear.
+- It is significantly worse than CatBoost, and beats the best-suited algorithm on only 2 of 14
+  datasets.
+
+See `docs/pst_vs_specialised_results.md`.
