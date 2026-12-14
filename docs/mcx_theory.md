@@ -31,3 +31,7 @@ Trên seed 0 của houses, california, diamonds (n = 5000), trước khi ghi c�
 
 ## 6. Công trình trước
 Chernozhukov–Fernández-Val–Galichon 2009/2010 (rearrangement); Sill & Abu-Mostafa NIPS 1996 (monotonicity hints); Ovchinnik, Otero & Freitas 2019 (tự phát hiện đơn điệu cho XGBoost); Koklev arXiv 2512.17945 (giá của ràng buộc đơn điệu); Bellec 2018; Amelunxen et al. 2014. Phần mới (nếu có) chỉ là ghép: chọn cột tự động + rearrangement hậu kỳ cho GBDT + đánh giá trên benchmark chuẩn.
+
+## 7. Kết quả kiểm tra rẻ N1 (n = 500): TRƯỢT
+Chi tiết: benchmark/results/mcx_upgrade/nscale500_gates.md. MCX-R thắng 2/5 bộ (houses +0.56%, diamonds ≈ 0), thua california, Bike_Sharing_Demand và wine_quality (−1.3%, quá ngưỡng 0.5%). Ràng buộc được dùng ở 10/15 lượt nên trượt không phải vì không dùng. Theo cổng đã ghi trước, dừng ở đây và không chạy 14 bộ.
+Đọc kết quả: chọn cột trên ~75 hàng ES trong (15% của 500) quá nhiễu, nên ràng buộc sai được giữ lại; dự đoán "lợi ích tăng khi n nhỏ" không thấy được vì sai số chọn cũng tăng khi n nhỏ.

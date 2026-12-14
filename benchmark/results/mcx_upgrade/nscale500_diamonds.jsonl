@@ -1,0 +1,3 @@
+{"dataset": "diamonds", "seed": 0, "n": 500, "task": "reg", "CatBoost": {"val": 0.9419896896402375, "cfg": 7, "test": 0.9355575401818454, "n_constrained": 0}, "MCX-R": {"val": 0.9419896896402375, "cfg": 7, "test": 0.9355575401818454, "n_constrained": 0}}
+{"dataset": "diamonds", "seed": 1, "n": 500, "task": "reg", "CatBoost": {"val": 0.9399029946730625, "cfg": 1, "test": 0.9359461150862859, "n_constrained": 0}, "MCX-R": {"val": 0.9399664460413628, "cfg": 1, "test": 0.9359986864370624, "n_constrained": 2}}
+{"dataset": "diamonds", "seed": 2, "n": 500, "task": "reg", "CatBoost": {"val": 0.9381690703411008, "cfg": 7, "test": 0.9401157669731314, "n_constrained": 0}, "MCX-R": {"val": 0.9381855869228455, "cfg": 7, "test": 0.9401218180930503, "n_constrained": 1}}
