@@ -3,6 +3,8 @@
 Nguyên mẫu nghiên cứu một thuật toán học có giám sát cho **dữ liệu bảng cỡ nhỏ và vừa**, nằm giữa
 cây quyết định và phương pháp nhân.
 
+> **Benchmark cố định 10 baseline × 14 bộ dữ liệu** để đánh giá thuật toán mới: xem [`benchmark/`](benchmark/README.md).
+
 **Ý tưởng trong một câu:** đặt đặc trưng vào không gian thứ hạng (copula); khi đó hiệp phương sai
 của một *ensemble vô hạn các stump đã trừ trung bình, ngưỡng đều theo phân vị* đúng bằng nhân
 Sobolev bậc 1 trung bình 0, và của các *hàm bản lề đã khử xu hướng* đúng bằng nhân Sobolev bậc 2.

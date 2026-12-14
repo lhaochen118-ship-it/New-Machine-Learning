@@ -1,0 +1,13 @@
+{
+  "algorithm": "PST",
+  "datasets": 14,
+  "mean_rank_among_11": 3.5714285714285716,
+  "rank_1_count": 0,
+  "beats_best_baseline": 0,
+  "mean_rel_error_change_vs_best_pct": 7.045208887021942,
+  "mean_std_over_seeds_new": 0.005602244636156645,
+  "mean_std_over_seeds_best_baseline": 0.004947627473170799,
+  "median_train_time_ratio_vs_best": 3.316148627633739,
+  "median_predict_time_ratio_vs_best": 4.16955201864525,
+  "complete": true
+}
