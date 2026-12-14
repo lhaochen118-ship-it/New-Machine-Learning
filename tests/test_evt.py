@@ -182,3 +182,14 @@ def test_smoothing_tau0_is_exact_and_widths():
     assert np.allclose(soft_raw_lgbm(m, X, 0 * s)[:, 0], m.predict(X, raw_score=True))
     P = raw_to_output(soft_raw_lgbm(m, X, 0.3 * s), "clf")
     assert np.allclose(P.sum(1), 1) and not np.allclose(P[:, 1], m.predict_proba(X)[:, 1])
+
+
+def test_catboost_smoothing_tau0_is_exact():
+    from catboost import CatBoostClassifier, CatBoostRegressor
+    from evtrees.smooth import soft_raw_catboost
+    rng = np.random.default_rng(4)
+    X = rng.normal(size=(300, 4))
+    m = CatBoostClassifier(iterations=30, depth=4, verbose=0, allow_writing_files=False).fit(X, (X[:, 0] * X[:, 1] > 0).astype(int))
+    assert np.allclose(soft_raw_catboost(m, X, np.zeros(4))[:, 0], m.predict(X, prediction_type="RawFormulaVal"))
+    r = CatBoostRegressor(iterations=30, depth=6, verbose=0, allow_writing_files=False).fit(X, X[:, 0] ** 2)
+    assert np.allclose(soft_raw_catboost(r, X, np.zeros(4))[:, 0], r.predict(X))

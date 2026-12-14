@@ -70,3 +70,36 @@ def raw_to_output(raw, task):
     z = raw - raw.max(1, keepdims=True)
     e = np.exp(z)
     return e / e.sum(1, keepdims=True)
+
+
+def soft_raw_catboost(model, X, sigma, path=None):
+    """Raw score (n, K) of a fitted CatBoost model (numeric features only) with its oblivious-tree
+    splits smoothed: P(x_j > b) = Phi((x_j - b) / sigma_j).  sigma = 0 gives the exact model."""
+    import json
+    import os
+    import tempfile
+    tmp = path or os.path.join(tempfile.mkdtemp(), "cb.json")
+    model.save_model(tmp, format="json")
+    d = json.load(open(tmp))
+    ff = {f["feature_index"]: f["flat_feature_index"] for f in d["features_info"]["float_features"]}
+    X = np.asarray(X, float)
+    sigma = np.asarray(sigma, float)
+    n = len(X)
+    scale, bias = d["scale_and_bias"]
+    bias = np.atleast_1d(bias)
+    K = len(bias)
+    out = np.zeros((n, K))
+    for tr in d["oblivious_trees"]:
+        L = len(tr["splits"])
+        W = np.ones((n, 1))
+        for lvl, sp in enumerate(tr["splits"]):  # split at level lvl sets bit lvl of the leaf index
+            if sp["split_type"] != "FloatFeature":
+                raise ValueError("only float splits are supported")
+            j = ff[sp["float_feature_index"]]
+            x = X[:, j]
+            pr = ndtr((x - sp["border"]) / sigma[j]) if sigma[j] > 0 else (x > sp["border"]).astype(float)
+            # leaves ordered so that bit lvl = 1 means 'x > border'
+            W = np.concatenate([W * (1 - pr)[:, None], W * pr[:, None]], axis=1)  # new bit = high bit
+        lv = np.asarray(tr["leaf_values"], float).reshape(2 ** L, K) if L else np.asarray(tr["leaf_values"]).reshape(1, K)
+        out += W @ lv
+    return scale * out + bias
