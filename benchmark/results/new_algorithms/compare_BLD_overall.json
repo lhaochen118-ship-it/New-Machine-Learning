@@ -1,0 +1,13 @@
+{
+  "algorithm": "BLD",
+  "datasets": 14,
+  "mean_rank_among_11": 2.2142857142857144,
+  "rank_1_count": 8,
+  "beats_best_baseline": 7,
+  "mean_rel_error_change_vs_best_pct": 1.8775437195539213,
+  "mean_std_over_seeds_new": 0.005188174480494073,
+  "mean_std_over_seeds_best_baseline": 0.004947627473170799,
+  "median_train_time_ratio_vs_best": 4.744931037184509,
+  "median_predict_time_ratio_vs_best": 1.19086052857548,
+  "complete": true
+}

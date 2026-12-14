@@ -1,0 +1,37 @@
+G0: A0 vs stored CatBoost, 70 runs, max |diff| = 0.00e+00: PASS
+
+var  change               mean r    w/b  p(worse)    p Holm sec metric   PST-6 r  time x
+A1   Ordered on           +2.73%  12/2     0.0026         -     +3.08%    +3.45%    6.51
+A2   random_strength 0    +2.20%  10/4     0.1479    0.8873     +1.34%    +4.92%    0.83
+A3   no bootstrap         -0.35%   6/8     0.8045    1.0000     +0.14%    -0.85%    0.96
+A4   64 borders           +1.52%   7/7     0.1955    0.9375     +1.32%    +1.36%    0.56
+A5   Median borders       +0.59%   8/6     0.3129    0.9386     +0.59%    +1.29%    0.89
+A6   L2 score             +1.56%   6/8     0.7085    1.0000     +0.59%    +3.49%    1.06
+A7   1 leaf step (clf)    +0.62%   5/2     0.1875    0.9375     +1.41%    -0.18%    1.07
+A8   all off              +4.28%  14/0     0.0001         -     +2.98%    +6.66%    0.39
+
+G1 A2 (random_strength 0): not significant
+G1 A3 (no bootstrap): not significant
+G1 A4 (64 borders): not significant
+G1 A5 (Median borders): not significant
+G1 A6 (L2 score): not significant
+G1 A7 (1 leaf step (clf)): not significant
+G2 A1 (Ordered): mean +2.73%, two-sided p 0.0052: no significant help
+G3 A8 (all off): mean +4.28%, p 0.0001: REAL GAP
+
+per-dataset r (%):
+dataset                   A1      A2      A3      A4      A5      A6      A7      A8
+Ailerons               +2.71   +0.28   -0.24   -0.82   +0.13   +0.55       -   +0.35
+Bike_Sharing_Demand    +0.64   +0.30   +0.27   +0.58   +0.16   +0.45       -   +1.03
+MagicTelescope         +0.50   +0.44   -1.76   -0.48   -0.71   -0.38   +0.83   +1.25
+california             +1.20   -1.36   -0.06   +1.32   -0.59   +0.89   +3.36   +3.48
+cpu_act                +7.09  +30.29   -0.99   +8.84   +4.07  +24.60       -  +11.95
+credit                 +0.23   +0.52   +0.38   -0.32   -0.27   -0.32   +0.33   +0.75
+diamonds               +0.41   -0.89   +0.01   +0.77   +0.09   -1.00       -   +0.01
+electricity            +9.21   +1.60   +1.43   +8.53   +1.26   +0.70   +1.86   +8.86
+elevators              +5.43   +0.47   -2.06   -1.24   +1.51   -0.65       -  +10.26
+eye_movements          -3.10   -1.76   -1.91   -1.70   -0.68   -0.96   -2.61   +0.29
+house_16H              -0.40   +0.54   -2.03   -0.46   -0.60   +0.13   -0.65   +0.79
+houses                 +3.53   +0.35   +0.39   +3.47   +0.31   -0.43       -   +4.65
+pol                    +5.32   +0.16   +3.05   +4.24   +3.96   -1.00   +1.23  +15.94
+wine_quality           +5.46   -0.07   -1.41   -1.48   -0.40   -0.71       -   +0.30

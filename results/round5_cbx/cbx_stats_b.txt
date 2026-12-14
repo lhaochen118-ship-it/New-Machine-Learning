@@ -1,0 +1,31 @@
+var  restored                   n   r vs A0    A8 gap     share    <A8 p(better)    p Holm
+B2   random_strength 1         14    +4.84%    +4.28%      -13%   9/14    0.2915    0.5830
+B3   bootstrap MVS             14    +4.15%    +4.28%        3%   9/14    0.1479    0.5352
+B4   254 borders               14    +1.47%    +4.28%       66%  13/14    0.0009    0.0051
+B5   GreedyLogSum              14    +3.60%    +4.28%       16%  10/14    0.0247    0.1236
+B6   Cosine score              14    +4.40%    +4.28%       -3%  10/14    0.1338    0.5352
+B7   default leaf steps (clf)   7    +4.85%    +4.48%       -8%   2/7     0.7656    0.7656
+
+B2 (random_strength 1): does not pass
+B3 (bootstrap MVS): does not pass
+B4 (254 borders): RESTORES MATERIALLY
+B5 (GreedyLogSum): does not pass
+B6 (Cosine score): does not pass
+B7 (default leaf steps (clf)): does not pass
+
+per-dataset r vs A0 (%):
+dataset                   A8      B2      B3      B4      B5      B6      B7
+Ailerons               +0.35   +1.33   +0.39   +1.05   +0.21   +0.07       -
+Bike_Sharing_Demand    +1.03   +0.95   +0.72   +0.64   +0.98   +0.89       -
+MagicTelescope         +1.25   +1.14   +1.12   +1.23   +0.43   +0.83   +1.67
+california             +3.48   +3.55   +5.20   +0.97   +2.91   +4.38   +2.20
+cpu_act               +11.95  +14.15  +11.10  +10.16  +21.29  +10.65       -
+credit                 +0.75   -0.48   -0.17   +0.08   -0.29   +0.24   +0.96
+diamonds               +0.01   -0.20   -0.07   -0.61   -0.23   -0.03       -
+electricity            +8.86   +8.76   +8.98   +2.50   +7.72   +9.37   +9.43
+elevators             +10.26   +9.39  +10.25   +3.24   +0.89  +10.31       -
+eye_movements          +0.29   -1.06   -0.50   -1.54   +0.28   -0.62   -0.23
+house_16H              +0.79   +0.09   +0.14   +0.14   +0.37   +0.07   +1.05
+houses                 +4.65   +4.46   +4.99   +1.39   +4.73   +4.59       -
+pol                   +15.94  +25.30  +17.34   +1.94  +10.84  +21.48  +18.88
+wine_quality           +0.30   +0.31   -1.43   -0.66   +0.30   -0.55       -

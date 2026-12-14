@@ -1,0 +1,29 @@
+=== A0 16:00:35
+[Parallel(n_jobs=4)]: Done  70 out of  70 | elapsed:  2.8min finished
+finished: 70 ok, 0 errors
+=== A2 16:03:26
+[Parallel(n_jobs=4)]: Done  70 out of  70 | elapsed:  2.5min finished
+finished: 70 ok, 0 errors
+=== A3 16:05:58
+[Parallel(n_jobs=4)]: Done  70 out of  70 | elapsed:  2.6min finished
+finished: 70 ok, 0 errors
+=== A4 16:08:35
+[Parallel(n_jobs=4)]: Done  70 out of  70 | elapsed:  1.7min finished
+finished: 70 ok, 0 errors
+=== A5 16:10:17
+[Parallel(n_jobs=4)]: Done  70 out of  70 | elapsed:  2.4min finished
+finished: 70 ok, 0 errors
+=== A6 16:12:41
+[Parallel(n_jobs=4)]: Done  70 out of  70 | elapsed:  2.7min finished
+finished: 70 ok, 0 errors
+=== A7 16:15:26
+[Parallel(n_jobs=4)]: Done  35 out of  35 | elapsed:  1.9min finished
+finished: 35 ok, 0 errors
+=== A8 16:17:20
+[Parallel(n_jobs=4)]: Done  70 out of  70 | elapsed:  1.2min finished
+finished: 70 ok, 0 errors
+=== A1 16:18:33
+[Parallel(n_jobs=4)]: Done  70 out of  70 | elapsed: 13.1min finished
+finished: 70 ok, 0 errors
+=== BLD 16:31:37
+=== done 16:54:41
