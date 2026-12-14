@@ -146,11 +146,40 @@ def extended(out):
                    f"{verdict(rho < 0 and p < .05)}\n")
 
 
+def ega2(out):
+    G = rows(f"{R}/ega2.jsonl")
+    if not G:
+        return
+    base = [r for r in rows("benchmark/results/baselines_v1.0.jsonl") if r["algorithm"] == "CatBoost"]
+    E = errs(G + rows(f"{R}/extended.jsonl") + base + rows(f"{NEW}/EGA.jsonl"))
+    out.append("## F. EGA-2 (EGA2.md)\n")
+    f1 = compare(E, "EGA2", "CatBoost", list(P.DATASETS))
+    bad = sum(v > .01 for v in f1["rel"].values())
+    bad_ega = sum(v > .01 for v in compare(E, "EGA", "CatBoost", list(P.DATASETS))["rel"].values())
+    f3, f4 = compare(E, "EGA2", "CatBoost", list(P.ALL)), compare(E, "EGA2", "EGA", list(P.ALL))
+    out.append(f"- F1: 14 bộ, EGA-2 thắng CatBoost {f1['wins']}/{f1['n']}, TB {100 * f1['mean']:+.2f}%, p={f1['p']:.3f} → "
+               f"{verdict(f1['wins'] >= 10 and f1['p'] < .05)}")
+    out.append(f"- F2: số bộ kém CatBoost > 1%: EGA-2 {bad}, EGA {bad_ega} → {verdict(bad <= 1)}")
+    out.append(f"- F3: 35 bộ, thắng CatBoost {f3['wins']}/{f3['n']}, TB {100 * f3['mean']:+.2f}%, trung vị "
+               f"{100 * f3['median']:+.2f}%, p={f3['p']:.4f} → {verdict(f3['wins'] >= .6 * f3['n'] and f3['p'] < .01)}")
+    out.append(f"- F4: 35 bộ, EGA-2 thắng EGA {f4['wins']}/{f4['n']}, TB {100 * f4['mean']:+.2f}% → "
+               f"{verdict(f4['wins'] >= .5 * f4['n'])}")
+    aug = collections.Counter(bool(r["best_cfg"]["aug"]) and r["extra"]["k_used"] > 0 for r in G if r["status"] == "ok")
+    out.append(f"- Cấu hình được chọn có thêm cột: {aug[True]}/{sum(aug.values())} lần chạy\n")
+    out.append("| bộ | EGA-2 vs CatBoost | EGA vs CatBoost |")
+    out.append("|---|---|---|")
+    e = compare(E, "EGA", "CatBoost", list(P.ALL))["rel"]
+    for d, v in sorted(f3["rel"].items(), key=lambda t: t[1]):
+        out.append(f"| {d} | {100 * v:+.2f}% | {100 * e.get(d, float('nan')):+.2f}% |")
+    out.append("")
+
+
 def main():
     out = ["# Nghiên cứu EGA: kết quả theo PREREG.md (tự sinh bởi analyze.py)\n"]
     synthetic(out)
     ablation(out)
     extended(out)
+    ega2(out)
     open(f"{R}/RESULTS_raw.md", "w").write("\n".join(out) + "\n")
     print("\n".join(out))
 
