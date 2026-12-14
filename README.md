@@ -168,3 +168,15 @@ in `data/grinsztajn/{clf_num,reg_num}/`, then run:
 ```bash
 cd experiments && python evt_bench.py --out ../results/round3b/bench.jsonl && python evt_bench_stats.py ../results/round3b/bench.jsonl
 ```
+
+### Round 3c: root cause and attempted fix, rated Promising under the pre-registered rule (small effect)
+
+- **Root cause.** E1's Bayesian cut posterior shrinks roughly like 1/n, while the real spread of a
+  fitted cut shrinks like n^(-1/3). At n = 5000 the posterior is about 8× too narrow. E1's own
+  boosting core is also weaker than LightGBM.
+- **Fix tested.** Post-hoc Gaussian smoothing of a tuned LightGBM's splits, with one width chosen
+  on validation (`evtrees/smooth.py`).
+- **Result.** It ranks 2nd of 9 by mean rank, but its gain over plain LightGBM is small, it is
+  significantly worse than CatBoost, and it is close to prior art.
+
+See `docs/evt_root_cause.md`; the plan is in `docs/evt_smooth_plan.md`.

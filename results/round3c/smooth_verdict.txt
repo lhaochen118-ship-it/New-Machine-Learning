@@ -1,0 +1,6 @@
+M1={'median_r': np.float64(-0.00028009200178563676), 'ci_lo': np.float64(-0.009649986965097002), 'ci_hi': np.float64(0.0), 'wins': 7, 'losses': 1, 'p_better': np.float64(0.01171875), 'p_worse': np.float64(0.9921875)}
+M2={'median_r': np.float64(-0.0009972718458834962), 'ci_lo': np.float64(-0.011143035262712764), 'ci_hi': np.float64(0.0009079603371580092), 'wins': 5, 'losses': 2, 'p_better': np.float64(0.1484375), 'p_worse': np.float64(0.890625)}
+sig_better=[]
+sig_worse=['CatBoost']
+position=2
+verdict=Promising

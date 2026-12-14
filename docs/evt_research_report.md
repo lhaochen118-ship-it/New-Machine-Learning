@@ -120,3 +120,10 @@ Gates, as pre-registered (`results/round3/wave0_gates.csv`):
 At the user's request, E1 was run on 14 Grinsztajn benchmark datasets with a tuning budget equal to
 that of 7 baselines, under a separately pre-registered plan. Result: **Failed**. E1 ranks 8th of 9
 and is significantly worse than LightGBM, CatBoost and HistGB. See `docs/evt_benchmark_results.md`.
+
+## 8. Addendum: round 3c (root cause and fix)
+
+See `docs/evt_root_cause.md`. The cut posterior is the wrong uncertainty under misspecification,
+and that is structural. Post-hoc smoothing of LightGBM at the sampling scale gives a small gain:
+2nd of 9 by mean rank, significantly worse than CatBoost, close to prior art. Rated Promising
+only through the mean-rank clause of the pre-registered rule.
