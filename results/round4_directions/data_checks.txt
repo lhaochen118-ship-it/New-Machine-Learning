@@ -1,0 +1,15 @@
+electricity          test rows duplicated in train 0.000   duplicate rows overall 0.000
+MagicTelescope       test rows duplicated in train 0.008   duplicate rows overall 0.009
+house_16H            test rows duplicated in train 0.000   duplicate rows overall 0.000
+pol                  test rows duplicated in train 0.002   duplicate rows overall 0.003
+credit               test rows duplicated in train 0.000   duplicate rows overall 0.000
+eye_movements        test rows duplicated in train 0.000   duplicate rows overall 0.000
+california           test rows duplicated in train 0.000   duplicate rows overall 0.000
+cpu_act              test rows duplicated in train 0.000   duplicate rows overall 0.000
+elevators            test rows duplicated in train 0.000   duplicate rows overall 0.000
+Ailerons             test rows duplicated in train 0.000   duplicate rows overall 0.000
+houses               test rows duplicated in train 0.000   duplicate rows overall 0.000
+wine_quality         test rows duplicated in train 0.236   duplicate rows overall 0.181
+Bike_Sharing_Demand  test rows duplicated in train 0.013   duplicate rows overall 0.023
+diamonds             test rows duplicated in train 0.011   duplicate rows overall 0.060
+eye_movements: nearest-lineNo label accuracy 0.739, majority rate 0.506
