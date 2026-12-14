@@ -15,7 +15,14 @@ from sklearn.metrics import (accuracy_score, f1_score, log_loss, mean_absolute_e
                              precision_score, r2_score, recall_score, roc_auc_score)
 from sklearn.model_selection import train_test_split
 
-BENCHMARK_VERSION = "1.0"
+# 1.0: random (stratified) split. 1.1: 1.0 with three measurement fixes (docs/next_directions_round5.md, section 5):
+#   - validation and test rows whose X is identical to a training row are dropped (every dataset);
+#   - eye_movements is split by contiguous blocks of lineNo, electricity by time (date, period).
+# Pick the version with the environment variable BENCH_VERSION (default 1.0, so stored v1.0 results stay reproducible).
+VERSIONS = ("1.0", "1.1")
+BENCHMARK_VERSION = os.environ.get("BENCH_VERSION", "1.0")
+assert BENCHMARK_VERSION in VERSIONS, f"BENCH_VERSION must be one of {VERSIONS}"
+EYE_BLOCKS = 20  # v1.1: eye_movements sorted by lineNo and cut into 20 contiguous blocks (12 train / 4 val / 4 test)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DATA_DIR = os.environ.get("BENCH_DATA", os.path.join(ROOT, "data", "grinsztajn"))
@@ -37,6 +44,33 @@ DATASETS = {
     "Bike_Sharing_Demand": ("reg", "reg_num", "b2937bf530822ac4c64189e2e401e1e3dd11636243f7d971bac265f7402a9237"),
     "diamonds": ("reg", "reg_num", "f468dbda6e6b870180e02077e4d4b0c3c8aab82a82b2e7e20b1af268ab0351cd"),
 }
+# Extra numeric datasets from the same source folder. They are not part of the fixed 14; the EGA study
+# (benchmark/ega_study) uses them. name -> (task, sub-folder, sha256, file stem). "pol_reg" and "house_16H_reg"
+# are the regression versions of pol and house_16H.
+EXTRA = {
+    "Bioresponse": ("clf", "clf_num", "bd3d277821eb949df41219363f0386549019249776fccf7a9f08d3bec10b8727", "Bioresponse"),
+    "Diabetes130US": ("clf", "clf_num", "9be384ad7edbb9a98b509adb9cc08578e63bd87545b05d97d5147aa15b71385a", "Diabetes130US"),
+    "Higgs": ("clf", "clf_num", "fc6eeaa6806da38dd272537c2d1d3646e1615c7e234f4eeea8920a4a7b719f24", "Higgs"),
+    "MiniBooNE": ("clf", "clf_num", "3f080afdc4b5fc29e29156bef893546a430e7ee8e89298416a46ccc92577279e", "MiniBooNE"),
+    "bank-marketing": ("clf", "clf_num", "3433fecd416ce949692442882669881746e8a6b24b904a5f808cdcb196443e7e", "bank-marketing"),
+    "covertype": ("clf", "clf_num", "9d5a30a42f555ef8789f6511a2be15297335364336529bba28fb31d281f9068a", "covertype"),
+    "default-of-credit-card-clients": ("clf", "clf_num", "186ec333a9d81da4f62d66ff5ea17e1fa8dcf14b0e95be94fe95c04af3502c5f", "default-of-credit-card-clients"),
+    "heloc": ("clf", "clf_num", "656c893ddc6447de22786db47ce79530ac607c772b326f396bb11768ef25cd91", "heloc"),
+    "jannis": ("clf", "clf_num", "2ec0a6d60f4fc6025eb8b1ad678f196d8c662982486f8a7dd91ee6a129e28b80", "jannis"),
+    "Brazilian_houses": ("reg", "reg_num", "f69669170ea4d52ceace102cc384ae3c3af1162c06a9138e1282d05278335947", "Brazilian_houses"),
+    "MiamiHousing2016": ("reg", "reg_num", "cef8279f1feda2528bb76ac7a997eaf7f2b9f1de10c1a33c7b0e3f1c91fa6078", "MiamiHousing2016"),
+    "abalone": ("reg", "reg_num", "5c61a3fb40d36dc0f61a20ac84c1d03b4974ab29183ef16bfcaabc2b10bdcbbd", "abalone"),
+    "delays_zurich_transport": ("reg", "reg_num", "79c991c2efa98dae23b75942bc9bd4f71f8661e23137c27839d540f94752c347", "delays_zurich_transport"),
+    "house_16H_reg": ("reg", "reg_num", "28af8dd373ea714fb5996afac55714529cbef97f7b1d8d72f35cb7aeeb0d9e37", "house_16H"),
+    "house_sales": ("reg", "reg_num", "4716a05f7dc26511d5a4675a467943e8dd67e547b64c4ac36b1b4dfbdb47ce00", "house_sales"),
+    "medical_charges": ("reg", "reg_num", "231871f4fd79522aed5d3a971d0158a4f8a278902b6f39e5a3b12eff916d0118", "medical_charges"),
+    "nyc-taxi-green-dec-2016": ("reg", "reg_num", "ae249d3a8633667d92d482e4be2e14beaf24da62efd1a0d50263efec5c8ea433", "nyc-taxi-green-dec-2016"),
+    "pol_reg": ("reg", "reg_num", "3c409033e3a743c1805c5f061d882cdf007bd474671a9b6417fb1e394a1865d8", "pol"),
+    "sulfur": ("reg", "reg_num", "96ee1b36004a8da66d562b59db89fdd4689e2627dc7fba5c7aafe0ac259da45b", "sulfur"),
+    "superconduct": ("reg", "reg_num", "09dee7a23407bba32c31f711cf6608720a8baaeec91f415cda94877bbb5d7c47", "superconduct"),
+    "yprop_4_1": ("reg", "reg_num", "ca84f4824f025b11a6f3415b9b447ac93a3ddb6e819b79a51a6bf684d2782645", "yprop_4_1"),
+}
+ALL = {**DATASETS, **EXTRA}
 CLF = [d for d, v in DATASETS.items() if v[0] == "clf"]
 REG = [d for d, v in DATASETS.items() if v[0] == "reg"]
 
@@ -66,7 +100,8 @@ def sha256(path):
 
 
 def path_of(name):
-    return os.path.join(DATA_DIR, DATASETS[name][1], name + ".csv")
+    v = ALL[name]
+    return os.path.join(DATA_DIR, v[1], (v[3] if len(v) > 3 else name) + ".csv")
 
 
 def verify_data(names=None):
@@ -76,7 +111,7 @@ def verify_data(names=None):
         p = path_of(n)
         if not os.path.exists(p):
             bad.append(f"{n}: missing ({p})")
-        elif sha256(p) != DATASETS[n][2]:
+        elif sha256(p) != ALL[n][2]:
             bad.append(f"{n}: sha256 differs from benchmark v{BENCHMARK_VERSION}")
     if bad:
         raise RuntimeError("Data check failed:\n" + "\n".join(bad))
@@ -85,7 +120,7 @@ def verify_data(names=None):
 def load(name):
     """Returns task, X (float), y (int labels 0/1 for clf, float for reg), feature names. The last column is
     the target; every feature is numeric and there are no missing values (checked by audit)."""
-    task, sub, _ = DATASETS[name]
+    task = ALL[name][0]
     d = pd.read_csv(path_of(name))
     X = d.iloc[:, :-1].to_numpy(float)
     y = d.iloc[:, -1]
@@ -93,21 +128,79 @@ def load(name):
     return task, X, y, list(d.columns[:-1])
 
 
-def split(task, X, y, seed):
-    """Train / validation / test split for one seed (stratified for classification)."""
+def _random_indices(task, y, seed):
+    """v1.0 split, as row indices (identical rows to splitting X and y directly)."""
     N = len(y)
     n_tr, n_va = int(min(N_TRAIN_MAX, 0.6 * N)), int(min(N_VAL_MAX, 0.2 * N))
     n_te = int(min(N_TEST_MAX, N - n_tr - n_va))
+    idx = np.arange(N)
     st = y if task == "clf" else None
-    X_tr, X_r, y_tr, y_r = train_test_split(X, y, train_size=n_tr, random_state=seed, stratify=st)
+    tr, r, _, y_r = train_test_split(idx, y, train_size=n_tr, random_state=seed, stratify=st)
     st = y_r if task == "clf" else None
-    X_va, X_r, y_va, y_r = train_test_split(X_r, y_r, train_size=n_va, random_state=seed, stratify=st)
-    if n_te < len(y_r):
+    va, r, _, y_r = train_test_split(r, y_r, train_size=n_va, random_state=seed, stratify=st)
+    if n_te < len(r):
         st = y_r if task == "clf" else None
-        X_te, _, y_te, _ = train_test_split(X_r, y_r, train_size=n_te, random_state=seed, stratify=st)
+        te, _, _, _ = train_test_split(r, y_r, train_size=n_te, random_state=seed, stratify=st)
     else:
-        X_te, y_te = X_r, y_r
-    return X_tr, y_tr, X_va, y_va, X_te, y_te
+        te = r
+    return tr, va, te
+
+
+def _block_indices(X, names, seed):
+    """v1.1, eye_movements: sort by lineNo, cut into EYE_BLOCKS contiguous blocks, shuffle the blocks per seed and
+    give 60% / 20% / 20% of them to train / validation / test (sizes stay under the caps)."""
+    order = np.argsort(X[:, names.index("lineNo")], kind="stable")
+    blocks = np.array_split(order, EYE_BLOCKS)
+    perm = np.random.default_rng(seed).permutation(EYE_BLOCKS)
+    a, b = int(0.6 * EYE_BLOCKS), int(0.8 * EYE_BLOCKS)
+    tr, va, te = (np.sort(np.concatenate([blocks[i] for i in perm[s]])) for s in (slice(0, a), slice(a, b), slice(b, None)))
+    assert len(tr) <= N_TRAIN_MAX and len(va) <= N_VAL_MAX and len(te) <= N_TEST_MAX
+    return tr, va, te
+
+
+def _time_indices(X, names, seed):
+    """v1.1, electricity: order rows by (date, period); the first 60% are the training pool, the next 20% the
+    validation pool, the last 20% the test pool; each pool is subsampled to the usual caps with the seed."""
+    order = np.lexsort((X[:, names.index("period")], X[:, names.index("date")]))
+    N = len(order)
+    a, b = int(0.6 * N), int(0.8 * N)
+    rng = np.random.default_rng(seed)
+    out = []
+    for pool, cap in ((order[:a], N_TRAIN_MAX), (order[a:b], N_VAL_MAX), (order[b:], N_TEST_MAX)):
+        out.append(np.sort(rng.choice(pool, size=min(cap, len(pool)), replace=False)))
+    return tuple(out)
+
+
+def _drop_train_copies(X, tr, idx):
+    """v1.1: drop rows of idx whose feature vector is identical to some training row."""
+    seen = {r.tobytes() for r in np.ascontiguousarray(X[tr])}
+    keep = np.array([X[i].tobytes() not in seen for i in idx], bool) if len(idx) else np.zeros(0, bool)
+    return idx[keep]
+
+
+def split_indices(task, X, y, seed, name=None, names=None, version=None):
+    """Row indices (train, validation, test) for one seed under the given benchmark version."""
+    version = version or BENCHMARK_VERSION
+    if version == "1.0":
+        return _random_indices(task, y, seed)
+    if name == "eye_movements":
+        tr, va, te = _block_indices(X, names, seed)
+    elif name == "electricity":
+        tr, va, te = _time_indices(X, names, seed)
+    else:
+        tr, va, te = _random_indices(task, y, seed)
+    X = np.ascontiguousarray(X)
+    return tr, _drop_train_copies(X, tr, va), _drop_train_copies(X, tr, te)
+
+
+def split(task, X, y, seed, name=None, names=None, version=None):
+    """Train / validation / test split for one seed (stratified for classification in the random split).
+    Version 1.1 needs the dataset name and feature names."""
+    v = version or BENCHMARK_VERSION
+    if v != "1.0" and name is None:
+        raise ValueError("benchmark v1.1 split needs name= (and names= for eye_movements / electricity)")
+    tr, va, te = split_indices(task, X, y, seed, name, names, v)
+    return X[tr], y[tr], X[va], y[va], X[te], y[te]
 
 
 def _scores(model, X):

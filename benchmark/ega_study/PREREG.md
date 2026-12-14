@@ -1,0 +1,43 @@
+# Nghiên cứu EGA: đăng ký trước (pre-registration)
+
+Viết ngày 2026-12-14, trước khi chạy bất kỳ thí nghiệm nào dưới đây. Ngưỡng đạt/trượt không được sửa sau khi có kết quả;
+mọi thay đổi sau này phải ghi rõ ở cuối file kèm lý do.
+
+Mục tiêu: trả lời ba câu phản biện sẽ hỏi về EGA (EGOP augmentation trên CatBoost):
+1. Khi nào EGA có ích, và vì sao? (S: dữ liệu tổng hợp multi-index, kèm mệnh đề ở `THEORY.md`)
+2. Phần nào của EGA tạo ra lợi ích? (A: ablation trên 14 bộ cố định)
+3. Lợi ích có giữ trên nhiều bộ hơn không? (E: thêm 21 bộ số của cùng nguồn Grinsztajn có sẵn ở máy)
+
+Giao thức benchmark v1.0 giữ nguyên (seed 0–4, 8 cấu hình, chọn trên validation, test một lần). Baseline và EGA/RAND
+trên 14 bộ đã lưu trong `benchmark/results/` được dùng lại, không chạy lại.
+
+Sai số tương đối của A so với B trên một bộ: (err_A − err_B) / err_B, với err = 1 − Accuracy (phân loại) hoặc 1 − R²
+(hồi quy), lấy trung bình 5 seed. "Thắng" = sai số trung bình 5 seed thấp hơn. Wilcoxon một phía trên các sai số tương đối.
+
+## S. Dữ liệu tổng hợp (`synthetic.py`)
+x ~ N(0, I₁₀); tín hiệu chỉ phụ thuộc k* = 1 hoặc 2 hướng W. W xiên (ngẫu nhiên, dày) hoặc theo trục (đối chứng).
+Hồi quy g1, g2; phân loại g1. n_train ∈ {1000, 5000}; 5 seed; cấu hình CatBoost cố định. 60 ô.
+
+- **S1** (hồi quy, W xiên, 20 ô): EGA có RMSE thấp hơn CB ở ≥ 80% số ô, và mức giảm trung vị ≥ 10%.
+- **S2** (hồi quy, W theo trục, 20 ô): trung vị thay đổi tương đối của EGA so với CB nằm trong ±2%.
+- **S3** (hồi quy, W xiên): EGA thấp hơn RAND ở ≥ 80% số ô.
+- **S4** (W xiên, n = 5000, hồi quy): trung bình sin góc chính lớn nhất giữa span(W) và k* vector EGOP đầu ≤ 0,3.
+- **S5**: với mỗi cặp (g, n) hồi quy, mức giảm trung vị của EGA so với CB ở W xiên lớn hơn ở W theo trục.
+Phân loại g1: chỉ mô tả, không có ngưỡng.
+
+## A. Ablation trên 14 bộ (70 lần chạy mỗi biến thể)
+- **A1 số hướng k** (EGA_K1, EGA_K5 so với EGA k=3): chỉ mô tả; ngưỡng an toàn: không biến thể nào kém CatBoost ở quá 7/14 bộ.
+- **A2 nguồn hướng** (EGA_PCA): EGA thắng EGA_PCA ở ≥ 9/14 bộ và Wilcoxon một phía p < 0,05.
+- **A3 mô hình mồi** (EGA_PLGB, mồi LightGBM): thắng CatBoost ở ≥ 9/14 bộ và trung vị |sai số tương đối so với EGA| ≤ 1%.
+- **A4 mô hình nền** (LGB_EGA so với baseline LightGBM đã lưu): thắng ở ≥ 9/14 bộ và Wilcoxon một phía p < 0,05.
+
+## E. Benchmark mở rộng: 14 + 21 = 35 bộ
+21 bộ số còn lại trong `data/grinsztajn` (danh sách `EXTRA` trong `benchmark/protocol.py`), cùng giao thức v1.0.
+Chạy mới trên 21 bộ: CatBoost, LightGBM, XGBoost, EGA, RAND. Trên 14 bộ dùng kết quả đã lưu.
+- **E1**: EGA thắng CatBoost ở ≥ 60% của 35 bộ và Wilcoxon một phía p < 0,05.
+- **E2**: EGA thắng RAND ở ≥ 60% của 35 bộ và Wilcoxon một phía p < 0,05.
+- **E3** (chỉ mô tả): hạng trung bình của EGA trong {CatBoost, LightGBM, XGBoost, EGA} trên 35 bộ.
+
+Không làm được từ môi trường này (ghi trước để không bị coi là bỏ qua có chọn lọc): TabPFN v2 (tải trọng số cần
+huggingface.co, bị chặn), các bộ OpenML/TabArena/TALENT mới (openml.org bị chặn), TabM/RealMLP/xRFM (cần PyTorch, chưa
+cài; chỉ cài nếu được đồng ý).

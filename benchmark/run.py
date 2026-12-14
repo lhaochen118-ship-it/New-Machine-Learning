@@ -45,8 +45,8 @@ def one_job(algo_spec: str, ds: str, seed: int) -> dict:
     from .registry import get
     warnings.filterwarnings("ignore")
     algo = get(algo_spec)
-    task, X, y, _ = P.load(ds)
-    X_tr, y_tr, X_va, y_va, X_te, y_te = P.split(task, X, y, seed)
+    task, X, y, names = P.load(ds)
+    X_tr, y_tr, X_va, y_va, X_te, y_te = P.split(task, X, y, seed, name=ds, names=names)
     key = P.MAIN[task]
     best, val_scores, tune_s = None, [], 0.0
     for i, cfg in enumerate(algo.grid):
@@ -109,8 +109,9 @@ def main(argv=None):
     done = done_jobs(a.out)
     jobs = [(al, ds, int(s)) for al in algos for ds in datasets for s in a.seeds.split(",")
             if (ds, al, int(s)) not in done]
-    slow = {"SVM": 0, "RandomForest": 1, "CatBoost": 2, "MLP": 3, "ExtraTrees": 4}
-    jobs.sort(key=lambda j: slow.get(j[0], 9))
+    slow = {"MCX": -2, "PST": -1, "SVM": 0, "EGA": 0.5, "RandomForest": 1, "WOS": 1.5, "CatBoost": 2, "MLP": 3,
+            "ExtraTrees": 4}
+    jobs.sort(key=lambda j: slow.get(j[0].split(":")[-1], 9))
     print(f"{len(jobs)} jobs to run ({len(done)} already done)", flush=True)
     versions = _versions()
 

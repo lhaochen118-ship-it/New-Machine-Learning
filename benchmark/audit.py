@@ -11,15 +11,19 @@ import pandas as pd
 
 from . import protocol as P
 
-OUT = os.path.join(os.path.dirname(__file__), "results", "dataset_audit.csv")
+# v1.0 keeps its original file name; other versions get their own folder (results/v<version>/).
+OUT = (os.path.join(os.path.dirname(__file__), "results", "dataset_audit.csv") if P.BENCHMARK_VERSION == "1.0" else
+       os.path.join(os.path.dirname(__file__), "results", f"v{P.BENCHMARK_VERSION}", "dataset_audit.csv"))
+SPLIT_NOTES = {"eye_movements": "v1.1: chia theo 20 khối liền nhau của lineNo (12 train / 4 val / 4 test)",
+               "electricity": "v1.1: chia theo thời gian (date, period): 60% đầu → train, 20% kế → val, 20% cuối → test"}
 
 
 def audit_one(name):
     task, sub, _ = P.DATASETS[name]
     d = pd.read_csv(P.path_of(name))
     Xdf, ydf = d.iloc[:, :-1], d.iloc[:, -1]
-    _, X, y, _ = P.load(name)
-    tr = P.split(task, X, y, 0)
+    _, X, y, names = P.load(name)
+    tr = P.split(task, X, y, 0, name=name, names=names)
     X_tr, X_te = tr[0], tr[4]
     train_rows = set(map(bytes, np.ascontiguousarray(X_tr).view(np.uint8).reshape(len(X_tr), -1)))
     te_dup = np.mean([bytes(r) in train_rows for r in np.ascontiguousarray(X_te).view(np.uint8).reshape(len(X_te), -1)])
@@ -37,6 +41,9 @@ def audit_one(name):
         "secondary_metrics": ", ".join(P.METRIC_LABEL[m] for m in P.METRICS[task] if m != P.MAIN[task]),
         "sha256": P.DATASETS[name][2],
     }
+    if P.BENCHMARK_VERSION != "1.0":
+        row["split_v" + P.BENCHMARK_VERSION] = SPLIT_NOTES.get(name, "ngẫu nhiên như v1.0") + \
+            "; bỏ hàng val/test có X trùng một hàng train"
     if task == "clf":
         vc = ydf.value_counts(normalize=True).sort_index()
         row["label_distribution"] = ", ".join(f"{k}: {v:.1%}" for k, v in vc.items())
