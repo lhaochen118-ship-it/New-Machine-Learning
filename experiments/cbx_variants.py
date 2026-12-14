@@ -36,3 +36,10 @@ def _algo(key):
 
 
 A0, A1, A2, A3, A4, A5, A6, A7, A8 = (_algo(k) for k in CHANGES)
+
+# Addendum 1 (docs/cbx_plan.md): start from A8 and switch ONE component back to CatBoost's default.
+_RESTORE = {"B2": "random_strength", "B3": "bootstrap_type", "B4": "border_count", "B5": "feature_border_type",
+            "B6": "score_function", "B7": "leaf_estimation_iterations"}
+for _k, _p in _RESTORE.items():
+    CHANGES[_k] = {q: v for q, v in CHANGES["A8"].items() if q != _p}
+B2, B3, B4, B5, B6, B7 = (_algo(k) for k in _RESTORE)

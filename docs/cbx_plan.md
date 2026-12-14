@@ -77,3 +77,24 @@ BENCH_DATA=<thư mục chứa clf_num/ reg_num/> python -m benchmark.run --algos
 python experiments/cbx_stats.py results/round5_cbx
 BENCH_DATA=... python -m benchmark.evaluate --algo benchmark.plugins.bld_plugin:BLD
 ```
+
+## Phụ lục 1 (viết sau khi thấy kết quả A0–A8, trước khi chạy các biến thể B)
+
+Kết quả đơn nhân tố: không thành phần nào qua G1 sau Holm, nhưng A8 (tắt tất cả) kém hơn 14/14 bộ,
+trung bình +4.3%, p = 0.0001. Vậy khoảng cách nằm ở **tổ hợp**: các thành phần thay thế được cho
+nhau một phần, nên tắt riêng từng cái không thấy. Bước tiếp theo là đảo chiều: từ A8, **bật lại một**
+thành phần mỗi lần.
+
+| biến thể | = A8 nhưng bật lại |
+|---|---|
+| B2 | random_strength = 1 |
+| B3 | bootstrap MVS |
+| B4 | border_count 254 |
+| B5 | GreedyLogSum |
+| B6 | score_function Cosine |
+| B7 | leaf_estimation_iterations mặc định (chỉ đổi phân loại; chạy 7 bộ phân loại) |
+
+**Cổng (cố định trước khi chạy B).** Gọi g_d = r_d(A8) là khoảng cách của A8 so với A0. Thành phần k
+"phục hồi đáng kể" nếu trung bình theo bộ của r_d(Bk) ≤ ½ · trung bình g_d (tức lấy lại ít nhất một
+nửa khoảng cách) **và** Wilcoxon một phía Bk tốt hơn A8 có p Holm (6 phép so) < 0.05. Đây là phân
+tích bổ sung, có nhãn rõ là được thêm sau khi thấy kết quả đơn nhân tố.
