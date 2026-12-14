@@ -1,0 +1,5 @@
+verdict=FAIL
+sig_better=[]
+sig_worse=['LightGBM', 'CatBoost', 'HistGB']
+mean_rank=6.357
+position=8

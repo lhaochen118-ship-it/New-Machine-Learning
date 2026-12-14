@@ -114,3 +114,9 @@ Gates, as pre-registered (`results/round3/wave0_gates.csv`):
 - **If continued,** the most defensible next step is a new pre-registered round that tests E1 at
   larger n with a temperature on the cut posterior chosen by validation. That would be a new
   hypothesis, not a rescue of this round.
+
+## 7. Addendum: round 3b
+
+At the user's request, E1 was run on 14 Grinsztajn benchmark datasets with a tuning budget equal to
+that of 7 baselines, under a separately pre-registered plan. Result: **Failed**. E1 ranks 8th of 9
+and is significantly worse than LightGBM, CatBoost and HistGB. See `docs/evt_benchmark_results.md`.

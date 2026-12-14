@@ -147,3 +147,24 @@ python -m pytest tests/test_evt.py
 cd experiments && python evt_run.py --methods E1-EvBoostSoft,E12-EvBoostHard,HistGB,LightGBM --out ../results/round3/wave0.jsonl
 python evt_gates_wave0.py ../results/round3/wave0.jsonl 1
 ```
+
+### Round 3b: E1 on 14 Grinsztajn benchmark datasets, rated Failed
+
+E1 was compared with 7 tuned baselines, every method getting the same budget of 8 configurations.
+The plan was pre-registered in `docs/evt_benchmark_plan.md` and the results are in
+`docs/evt_benchmark_results.md`.
+
+- **Ranking:** E1 ranks 8th of 9 methods.
+- **Significance:** it is significantly worse than LightGBM, CatBoost and HistGB after Holm
+  correction.
+- **Soft routing:** no measurable gain over the hard ablation.
+
+A post-hoc diagnosis of the earlier wine and friedman1 losses is in
+`docs/evt_diagnosis_wine_friedman1.md`.
+
+The data come from the user's mirror of `inria-soda/tabular-benchmark` (see the plan). Put the CSVs
+in `data/grinsztajn/{clf_num,reg_num}/`, then run:
+
+```bash
+cd experiments && python evt_bench.py --out ../results/round3b/bench.jsonl && python evt_bench_stats.py ../results/round3b/bench.jsonl
+```
