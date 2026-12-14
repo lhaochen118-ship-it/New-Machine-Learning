@@ -54,7 +54,6 @@ def main(stage):
     for f in files:
         name = os.path.basename(f)[:-6].split("_", 1)[-1].replace("-", "")
         new = load(f)
-        if stage == "full":
         ref, refname = (ega, "EGA") if name == "MCXE" else (base, "CatBoost")
         rows = table(new, ref, ds, seeds)
         wins = sum(r[4] > 0 for r in rows)
