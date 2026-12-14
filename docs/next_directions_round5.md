@@ -7,20 +7,44 @@ nhanh cơ chế** bằng numpy thuần, không phải benchmark, và chưa so v�
 Ký hiệu: **[Đã chứng minh]**, **[Thực nghiệm nhỏ]** (kiểm tra nhanh, không có ý nghĩa thống kê),
 **[Giả thuyết]**.
 
-## 0. Tóm tắt
+## 0. Tóm tắt (đã đính chính)
+
+**Đính chính sau khi viết bản đầu.** SMO gần như trùng với thí nghiệm đã chạy trong chính repo này ở
+vòng 3d: làm trơn cây CatBoost sau huấn luyện (`docs/evt_smooth_catboost_plan.md`,
+`docs/evt_smooth_catboost_results.md`, `results/round3d/`), và vòng 3e cho RF, XGBoost, ExtraTrees,
+HistGB, cây đơn (`docs/evt_smooth_general_results.md`). Vòng 3d đã dùng đúng công thức kỳ vọng
+đóng dạng như Mệnh đề 1 (`evtrees/smooth.py: soft_raw_catboost`), trên 14 bộ: 9 thắng, 4 thua so
+với CatBoost, p = 0.040, lợi ích lớn nhất khoảng 1.8% (pol, elevators), validation chọn không làm
+trơn ở 7 bộ. Tôi đã bỏ sót điều này khi viết bản đầu.
+
+Khác biệt thật của SMO so với vòng 3d chỉ là chi tiết:
+
+| | vòng 3d (S-CatBoost) | SMO (vòng này) |
+|---|---|---|
+| công thức | kỳ vọng đóng dạng, tích xác suất theo mức | giống hệt |
+| nhân | Gauss | logistic |
+| toạ độ | x thô, độ rộng τ·IQR/1.349 của từng đặc trưng | hạng thực nghiệm u ∈ [0,1], cùng độ rộng s cho mọi đặc trưng |
+| đặc trưng rời rạc | không làm trơn (< 11 giá trị) | làm trơn, cắt ở giữa hai hạng kề |
+| chọn trên validation | τ trong 8 giá trị | s trong 6 giá trị |
+
+Các khác biệt này không đủ để kỳ vọng kết quả khác vòng 3d một cách đáng kể, nên **SMO bị rút khỏi
+vị trí khuyến nghị và không nên chạy Wave 0**. Điều duy nhất vòng này thêm vào là một quan sát nhỏ
+(§2.4): làm trơn cũng giúp khi hàm đích là bậc thang (−2.1% trên "steps"), nên cơ chế chính có thể
+là trung bình theo độ không chắc chắn của vị trí ngưỡng, không chỉ là "hàm đích trơn" như vòng 3d
+diễn giải. Điều này khớp với vòng 3e: cây đơn được lợi nhiều, rừng (vốn đã trung bình nhiều vị trí
+cắt) gần như không.
 
 | hạng | hướng | cơ sở | prior art | kiểm tra nhanh (cổng đặt trước) | khuyến nghị |
 |---|---|---|---|---|---|
-| **1** | **SMO**: làm trơn cây sau huấn luyện, mỗi phép tách cứng thành xác suất, chọn độ trơn s trên validation | kỳ vọng đóng dạng chính xác, lồng nhau (s = 0 là mô hình gốc), chi phí O(n·2^d) mỗi cây | **có trước cho rừng ngẫu nhiên** (arXiv 2505.06852, 2025); chưa thấy cho boosting / cây đối xứng | **qua 2/3**: 7/7 bộ thật tốt hơn, trung bình −1.8%, pol −5.2%; **trượt S1** (friedman1 −3.8%, cần −5%), và cũng giúp cả hàm bậc thang, nên cơ chế không phải "hàm trơn" như giả thuyết ban đầu | **Wave 0 trên CatBoost**, rẻ vì không huấn luyện lại |
-| 2 | **CBX**: tách từng thành phần lợi thế của CatBoost | thiết kế tắt từng thành phần, kiểm định ghép cặp | các bài ablation của chính CatBoost (2018) dùng benchmark khác | không chạy được ở đây (cần catboost) | làm song song, rẻ, trả lời câu hỏi mà PST và SEB để lại |
-| 3 | BLD: trộn lồi CatBoost với MLP, trọng số chọn trên validation | công thức rủi ro của tổ hợp hai bộ dự báo | rất phổ biến (stacking, AutoGluon, Shwartz-Ziv & Armon 2022) | **trượt B1**: tốt hơn cả hai 7/7 nhưng trung bình chỉ −1.6% (cần −3%); riêng elevators −6.8% | dự phòng; chỉ đáng làm như một baseline |
+| **1** | **CBX**: tách từng thành phần lợi thế của CatBoost | thiết kế tắt từng thành phần, kiểm định ghép cặp, Holm | các bài ablation của chính CatBoost (2018) dùng benchmark khác; trong repo này chưa có | không chạy được ở đây (cần catboost) | **làm tiếp theo**: trả lời câu hỏi mà PST, SEB và WOS để lại |
+| 2 | BLD: trộn lồi CatBoost với MLP, trọng số chọn trên validation | công thức rủi ro của tổ hợp hai bộ dự báo | rất phổ biến (stacking, AutoGluon, Shwartz-Ziv & Armon 2022) | **trượt B1**: tốt hơn cả hai 7/7 nhưng trung bình chỉ −1.6% (cần −3%); riêng elevators −6.8% | dự phòng; chỉ đáng làm như một baseline |
+| — | SMO: làm trơn cây sau huấn luyện | §2 | **đã làm ở vòng 3d và 3e của repo này**; RF: arXiv 2505.06852 | 7/7 bộ, −1.8% trên booster numpy; trượt S1 | rút; không chạy lại |
 | — | LEAK: sửa cách đo (bỏ hàng test trùng, chia theo nhóm / thời gian) | phân rã sai số theo phần trùng | thực hành chuẩn | đã đo ở vòng 4 | đề xuất cho luồng benchmark, không phải thuật toán |
 | — | LIN: lá tuyến tính | Taylor bậc 1 trong mỗi ô | **đã có** (LightGBM `linear_tree`, M5, ParamBoost 2026) | không chạy | loại khỏi danh sách hướng mới; có thể thêm làm một cấu hình baseline |
 
-**Khuyến nghị:** chạy Wave 0 của SMO trên CatBoost (§2.5). Nó không cần huấn luyện lại, chỉ đọc
-cây của mô hình CatBoost đã có và tính lại dự đoán, nên tốn vài phút cho 14 bộ × 5 seed. Song song,
-nếu có CPU, chạy CBX (§3) vì kết quả của nó quyết định có nên tiếp tục tự viết engine cây đối xứng
-hay không.
+**Khuyến nghị:** chạy CBX (§3). Nó không phải thuật toán mới, nhưng là bước rẻ nhất để biết engine tự
+viết còn thiếu gì so với CatBoost, và chưa có trong repo. Các phần §2 dưới đây giữ nguyên như bản
+đầu để lưu lại phép tính và kết quả kiểm tra nhanh.
 
 ## 1. Bối cảnh mới và điểm yếu chọn để nhắm
 
