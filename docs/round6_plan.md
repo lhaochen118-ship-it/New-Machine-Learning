@@ -67,8 +67,8 @@ leaf của engine); ρ → 0: chỉ còn hằng số. Chứng minh: Σ_S ρ^{|S|
 
 **Mệnh đề 3 (rủi ro khi thiết kế cân bằng).** Với tổn thất bình phương và mọi lá có m hàng (H = mI),
 ma trận phạt chéo trong cơ sở Walsh nên mỗi hệ số co độc lập: â_S = ā_S · m / (m + λρ^{−|S|}), với ā_S
-là hệ số Walsh của trung bình lá (phương sai σ²/(m2^d)). Rủi ro của hệ số bậc k là
-c_k² a_S² · (…) + (1−c_k)²... cụ thể E(â_S − a_S)² = (1−c)² a_S² + c² σ²/(m2^d), c = m/(m+λρ^{−k}).
+là hệ số Walsh của trung bình lá (phương sai σ²/(m2^d)). Rủi ro của một hệ số bậc k là
+E(â_S − a_S)² = (1−c_k)² a_S² + c_k² σ²/(m2^d), với c_k = m/(m+λρ^{−k}).
 Vậy so với ρ = 1, WPL giảm rủi ro ở bậc k khi năng lượng tương tác bậc k (Σ_{|S|=k} a_S²) nhỏ so với
 nhiễu C(d,k)σ²/(m2^d), và tăng rủi ro khi tương tác bậc cao mạnh. Đây là dự đoán kiểm được: WPL có
 ích khi lá mỏng (m nhỏ: cây sâu, ít dữ liệu) và hàm chủ yếu bậc thấp theo các split của từng cây.

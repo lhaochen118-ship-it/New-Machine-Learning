@@ -1,0 +1,11 @@
+(6, 0.5) vs (6, 1.0): mean -1.18%  better 3/6  p(one-sided) 0.344  sec mean +1.70%
+   MagicTelescope +0.41  cpu_act -6.82  elevators -4.77  eye_movements -1.26  pol +3.41  wine_quality +1.96
+(6, 0.25) vs (6, 1.0): mean +8.29%  better 2/6  p(one-sided) 0.719  sec mean +12.44%
+   MagicTelescope +1.18  cpu_act -11.62  elevators -1.82  eye_movements +1.56  pol +53.30  wine_quality +7.18
+(8, 0.5) vs (8, 1.0): mean -0.39%  better 3/6  p(one-sided) 0.500  sec mean +1.64%
+   MagicTelescope -1.11  cpu_act -9.60  elevators -4.19  eye_movements +2.27  pol +7.71  wine_quality +2.56
+(8, 1.0) vs (6, 1.0): mean +3.01%  better 3/6  p(one-sided) 0.656  sec mean +2.19%
+   MagicTelescope +1.72  cpu_act +20.04  elevators +4.84  eye_movements -1.87  pol -4.79  wine_quality -1.84
+
+G1 (rho 0.5 vs 1 at depth 6: mean <= -1% and better on >= 5/6): FAIL
+G2 (gain larger at depth 8 on >= 4/6): 2/6 -> FAIL
