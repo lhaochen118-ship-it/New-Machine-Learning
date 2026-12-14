@@ -1,0 +1,13 @@
+{
+  "algorithm": "RAND",
+  "datasets": 14,
+  "mean_rank_among_11": 3.0714285714285716,
+  "rank_1_count": 2,
+  "beats_best_baseline": 2,
+  "mean_rel_error_change_vs_best_pct": 4.307472565109282,
+  "mean_std_over_seeds_new": 0.005497882137563447,
+  "mean_std_over_seeds_best_baseline": 0.004947627473170799,
+  "median_train_time_ratio_vs_best": 0.7631716081828274,
+  "median_predict_time_ratio_vs_best": 0.3140559929887504,
+  "complete": true
+}

@@ -45,11 +45,23 @@ def egop_directions(model, Xs, mu, sd, k=K, h=H_STEP, n=N_EGOP, seed=0):
     return vec[:, ::-1][:, :k], val[::-1]
 
 
-def seed_and_directions(X, y, task, seed, k=K):
-    key = fingerprint(X, y, extra=f"{task}|{seed}|{k}")
+def random_directions(p, k=K, seed=0):
+    """Control RAND: k random orthonormal directions (same draw as experiments/round4_egop_placebo.py)."""
+    Q, _ = np.linalg.qr(np.random.default_rng(1000 + seed).normal(size=(p, k)))
+    return Q
+
+
+def seed_and_directions(X, y, task, seed, k=K, directions="egop"):
+    key = fingerprint(X, y, extra=f"{task}|{seed}|{k}|{directions}")
     if key in _CACHE:
         return _CACHE[key], True
     t0 = time.perf_counter()
+    if directions == "rand":
+        mu, sd = standardiser(X)
+        out = dict(mu=mu, sd=sd, V=random_directions(X.shape[1], k, seed), eigvals=np.zeros(0), seed_cfg=-1,
+                   seed_time=time.perf_counter() - t0)
+        _CACHE[key] = out
+        return out, False
     Xf, Xe, yf, ye = inner_split(X, y, task, seed)
     fits = [fit_catboost(task, seed, cfg, Xf, yf, Xe, ye) for cfg in CATBOOST_GRID]
     i = int(np.argmin([f[1] for f in fits]))
@@ -64,8 +76,8 @@ def seed_and_directions(X, y, task, seed, k=K):
 
 
 class EGAModel(BaseEstimator):
-    def __init__(self, task="reg", seed=0, cfg=None, k=K):
-        self.task, self.seed, self.cfg, self.k = task, seed, cfg, k
+    def __init__(self, task="reg", seed=0, cfg=None, k=K, directions="egop"):
+        self.task, self.seed, self.cfg, self.k, self.directions = task, seed, cfg, k, directions
 
     def _aug(self, X):
         X = np.asarray(X, float)
@@ -73,7 +85,7 @@ class EGAModel(BaseEstimator):
 
     def fit(self, X, y):
         X = np.asarray(X, float)
-        d, cached = seed_and_directions(X, y, self.task, self.seed, self.k)
+        d, cached = seed_and_directions(X, y, self.task, self.seed, self.k, self.directions)
         self.mu_, self.sd_, self.V_ = d["mu"], d["sd"], d["V"]
         self.seed_cfg_, self.eigvals_ = d["seed_cfg"], d["eigvals"]
         self.setup_time_s_, self.setup_cached_ = d["seed_time"], cached
@@ -99,4 +111,12 @@ EGA = Algorithm(
     description="EGA-CatBoost: thêm 3 cột X·V_k (vector riêng lớn nhất của EGOP từ CatBoost mồi) rồi fit lại CatBoost.",
     fixed_params={"base": "CatBoost", "k": K, "egop_step_sd": H_STEP, "egop_rows": N_EGOP,
                   "seed_model": "CatBoost, 8 cấu hình, chọn trên split early-stopping bên trong train",
+                  "max_rounds": 1000, "early_stopping_patience": 30, "early_stopping_split": 0.15})
+
+
+RAND = Algorithm(
+    name="RAND", family="Đối chứng (EGA)", grid=CATBOOST_GRID,
+    make=lambda cfg, task, seed: EGAModel(task=task, seed=seed, cfg=cfg, directions="rand"),
+    description="Đối chứng của EGA: thêm 3 cột theo 3 hướng trực chuẩn ngẫu nhiên thay cho EGOP, rồi fit CatBoost.",
+    fixed_params={"base": "CatBoost", "k": K, "directions": "ngẫu nhiên trực chuẩn, rng 1000 + seed",
                   "max_rounds": 1000, "early_stopping_patience": 30, "early_stopping_split": 0.15})

@@ -2,7 +2,7 @@
 
 Ngày chạy: 2026-12-14. Toàn bộ số liệu dưới đây lấy từ `results/baselines_v1.0.jsonl`
 (700 lượt chạy, 700 thành công, 0 lỗi), `results/new_algorithms/PST.jsonl` (70 lượt, 0 lỗi) và
-`results/new_algorithms/{EGA,MCX,WOS}.jsonl` (210 lượt, 0 lỗi).
+`results/new_algorithms/{EGA,MCX,WOS}.jsonl` (210 lượt, 0 lỗi), cùng đối chứng `RAND.jsonl` (70 lượt, 0 lỗi).
 File Excel: `results/ML_Benchmark_14_Datasets.xlsx` (đã đối chiếu 1 253 giá trị với dữ liệu gốc bằng
 `python -m benchmark.verify_excel`, không có sai lệch).
 
@@ -15,7 +15,8 @@ File Excel: `results/ML_Benchmark_14_Datasets.xlsx` (đã đối chiếu 1 253 g
 - **PST chạy qua quy trình đánh giá mới**: hạng 2/11 (trung bình 3.57), thua CatBoost trên 13/14 bộ, không
   thắng baseline tốt nhất ở bộ nào.
 - **EGA, MCX, WOS đã chạy đủ 14 bộ** (mục 8). EGA (trên CatBoost) đứng hạng chung 1/14 (hạng TB 3.07,
-  CatBoost 3.14), tốt hơn CatBoost trên 9/14 bộ nhưng Wilcoxon p = 0.052, chưa đủ chắc. MCX gần như trùng
+  CatBoost 3.14), tốt hơn CatBoost trên 9/14 bộ nhưng Wilcoxon p = 0.052, chưa đủ chắc; hơn đối chứng
+  hướng ngẫu nhiên trên 9/14 bộ (p = 0.018). MCX gần như trùng
   CatBoost. WOS (trên booster numpy) hạng 7, kém CatBoost 13/14 bộ.
 - Hai bộ có kết quả cần thận trọng: **eye_movements** (cột lineNo rò thông tin thứ tự: chỉ một quy tắc
   láng giềng trên lineNo đạt 75.6%, cao hơn mọi mô hình) và **wine_quality** (21–22% dòng test có X giống
@@ -221,7 +222,7 @@ baseline + EGA, MCX, WOS, PST)
 | house_16H | LightGBM 0.8782 | 0.8778 | 0.8769 (5) | 0.8781 (2) | 0.8767 (6) |
 | pol | CatBoost 0.9858 | 0.9858 | **0.9886 (1)** | 0.9858 (2) | 0.9823 (8) |
 | credit | CatBoost 0.7762 | 0.7762 | 0.7744 (4) | 0.7741 (5) | 0.7752 (2) |
-| eye_movements | ExtraTrees 0.6567 | 0.6080 | 0.6106 (6) | 0.6080 (7) | 0.6071 (8) |
+| eye_movements | ExtraTrees 0.6567 | 0.6059 | 0.6106 (6) | 0.6080 (7) | 0.6071 (8) |
 | california | CatBoost 0.8942 | 0.8942 | 0.8926 (3) | 0.8942 (1, bằng CatBoost) | 0.8924 (5) |
 | cpu_act | ExtraTrees 0.9835 | 0.9822 | 0.9834 (2) | 0.9822 (3) | 0.9816 (6) |
 | elevators | MLP 0.8992 | 0.8891 | **0.9077 (1)** | 0.8891 (3) | 0.8783 (6) |
@@ -256,8 +257,11 @@ Hạng bằng nhau được tính cùng hạng (MCX trùng CatBoost trên 8 bộ
   electricity (+2.8%), california (+1.6%), Bike_Sharing_Demand, credit, house_16H (< 1%).
   Cổng Wave 0: G1 cần ≥ 9/14 bộ **và** Wilcoxon một phía p < 0.05: đạt 9/14 nhưng p = 0.052, **trượt sát**.
   G3 (thời gian tune trung vị ≤ 3× CatBoost): 2.5×, **đạt**. G4 (k = 0 cho lại CatBoost): **đạt**.
-  G2 (so với 3 hướng ngẫu nhiên RAND) **chưa chạy**. Lưu ý: ở đây dùng 5 seed của benchmark thay vì 3 seed
-  trong kế hoạch Wave 0.
+  G2 (so với đối chứng RAND, 3 hướng trực chuẩn ngẫu nhiên thay cho EGOP, cùng mọi thứ khác): EGA tốt hơn
+  RAND trên 9/14 bộ, sai số trung bình −3.9%, Wilcoxon một phía p = 0.018, **đạt**. RAND lại kém CatBoost
+  trên 11/14 bộ (+0.7%), nên lợi ích của EGA đến từ hướng EGOP chứ không phải từ việc thêm cột. Chi tiết:
+  `results/new_algorithms/ega_vs_rand.md`. Lưu ý: ở đây dùng 5 seed của benchmark thay vì 3 seed trong kế
+  hoạch Wave 0.
 - **MCX** gần như là CatBoost: mô hình được chọn dùng ràng buộc ở 9/70 lượt (credit 4, electricity 3,
   eye_movements 1, house_16H 1); 56/70 lượt cho đúng điểm của CatBoost. Thắng CatBoost 3 bộ, thua 3, hoà 8;
   Wilcoxon p = 0.70. Đặc trưng thường qua bước (a) nhưng ràng buộc cùng lúc làm loss bên trong tăng quá 0.2%.
