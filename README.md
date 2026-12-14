@@ -127,3 +127,23 @@ Biến thể cộng tính (`max_order=1`) tốt hơn rõ ở phân loại (log l
 breast_cancer).
 
 Bảng đầy đủ: [results/summary.md](results/summary.md).
+
+## Round 3: Evidence Trees (`evtrees/`), rated Failed
+
+This round is a new algorithm family, independent of CSAK and of the round-2 `qsa/` module.
+It does exact Bayesian averaging inside histogram trees:
+
+- **E1:** soft routing by the closed-form posterior over cut locations, in Newton boosting.
+- **E2:** exact CTW averaging over prunings of boosted trees.
+- **E3:** a posterior-routed conjugate forest.
+
+The four core formulas are proved in `docs/evt_theory.md` and checked by `tests/test_evt.py`. The
+gates were pre-registered in `docs/evt_experiment_plan.md` before any benchmark run. All three
+directions failed Wave 0, so Waves 1 and 2 were not run. See `docs/evt_research_report.md` and
+`results/round3/`.
+
+```bash
+python -m pytest tests/test_evt.py
+cd experiments && python evt_run.py --methods E1-EvBoostSoft,E12-EvBoostHard,HistGB,LightGBM --out ../results/round3/wave0.jsonl
+python evt_gates_wave0.py ../results/round3/wave0.jsonl 1
+```
