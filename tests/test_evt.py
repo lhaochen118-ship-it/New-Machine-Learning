@@ -193,3 +193,25 @@ def test_catboost_smoothing_tau0_is_exact():
     assert np.allclose(soft_raw_catboost(m, X, np.zeros(4))[:, 0], m.predict(X, prediction_type="RawFormulaVal"))
     r = CatBoostRegressor(iterations=30, depth=6, verbose=0, allow_writing_files=False).fit(X, X[:, 0] ** 2)
     assert np.allclose(soft_raw_catboost(r, X, np.zeros(4))[:, 0], r.predict(X))
+
+
+def test_generic_smoothing_tau0_is_exact():
+    import xgboost as xgb
+    from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestRegressor
+    from sklearn.tree import DecisionTreeClassifier
+    from evtrees.smooth_generic import fit_offset, flatten, soft_predict
+    rng = np.random.default_rng(5)
+    X = rng.normal(size=(400, 3))
+    yc = (X[:, 0] + X[:, 1] ** 2 > 1).astype(int)
+    z = np.zeros(3)
+    dt = DecisionTreeClassifier(random_state=0).fit(X, yc)
+    assert np.allclose(soft_predict(flatten(dt), X, z)[0], dt.predict_proba(X))
+    rf = RandomForestRegressor(n_estimators=20, random_state=0).fit(X, X[:, 0] ** 2)
+    assert np.allclose(soft_predict(flatten(rf), X, z)[0][:, 0], rf.predict(X))
+    for m in (HistGradientBoostingClassifier(max_iter=30).fit(X, yc),
+              xgb.XGBClassifier(n_estimators=30, max_depth=3).fit(X, yc)):
+        F = flatten(m)
+        assert fit_offset(F, m, X) < 1e-4
+    # smoothing with a positive width changes the output but keeps probabilities valid
+    p = soft_predict(flatten(dt), X, 0.3 * np.ones(3))[0]
+    assert np.allclose(p.sum(1), 1) and not np.allclose(p, dt.predict_proba(X))
