@@ -168,3 +168,17 @@ def test_nan_inputs_are_accepted():
     X[rng.random(X.shape) < 0.1] = np.nan
     p = EvidenceBoostRegressor(max_rounds=30, random_state=0).fit(X, y).predict(X)
     assert np.all(np.isfinite(p))
+
+
+def test_smoothing_tau0_is_exact_and_widths():
+    import lightgbm as lgb
+    from evtrees.smooth import raw_to_output, robust_scale, soft_raw_lgbm
+    rng = np.random.default_rng(3)
+    X = rng.normal(size=(400, 4)); X[:, 3] = rng.integers(0, 2, 400)
+    y = (X[:, 0] + X[:, 3] > 0.5).astype(int)
+    m = lgb.LGBMClassifier(n_estimators=30, verbose=-1).fit(X, y)
+    s = robust_scale(X)
+    assert s[3] == 0 and (s[:3] > 0).all()
+    assert np.allclose(soft_raw_lgbm(m, X, 0 * s)[:, 0], m.predict(X, raw_score=True))
+    P = raw_to_output(soft_raw_lgbm(m, X, 0.3 * s), "clf")
+    assert np.allclose(P.sum(1), 1) and not np.allclose(P[:, 1], m.predict_proba(X)[:, 1])
