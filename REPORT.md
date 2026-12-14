@@ -445,7 +445,7 @@ Trung bình ± độ lệch chuẩn qua 5 seed; ô in đậm là tốt nhất. �
 | wine | AUC | 0.997 ± 0.002 | 0.995 ± 0.007 | **1.000** | 1.000 | 1.000 | 1.000 |
 | wine | log loss | 0.121 ± 0.030 | 0.131 ± 0.066 | 0.085 ± 0.028 | 0.053 ± 0.023 | **0.027 ± 0.039** | 0.139 ± 0.005 |
 
-*digits* (10 lớp, $n_{train}=1257$, $d=64$): lần chạy CSAK chưa xong trong thời gian của phiên này: sau khoảng 50 phút CPU vẫn chưa hoàn tất 5 seed, vì mỗi bước tối ưu tốn $O(n^3+n^2dP)$ với $d=64$ và 192 siêu tham số. Đây tự nó là một **kết quả âm về chi phí**: ở dạng hiện tại CSAK không thực tế cho $n\approx1000$, $d\approx60$. Bảng digits không được đưa vào so sánh.
+*digits* (10 lớp, $n_{train}=1257$, $d=64$): lần chạy CSAK bị dừng sau khoảng 70 phút đồng hồ mà chưa xong 5 seed, vì mỗi bước tối ưu tốn $O(n^3+n^2dP)$ với $d=64$ và 192 siêu tham số. Đây là một **kết quả âm về chi phí**: ở dạng hiện tại CSAK không thực tế cho $n\approx1000$, $d\approx60$. Baseline trên cùng phép chia (accuracy / log loss / giây fit): GP‑RBF 0.987 / 0.044 / 167; SVM 0.983 / 0.115 / 7.5; RF 0.972 / 0.315 / 57; LightGBM 0.971 / 0.099 / 15; XGBoost 0.971 / 0.106 / 15. Không có số của CSAK để so.
 
 **Kết quả âm:** ở phân loại, CSAK (cấu hình mặc định) **kém** SVM và các phương pháp cây trên
 cả hai dataset về accuracy, AUC và log loss (trừ việc tốt hơn RF và LightGBM về log loss trên
