@@ -1,0 +1,28 @@
+mean test score (log loss / RMSE)
+ method          CatBoost  LightGBM      PST  PST-free  PST-oblivious
+dataset                                                             
+MagicTelescope   0.33128   0.34134  0.33376   0.33977        0.33496
+cpu_act          2.32951   2.54245  2.38784   2.43253        2.45968
+elevators        0.00222   0.00241  0.00235   0.00237        0.00229
+eye_movements    0.64681   0.65171  0.64926   0.65001        0.65035
+pol              0.03635   0.04467  0.04084   0.04278        0.04088
+wine_quality     0.66097   0.67282  0.66292   0.66156        0.66268
+
+r = PST / reference - 1 (%)
+                vs best own endpoint  vs LightGBM  vs CatBoost  oblivious vs free
+dataset                                                                          
+MagicTelescope                 -0.36        -2.22         0.75              -1.42
+cpu_act                        -1.84        -6.08         2.50               1.12
+elevators                       2.93        -2.20         6.18              -3.43
+eye_movements                  -0.11        -0.37         0.38               0.05
+pol                            -0.11        -8.59        12.35              -4.45
+wine_quality                    0.20        -1.47         0.30               0.17
+
+G1 mechanism: wins 4/6, mean r 0.12%, p 0.422 -> FAIL
+G2 vs LightGBM: wins 6/6, mean r -3.49%, p 0.016 -> PASS
+G2b vs CatBoost: wins 0/6, mean r 3.74%, p_worse 0.016 -> FAIL
+G3 cost: median fit time PST / CatBoost = 4.6x -> PASS
+(context) oblivious vs free in the same engine: wins 3/6, mean r -1.33%, p 0.219
+deviation rate of PST by dataset: {'MagicTelescope': 0.021, 'cpu_act': 0.043, 'elevators': 0.034, 'eye_movements': 0.002, 'pol': 0.012, 'wine_quality': 0.005}
+
+WAVE 0: FAIL -> stop PST, no 14-dataset run

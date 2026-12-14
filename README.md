@@ -204,3 +204,11 @@ See `docs/evt_smooth_catboost_results.md`; the plan is in `docs/evt_smooth_catbo
 - **Caveat.** It rarely hurts, but it is not a new algorithm.
 
 See `docs/evt_smooth_general_results.md`; the plan is in `docs/evt_smooth_general_plan.md`.
+
+### Round 4, direction PST (partially shared-split trees), rated Failed at Wave 0
+
+- **Result.** PST beats the tuned LightGBM on 6 of 6 Wave-0 datasets, but is worse than CatBoost on
+  6 of 6 (mean +3.7%). It is also not better than simply using its own oblivious or free trees.
+- **Consequence.** The 14-dataset benchmark was not run.
+
+See `docs/pst_results.md`; the plan is in `docs/pst_plan.md`.
