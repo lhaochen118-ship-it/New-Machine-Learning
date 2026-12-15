@@ -88,3 +88,34 @@ available here), seeds 0-2, vs CatBoost, same statistics. Otherwise Wave 2 is sk
 * **Inconclusive**: passes Wave 0 but fails W1-A or W1-B without being significantly worse than CatBoost, or
   Wave 1 could not be completed.
 * **Failed**: no candidate passes Wave 0, or the candidate is significantly worse than any baseline.
+
+---
+
+## Amendment 1 (written after Wave 0 and an exploratory 14 x 5 run, before any run on the datasets below)
+
+**What happened.** All three candidates failed the Wave 0 gates, so under the rule above round 9 stops and the
+pre-registered pipeline is rated **Failed**. That rating stands and is not changed by anything below.
+
+An exploratory (not confirmatory) run of OQB and SCD on all 14 datasets x 5 seeds was then made, clearly
+labelled as such. OQB came out with a small but consistent gain over CatBoost (9 wins / 2 ties / 3 losses,
+mean -0.46 %, one-sided Wilcoxon p = 0.0034) and over LightGBM and XGBoost. Because those 14 datasets were used to
+look, they cannot confirm the effect.
+
+**Confirmatory test of OQB on untouched data (Wave 2-C).** The 21 extra datasets of `benchmark/protocol.py`
+(`EXTRA`), seeds 0-4, protocol v1.0, against the CatBoost, LightGBM and XGBoost results already stored in
+`benchmark/ega_study/results/extended.jsonl` (same protocol, same grids). OQB has never been run on them. Control:
+OQB_UNIFORM (same pipeline, uniform rank borders), also run on the 14 main datasets.
+
+Gates (fixed now):
+
+* **C1.** OQB better than CatBoost: one-sided Wilcoxon signed-rank over the datasets, p < 0.05, and mean
+  relative error change < 0.
+* **C2.** OQB significantly better (Holm over the 3 baselines, alpha = 0.05) than all three of CatBoost, LightGBM,
+  XGBoost.
+* **C3.** OQB not significantly worse (two-sided, Holm) than any of the three.
+* **C4 (mechanism, reported, not a pass/fail condition).** OQB has lower mean relative error than OQB_UNIFORM on
+  the 21 datasets and on the 14.
+
+Classification rule for OQB (fixed now): C1, C2 and C3 pass -> **Promising** (it cannot be Strong Success,
+because it was selected after failing the registered Wave 0 gate). Otherwise -> **Failed**.
+Datasets with fewer than 5 ok seeds for OQB or for a baseline are dropped and reported.
