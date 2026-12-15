@@ -1,0 +1,183 @@
+{
+ "ROF vs RBF": {
+  "better": 11,
+  "n": 14,
+  "mean": -0.052635869499525596,
+  "p_one_sided": 0.0594482421875,
+  "per_dataset": {
+   "electricity": -0.3073,
+   "MagicTelescope": -0.0566,
+   "house_16H": -0.1305,
+   "pol": 1.0074,
+   "credit": -0.3114,
+   "eye_movements": -0.4715,
+   "california": -0.2035,
+   "cpu_act": 0.2073,
+   "elevators": 0.0561,
+   "Ailerons": -0.0043,
+   "houses": -0.2726,
+   "wine_quality": -0.1866,
+   "Bike_Sharing_Demand": -0.0124,
+   "diamonds": -0.051
+  }
+ },
+ "ROF vs RAW": {
+  "better": 6,
+  "n": 14,
+  "mean": 0.14967661067224589,
+  "p_one_sided": 0.8662109375,
+  "per_dataset": {
+   "electricity": -0.164,
+   "MagicTelescope": -0.0006,
+   "house_16H": -0.0345,
+   "pol": 0.5456,
+   "credit": -0.0003,
+   "eye_movements": 1.2942,
+   "california": 0.0526,
+   "cpu_act": 0.3909,
+   "elevators": -0.0214,
+   "Ailerons": -0.0063,
+   "houses": 0.0131,
+   "wine_quality": 0.0101,
+   "Bike_Sharing_Demand": 0.0056,
+   "diamonds": 0.0102
+  }
+ },
+ "ROF vs ADD": {
+  "better": 14,
+  "n": 14,
+  "mean": -0.17874419613792122,
+  "p_one_sided": 6.103515625e-05,
+  "per_dataset": {
+   "electricity": -0.2084,
+   "MagicTelescope": -0.1643,
+   "house_16H": -0.0675,
+   "pol": -0.3771,
+   "credit": -0.0311,
+   "eye_movements": -0.3658,
+   "california": -0.1591,
+   "cpu_act": -0.0797,
+   "elevators": -0.2611,
+   "Ailerons": -0.1159,
+   "houses": -0.2885,
+   "wine_quality": -0.2305,
+   "Bike_Sharing_Demand": -0.1512,
+   "diamonds": -0.0023
+  }
+ },
+ "ROF vs CatBoost": {
+  "better": 6,
+  "n": 14,
+  "mean": 0.0864717320621602,
+  "p_one_sided": 0.38043212890625,
+  "per_dataset": {
+   "electricity": -0.1265,
+   "MagicTelescope": 0.0053,
+   "house_16H": 0.0174,
+   "pol": 1.7244,
+   "credit": 0.0028,
+   "eye_movements": -0.3479,
+   "california": -0.0449,
+   "cpu_act": 0.215,
+   "elevators": -0.1328,
+   "Ailerons": 0.0212,
+   "houses": -0.0679,
+   "wine_quality": -0.0756,
+   "Bike_Sharing_Demand": 0.0182,
+   "diamonds": 0.002
+  }
+ },
+ "ROF vs XGBoost": {
+  "better": 12,
+  "n": 14,
+  "mean": -0.026396274470472686,
+  "p_one_sided": 0.00830078125,
+  "per_dataset": {
+   "electricity": -0.1374,
+   "MagicTelescope": -0.0136,
+   "house_16H": -0.0083,
+   "pol": 0.8927,
+   "credit": -0.0255,
+   "eye_movements": -0.3263,
+   "california": -0.0636,
+   "cpu_act": -0.0957,
+   "elevators": -0.2452,
+   "Ailerons": -0.1242,
+   "houses": -0.1197,
+   "wine_quality": -0.1015,
+   "Bike_Sharing_Demand": -0.0046,
+   "diamonds": 0.0034
+  }
+ },
+ "ROF vs RandomForest": {
+  "better": 11,
+  "n": 14,
+  "mean": -0.0033371716906344766,
+  "p_one_sided": 0.03924560546875,
+  "per_dataset": {
+   "electricity": -0.0999,
+   "MagicTelescope": -0.0326,
+   "house_16H": -0.0097,
+   "pol": 1.246,
+   "credit": -0.0171,
+   "eye_movements": -0.321,
+   "california": -0.1506,
+   "cpu_act": 0.136,
+   "elevators": -0.5305,
+   "Ailerons": -0.0604,
+   "houses": -0.1894,
+   "wine_quality": 0.0017,
+   "Bike_Sharing_Demand": -0.0173,
+   "diamonds": -0.002
+  }
+ },
+ "ROF vs SVM": {
+  "better": 13,
+  "n": 14,
+  "mean": -0.13871773626521702,
+  "p_one_sided": 0.0067138671875,
+  "per_dataset": {
+   "electricity": -0.3305,
+   "MagicTelescope": -0.0548,
+   "house_16H": -0.1075,
+   "pol": 0.8403,
+   "credit": -0.1485,
+   "eye_movements": -0.3948,
+   "california": -0.25,
+   "cpu_act": -0.4881,
+   "elevators": -0.1639,
+   "Ailerons": -0.0712,
+   "houses": -0.2842,
+   "wine_quality": -0.1478,
+   "Bike_Sharing_Demand": -0.3093,
+   "diamonds": -0.0318
+  }
+ },
+ "ROF vs MLP": {
+  "better": 13,
+  "n": 14,
+  "mean": -0.1816052854677535,
+  "p_one_sided": 0.0001220703125,
+  "per_dataset": {
+   "electricity": -0.2845,
+   "MagicTelescope": 0.0073,
+   "house_16H": -0.0679,
+   "pol": -0.4641,
+   "credit": -0.0144,
+   "eye_movements": -0.4007,
+   "california": -0.2713,
+   "cpu_act": -0.3475,
+   "elevators": -0.0753,
+   "Ailerons": -0.064,
+   "houses": -0.2417,
+   "wine_quality": -0.1499,
+   "Bike_Sharing_Demand": -0.0963,
+   "diamonds": -0.072
+  }
+ },
+ "gates": {
+  "G1": false,
+  "G2": false,
+  "G3": false
+ }
+}
