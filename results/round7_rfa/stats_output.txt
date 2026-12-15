@@ -1,0 +1,12 @@
+Synthetic (relative test MSE vs CB, 3 seeds):
+  S1 RFA: -63.0%
+  S1 LIN: -14.7%
+  S1 PRED: -25.2%
+  S0 RFA: +39.9%
+  S0 LIN: +30.1%
+  S0 PRED: +44.4%
+  S0b RFA: +17.4%
+  S0b LIN: +32.5%
+  S0b PRED: +13.1%
+G3 (S1 RFA <= -30% and S0 RFA <= +2%): FAIL
+G3b (addendum 1: S0b RFA <= +2%): FAIL
