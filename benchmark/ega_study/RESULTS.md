@@ -39,3 +39,13 @@ Lưu ý: pol/pol_reg và house_16H/house_16H_reg dùng cùng đặc trưng (khá
 ## Không làm được từ môi trường này
 TabPFN v2 (huggingface.co bị chặn), bộ dữ liệu OpenML/TabArena/TALENT mới (openml.org bị chặn), TabM/RealMLP/xRFM (cần
 PyTorch, chưa cài).
+
+## EGA-3 (2026-12-15, ngưỡng ở EGA3.md, số liệu ở results/EGA3_results.md)
+Trượt 4/5 ngưỡng (chỉ M1 đạt), nên KHÔNG chạy tiếp trên 19 bộ còn lại.
+- Giả thuyết "phá thế hòa theo thứ tự từ điển" bị bác: cột từ điển (EGA3) mất gần hết lợi ích trên pol (+4,1% so với −19,7%
+  của EGA) và pol_reg (−3,6% so với −34,8%).
+- Trộn ngẫu nhiên (RMIX) cũng mất lợi ích trên pol, pol_reg, elevators (EGA thắng RMIX 4/5 bộ lợi lớn), nên hướng EGOP
+  cụ thể là quan trọng, không phải bất kỳ cách trộn nào. Riêng Brazilian_houses thì trộn ngẫu nhiên còn tốt hơn (−49%).
+- Chỉ giữ thành phần trội (DOM) lấy lại 5–17% lợi ích, khớp với DUP.
+- Kết luận: lợi ích của EGA trên pol, pol_reg cần chính hướng EGOP ở đúng độ lớn của nó, kể cả khi góc lệch khỏi trục nhỏ.
+  Cả hai câu chuyện "hướng xiên" (theo độ xiên) và "phá thế hòa" đều không giải thích được. Cơ chế vẫn chưa xác định.
