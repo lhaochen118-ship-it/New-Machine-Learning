@@ -79,9 +79,50 @@ def directions(X, y, task, seed, k, how, pilot):
         else:
             vec, ev = egop(best, X, mu, sd, seed=seed)
             V = vec[:, :k]
+            if how in ("dom", "rmix", "lex", "ega3"):
+                V = tiebreak_directions(V, (X - mu) / sd, how, seed)
     out = dict(mu=mu, sd=sd, V=V, eigvals=ev, time=time.perf_counter() - t0)
     _CACHE[key] = out
     return out, False
+
+
+DOM_SHARE = 0.8   # EGA-3: a direction with >= 80% of its energy on one feature counts as near-axis
+LEX_FILL = 0.45   # EGA-3: within-level spread kept below 0.9 of the smallest gap between levels
+
+
+def tiebreak_directions(V, Z, how, seed):
+    """Mechanism controls and EGA-3 (benchmark/ega_study/EGA3.md). Columns of the result are linear directions.
+    dom:  the dominant coordinate of each EGOP direction only (no mixing)
+    rmix: dominant coordinate as in EGOP, the rest replaced by random weights of the same norm
+    lex:  dominant coordinate plus the EGOP mixing, rescaled so the mixing orders rows only within a level of the
+          dominant feature (lexicographic), never across levels
+    ega3: lex for near-axis directions (dominant share >= DOM_SHARE), the EGOP direction itself otherwise"""
+    rng = np.random.default_rng(2000 + seed)
+    out = []
+    for c in range(V.shape[1]):
+        v = V[:, c]
+        j = int(np.argmax(np.abs(v)))
+        e = np.zeros_like(v)
+        e[j] = np.sign(v[j])
+        rest = v.copy()
+        rest[j] = 0.0
+        if how == "dom":
+            out.append(e)
+            continue
+        if how == "rmix":
+            r = rng.normal(size=len(v))
+            r[j] = 0.0
+            out.append(np.sign(v[j]) * abs(v[j]) * e + r / max(np.linalg.norm(r), 1e-12) * np.linalg.norm(rest))
+            continue
+        if how == "ega3" and v[j] ** 2 < DOM_SHARE:
+            out.append(v)
+            continue
+        levels = np.unique(Z[:, j])
+        gap = np.diff(levels).min() if len(levels) > 1 else 1.0
+        s_sd = (Z @ rest).std()
+        tau = LEX_FILL * gap / (3 * s_sd) if s_sd > 0 else 0.0
+        out.append(e + tau * rest)
+    return np.column_stack(out) if out else V
 
 
 class EGAVariant(BaseEstimator):
@@ -129,3 +170,7 @@ LGB_EGA = _variant("LGB_EGA", "EGA trên LightGBM: mồi LightGBM, fit lại Lig
                    pilot="lightgbm", base="lightgbm")
 EGA_DUP = _variant("EGA_DUP", "Đối chứng cơ chế: thêm bản sao chuẩn hoá của 3 đặc trưng quan trọng nhất của mô hình mồi.",
                    how="dup")
+EGA_DOM = _variant("EGA_DOM", "Đối chứng cơ chế: chỉ giữ thành phần trội của mỗi hướng EGOP (không trộn).", how="dom")
+EGA_RMIX = _variant("EGA_RMIX", "Đối chứng cơ chế: thành phần trội của EGOP + phần trộn ngẫu nhiên cùng độ lớn.", how="rmix")
+EGA3 = _variant("EGA3", "EGA-3: hướng gần trục được thay bằng cột thứ tự từ điển (đặc trưng trội, rồi phần trộn EGOP "
+                "chỉ sắp thứ tự trong mỗi mức); hướng xiên giữ nguyên như EGA.", how="ega3")
