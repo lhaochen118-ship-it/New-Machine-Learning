@@ -5,9 +5,10 @@
 b_c      : CatBoost with configuration c, fitted on all training rows exactly as the CatBoost baseline is
            (same inner early-stopping split), so gamma = 0 reproduces the baseline prediction bit for bit.
 z_c      : honest residual / IRLS working response of the 5-fold cross-fitted CatBoost with configuration c.
-K        : infinite random oblivious forest kernel on mid-rank coordinates; hyperparameters fitted once per
-           (dataset, seed) by type-II ML on the cross-fitted residuals of configuration 0.
-gamma_c  : SURE gate in [0, 1].
+K        : infinite random oblivious forest kernel on mid-rank coordinates; geometry fitted once per (dataset, seed)
+           by type-II ML on the standardised response; noise-to-signal ratio by LOO on the cross-fitted
+           residuals of configuration 0.
+gamma_c  : LOO gate in [0, 1] (SURE as an ablation).
 
 Everything that does not depend on c (rank map, hyperparameters, K, kernel rows of prediction inputs) is cached
 per training set inside the worker process, like the EGA plug-in does.
@@ -53,6 +54,10 @@ def setup(X, y, task, seed, R=8, m_fit=1000, maxiter=60):
     key = fingerprint(X, y, extra=f"setup|{task}|{seed}|{R}|{m_fit}|{maxiter}")
     if key in _SETUP:
         return _SETUP[key], True
+    # a new training set: drop every cache of the previous one (each holds n x n matrices; workers run many jobs)
+    _SETUP.clear()
+    _KROWS.clear()
+    _OOF.clear()
     t0 = time.perf_counter()
     rm = RankMap().fit(X)
     U = rm.transform(X)
@@ -94,10 +99,15 @@ class GRAFTModel(BaseEstimator):
         sc = S["scale"]
         lam = self.gp_.lam_
         dv = dv / np.mean(dv)
-        skey = "reg" if self.task == "reg" else fingerprint(m, extra=f"{self.residuals}|{sorted(self.cfg.items())}")
-        if skey not in S["smoothers"]:
-            S["smoothers"][skey] = ResidualSmoother(S["K"], lam, dv)
-        sm = S["smoothers"][skey].fit(z / sc, gate="sure" if self.gate == "sure" else "loo")
+        if self.task == "reg":  # d = 1 for every configuration: one factorisation serves all 8
+            if "reg" not in S["smoothers"]:
+                S["smoothers"]["reg"] = ResidualSmoother(S["K"], lam, dv)
+            sm = S["smoothers"]["reg"]
+        else:  # d depends on the configuration: factorise, fit, and let it go
+            sm = ResidualSmoother(S["K"], lam, dv)
+        sm = sm.fit(z / sc, gate="sure" if self.gate == "sure" else "loo")
+        if self.task != "reg":
+            sm.release()
         self.gamma_ = {"none": 1.0, "zero": 0.0}.get(self.gate, sm.gamma)
         self.dgate_, self.trS_, self.loo_gain_ = sm.dgate, sm.trS, sm.loo_gain
         self.coef_ = self.gamma_ * sc * sm.a
@@ -109,7 +119,7 @@ class GRAFTModel(BaseEstimator):
         key = (self.train_key_, fingerprint(X))
         if key not in _KROWS:
             V = self.rm_.transform(X)
-            _KROWS.clear() if len(_KROWS) > 6 else None
+            _KROWS.clear() if len(_KROWS) >= 2 else None
             _KROWS[key] = self.gp_.kernel(V, self.U_)
         return _KROWS[key] @ self.coef_
 

@@ -5,8 +5,9 @@
   rank space with Gaussian leaf values, hence PSD for every alpha_j > 0, s2_r >= 0.
 * Likelihood: z_i = h(x_i) + eps_i, eps ~ N(0, tau2 * d_i) with known relative variances d_i (d_i = 1 for
   regression, d_i = 1 / (p_i (1 - p_i)) for the IRLS working response of classification).
-* Hyperparameters (alpha, s2, tau2) by type-II maximum likelihood with analytic gradients on a subsample.
-* Gate: gamma* minimises Stein's unbiased risk estimate of gamma * S z (Theorem 3 of the theory document).
+* Kernel geometry (alpha, s2) by type-II maximum likelihood with analytic gradients on a subsample of the
+  standardised response; the noise-to-signal ratio lam of the residual process by closed-form leave-one-out.
+* Gate: gamma* minimises the closed-form LOO risk of gamma * mu_-i (Proposition 5); SURE kept as an ablation.
 """
 from __future__ import annotations
 
@@ -126,8 +127,8 @@ class InfiniteForestGP:
         rng = np.random.default_rng(self.seed)
         idx = rng.choice(len(z), min(self.m_fit, len(z)), replace=False)
         th0 = np.r_[np.log(min(2.0, self.alpha_max)) * np.ones(self.d), np.log(np.full(self.R_ + 1, 0.1 / (self.R_ + 1))), np.log(0.9)]
-        # alpha <= alpha_max: a random tree cuts a feature at most ~alpha_max times, so the kernel cannot become
-        # (nearly) diagonal and imitate white noise, which makes tau2 unidentifiable (docs/graft_theory.md, Remark 2).
+        # GRAFT fits this on the (standardised) response, where the signal is strong and type-II ML is stable;
+        # on residuals it drives alpha up until the kernel imitates white noise (docs/graft_theory.md, section 1.6).
         bounds = [(-7, np.log(self.alpha_max))] * self.d + [(-14, 5)] * (self.R_ + 1) + [(np.log(self.tau2_min), 3)]
         res = minimize(self._nll, th0, args=(U[idx], z[idx], dv[idx]), jac=True, method="L-BFGS-B",
                        bounds=bounds, options={"maxiter": self.maxiter})
@@ -189,4 +190,9 @@ class ResidualSmoother:
         else:
             self.gamma, self.dgate = loo_gate(z, mu_loo, dv)
         self.loo_gain = float(1 - np.sum((z - self.gamma * mu_loo) ** 2 / dv) / np.sum(z ** 2 / dv))
+        return self
+
+    def release(self):
+        """Drop the n x n Cholesky factor once no other configuration will reuse it."""
+        self.L = None
         return self

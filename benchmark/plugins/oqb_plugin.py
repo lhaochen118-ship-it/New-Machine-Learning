@@ -12,7 +12,8 @@ Mechanism (docs/graft_research_report.md, section D2; docs/graft_theory.md, Prop
 3. Asymptotic quantisation theory for a piecewise-constant approximation along u_j gives the optimal point
    density lambda(u) proportional to g_j(u)^{1/3}. Mix with the uniform density (weight ETA) for robustness,
    put 254 borders at the (k - 1/2)/254 quantiles of lambda and map them back to x with the empirical quantile.
-4. Pass those borders to CatBoost through `input_borders` and refit; the benchmark tunes over the same 8
+4. Pass those borders to CatBoost through `input_borders` (all other features keep CatBoost's own default
+   borders, saved from a Pool quantised on the same rows) and refit; the benchmark tunes over the same 8
    configurations on its validation split, like every other algorithm.
 Steps 1-3 run once per (dataset, seed) and are cached in the worker; their cost is added to training time.
 """
@@ -72,8 +73,20 @@ def oqb_borders(model, X, seed=0, n_borders=N_BORDERS, eta=ETA, density="oqb"):
     return out
 
 
-def write_borders(borders, path):
+def write_borders(borders, path, Xf, yf):
+    """Write CatBoost's own default borders (quantised on the rows CatBoost trains on), with the borders of every
+    feature that OQB handles replaced. Any `input_borders` file switches CatBoost's default quantisation off for
+    features the file does not list, so a partial file is NOT "default elsewhere" (bug found in Wave 0, see
+    docs/graft_results.md); starting from the saved defaults makes OQB differ from CatBoost only where intended."""
+    from catboost import Pool
+    pool = Pool(Xf, yf)
+    pool.quantize()
+    pool.save_quantization_borders(path)
+    lines = [ln for ln in open(path).read().splitlines() if ln.strip()]
+    keep = [ln for ln in lines if borders[int(ln.split("\t")[0])] is None]
     with open(path, "w") as f:
+        for ln in keep:
+            f.write(ln + "\n")
         for j, b in enumerate(borders):
             if b is None:
                 continue
@@ -91,7 +104,7 @@ def setup(X, y, task, seed, density):
     borders = oqb_borders(model, X, seed=seed, density=density)
     fd, path = tempfile.mkstemp(prefix="oqb_", suffix=".tsv")
     os.close(fd)
-    write_borders(borders, path)
+    write_borders(borders, path, Xf, yf)
     out = dict(path=path, n_custom=sum(b is not None for b in borders), time=time.perf_counter() - t0)
     _CACHE[key] = out
     return out, False
