@@ -73,4 +73,9 @@ elevators seed 0 tốt hơn CatBoost 7%, pol và cpu_act trùng CatBoost.
 
 ## 5. Kết quả và đánh giá cuối
 
-Xem `docs/graft_results.md`.
+- Quy trình đăng ký trước: **Failed** (cả ba hướng trượt Wave 0).
+- OQB: **Failed** ở kiểm định xác nhận trên 21 dataset chưa dùng (hoà CatBoost, p = 0.50).
+- SCD: dừng ở thăm dò (4/0/10 so với CatBoost).
+- GRAFT: **Promising**. Trên 21 dataset chưa dùng: tốt hơn CatBoost 13/4/4 (−1.04%, p = 0.028), LightGBM 19/0/2, XGBoost 20/0/1; không thua có ý nghĩa baseline nào. Biên so với CatBoost nhỏ (trung vị −0.08%) và chi phí cao (≈ 20–30 lần thời gian CatBoost).
+
+Chi tiết: `docs/graft_results.md`.

@@ -224,3 +224,28 @@ benchmark):
   datasets.
 
 See `docs/pst_vs_specialised_results.md`.
+
+## Round 9: GRAFT (`graft/`), rated Promising
+
+**GRAFT** (Gated Residual Adjustment with Forest-kernel Tikhonov) adds a closed-form Gaussian-process
+correction to CatBoost: margin = CatBoost(x) + γ·kᵀ(K + λD)⁻¹z. The kernel is the round-8 infinite random
+oblivious-forest kernel in rank space. λ is chosen by leave-one-out on honest cross-fitted residuals, and the
+gate γ ∈ [0, 1] by a closed-form LOO criterion; γ = 0 is exactly CatBoost. Two other directions were tried in
+the same round: OQB (density-optimal CatBoost borders) and SCD (Stein/pHd directions as extra features).
+
+- **Pre-registered pipeline: Failed.** All three directions failed the Wave 0 gate (GRAFT: cpu_act +2.09%).
+- **Exploratory, 14 datasets × 5 seeds:** GRAFT beat CatBoost on 10, lost 1 (−2.56%, p = 0.001) and was
+  Holm-significantly better than all 5 strong baselines; mean rank 1.96 of 11.
+- **OQB confirmatory test on 21 unused datasets: Failed** (ties CatBoost, 9/3/9, p = 0.50).
+- **GRAFT confirmatory test on 21 unused datasets (Amendment 2): passed C1–C3 → Promising.** Better than CatBoost on 13, tied 4, worse 4 (mean −1.04%, median −0.08%, one-sided Wilcoxon p = 0.028, CI touches 0); better than LightGBM 19/2 and XGBoost 20/1 (Holm p ≤ 0.0001); not significantly worse than any. The edge over CatBoost is small and fragile (without nyc-taxi: p = 0.052).**
+- **Costs:** about 20–30× CatBoost's training time and O(n²) memory.
+
+Docs (Vietnamese): `docs/graft_research_report.md`, `docs/graft_theory.md`, `docs/graft_algorithm_spec.md`,
+`docs/graft_experiment_plan.md`, `docs/graft_results.md`. Code: `graft/`, `benchmark/plugins/{graft,oqb,scd}_plugin.py`,
+`tests/test_graft.py`. Raw results: `benchmark/results/round9/`.
+
+```bash
+export BENCH_DATA=/path/to/data
+python -m benchmark.run --algos benchmark.plugins.graft_plugin:GRAFT --datasets elevators --seeds 0 --out /tmp/graft.jsonl
+python experiments/round9_confirm.py benchmark/results/round9/confirm21_graft.jsonl GRAFT
+```
