@@ -119,3 +119,23 @@ Gates (fixed now):
 Classification rule for OQB (fixed now): C1, C2 and C3 pass -> **Promising** (it cannot be Strong Success,
 because it was selected after failing the registered Wave 0 gate). Otherwise -> **Failed**.
 Datasets with fewer than 5 ok seeds for OQB or for a baseline are dropped and reported.
+
+## Amendment 2 (written after the exploratory GRAFT 14 x 5 run, before any GRAFT run on the datasets below)
+
+**What happened.** OQB's confirmatory test (Amendment 1) failed C1 (vs CatBoost 9 wins / 3 ties / 9 losses,
+p = 0.50), so OQB is rated **Failed**. An exploratory run of GRAFT on 14 x 5 (same code as Wave 0, no change
+since) gave 10 wins / 3 ties / 1 loss vs CatBoost, mean -2.56 %, one-sided Wilcoxon p = 0.0010; without seed 0
+(the development seed) the same 10/3/1, p = 0.0010. These 14 datasets were used to look, so this cannot confirm.
+
+**Confirmatory test of GRAFT on untouched data (Wave 2-G).** Same design and the same gates C1, C2, C3 as
+Amendment 1, with GRAFT in place of OQB, on the 21 extra datasets, seeds 0-4, against the stored CatBoost,
+LightGBM and XGBoost of `benchmark/ega_study/results/extended.jsonl`. GRAFT has never been run on them; code
+frozen at the commit that adds this amendment.
+
+Operational note fixed now: Bioresponse has 419 features, and type-II ML keeps d x m x m arrays (about 7 GB), so
+it runs alone (one worker) after the other 20; nothing in the algorithm changes. Datasets with fewer than 5 ok
+seeds are dropped and reported.
+
+Classification rule for GRAFT (fixed now): C1, C2 and C3 pass -> **Promising** (not Strong Success, because it was
+selected after failing the registered Wave 0 gate). Otherwise -> **Failed**. The pre-registered pipeline of the
+original plan stays **Failed** at Wave 0 whatever happens here.
