@@ -99,3 +99,18 @@ phải do cơ chế đã nêu; ghi rõ, không gọi là RFA. G1 và G2 đạt �
 
 **Kỳ vọng nói trước.** Lợi ích lớn nếu có sẽ ở elevators, Ailerons, cpu_act, houses (đặc trưng phụ
 thuộc chặt vào nhau); gần 0 ở credit, eye_movements. Tôi đánh giá khả năng G1 đạt khoảng 30%.
+
+## Phụ lục 1 (viết sau khi thấy kết quả tổng hợp, trước khi chạy S0b và benchmark)
+
+**G3 như đã viết: TRƯỢT.** S1: RFA −63% (đạt). S0: RFA +39.9% (trượt; LIN +30.1%, PRED +44.4%).
+
+Nhìn số tuyệt đối: ở S0, CB gần như hoàn hảo (sai số 0.0018–0.0027 phương sai), RFA tăng thêm khoảng
+0.0005 phương sai (R² từ 0.9977 xuống 0.9969). Cổng tương đối được đặt trên một mẫu số gần 0 nên quá
+nhạy; đó là lỗi thiết kế cổng của tôi. Tuy vậy, hiện tượng là thật và cả ba nhánh thêm cột đều bị: cây
+tham lam đôi khi chọn cột thay thế tương quan (r_w thay vì w), nên mệnh đề 4 ("không làm hẹp lớp hàm")
+**không** có nghĩa là "không hại" với cây tham lam.
+
+Thay đổi (ghi rõ là sửa sau khi thấy kết quả): thêm **S0b** = S0 nhưng nhiễu sd 1.0 thay 0.2 (nên CB có
+sai số đáng kể), 3 seed, chạy mới. **G3b:** RFA trên S0b không tăng sai số quá +2% so với CB. Nếu G3b
+trượt ⇒ dừng như kế hoạch gốc. Nếu đạt ⇒ chạy benchmark như §5, với nhãn "sau phụ lục 1"; kết luận
+G3 gốc vẫn ghi là trượt. G1, G2 giữ nguyên.

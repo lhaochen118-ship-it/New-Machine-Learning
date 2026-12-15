@@ -33,13 +33,15 @@ out = {}
 if os.path.exists(os.path.join(D, "synth.jsonl")):
     S = load("synth.jsonl")
     print("Synthetic (relative test MSE vs CB, 3 seeds):")
-    for d in ("S1", "S0"):
+    for d in [x for x in ("S1", "S0", "S0b") if (x, 0) in S["CB"]]:
         for a in ("RFA", "LIN", "PRED"):
             v = np.mean([S[a][(d, s)]["err"] / S["CB"][(d, s)]["err"] - 1 for s in (0, 1, 2)])
             out[f"{d} {a}"] = float(v)
             print(f"  {d} {a}: {100 * v:+.1f}%")
     g3 = out["S1 RFA"] <= -0.30 and out["S0 RFA"] <= 0.02
     print("G3 (S1 RFA <= -30% and S0 RFA <= +2%):", "PASS" if g3 else "FAIL")
+    if "S0b RFA" in out:
+        print("G3b (addendum 1: S0b RFA <= +2%):", "PASS" if out["S0b RFA"] <= 0.02 else "FAIL")
 if os.path.exists(os.path.join(D, "bench.jsonl")):
     R = load("bench.jsonl")
     print("\nBenchmark, 14 datasets x 3 seeds, r = error ratio - 1:")

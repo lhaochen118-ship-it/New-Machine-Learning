@@ -60,12 +60,14 @@ def synth(kind, seed, n=3000, nte=20000):
     w = np.sin(2.5 * z[:, 0]) + z[:, 1] ** 2 + e
     X = np.column_stack([z, w])
     f = np.tanh(4 * e) + 0.5 * z[:, 2] if kind == "S1" else np.tanh(2 * w) + 0.5 * z[:, 2]
-    y = f + 0.2 * rng.normal(size=n + nte)
+    if kind == "S0b":
+        f = np.tanh(2 * w) + 0.5 * z[:, 2]
+    y = f + (1.0 if kind == "S0b" else 0.2) * rng.normal(size=n + nte)
     return X[:n], y[:n], X[n:], f[n:]
 
 
 def job(name, seed, arm):
-    if name in ("S0", "S1"):
+    if name in ("S0", "S1", "S0b"):
         Xtr, ytr, Xte, yte = synth(name, seed)
         task = "reg"
     else:
@@ -83,7 +85,7 @@ if __name__ == "__main__":
     done = set()
     if os.path.exists(out):
         done = {(r["dataset"], r["seed"], r["arm"]) for r in map(json.loads, open(out))}
-    names = ["S1", "S0"] if which == "synth" else list(P.DATASETS)
+    names = ["S1", "S0", "S0b"] if which == "synth" else list(P.DATASETS)
     seeds = (0, 1, 2)
     jobs = [(d, s, a) for d in names for s in seeds for a in ARMS if (d, s, a) not in done]
     from joblib import Parallel, delayed
