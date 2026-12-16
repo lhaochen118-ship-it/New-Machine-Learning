@@ -33,6 +33,6 @@ Ban đầu 18 bộ này được giữ với `status: "caution"`. Sau đó toàn
 
 ## Nhóm `core` (55 bộ)
 
-Đây là các bộ kinh điển hoặc đã có trong các benchmark lớn: UCI cổ điển (covertype, credit_g, musk, splice, airfoil, concrete, heart_cleveland, forest_fires, cardiotocography...), các cuộc thi Kaggle lớn có lời giải hàng đầu công khai (otto, porto_seguro, home_credit, ieee_fraud, santander, rossmann, homesite, kick, give_me_some_credit), KDD Cup 2009, AL challenge (hiva), APS (IDA 2016), các bộ có trong TabRed (sberbank, acquire_valued_shoppers), ASlib (sat11), SDSS DR17, và 13 bộ còn lại của Grinsztajn (NeurIPS 2022).
+Đây là các bộ kinh điển hoặc đã có trong các benchmark lớn: UCI cổ điển (covertype, credit_g, musk, splice, airfoil, concrete, heart_cleveland, forest_fires, cardiotocography...), các cuộc thi Kaggle lớn có lời giải hàng đầu công khai (otto, porto_seguro, home_credit, ieee_fraud, santander, rossmann, homesite, kick, give_me_some_credit), KDD Cup 2009, AL challenge (hiva), APS (IDA 2016), các bộ có trong TabRed (sberbank, acquire_valued_shoppers), ASlib (sat11), SDSS DR17, và 19 bộ còn lại của Grinsztajn (NeurIPS 2022).
 
 Lưu ý: kể cả các bộ `core` cũng không có sẵn nhãn nhiễu.
