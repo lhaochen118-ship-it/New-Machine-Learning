@@ -264,3 +264,8 @@ for a in ["GRAFT_G3", "STACK_GP3"]:
     c = compare(a, "CatBoost", DEV14, S3)
     if c["keep"]:
         show(f"   (info) {a} vs CatBoost", c, S3)
+for d in ["eye_movements", "electricity"]:
+    for a in ["STACK_GP", "GRAFT"]:
+        c = compare(a, "CatBoost", [d], S5, v="1.1")
+        if c["keep"]:
+            print(f"S v1.1 {d}: {a} vs CatBoost rel {c['rel'][0]*100:+.2f}%")
