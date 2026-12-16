@@ -102,3 +102,15 @@ job chạy 1 luồng.
   ước tính riêng Bioresponse mất nhiều giờ. 0a chạy trên 20 dataset × 5 seed; tiêu chí giữ nguyên.
 * **Thứ tự**: 0f, 0d/0e, 0c chạy trước, 0a chạy sau cùng. Nếu 0a không kịp xong, báo cáo ghi rõ số cặp (dataset, seed)
   đã xong và chỉ kiểm định trên các dataset đủ 5 seed, ghi là kết quả một phần.
+
+## Sửa đổi 2026-12-16 05:15 UTC: lỗi cài đặt trong GRAFT_XGB (phát hiện sau Wave 0, trước khi chạy lại)
+
+`raw_base` của XGBoost dự báo bằng mọi cây đã fit, kể cả 30 vòng sau điểm dừng sớm tốt nhất, trong khi baseline
+XGBoost (`XGBRegressor.predict`) chỉ dùng các cây đến `best_iteration`. Hệ quả: ngay cả khi cổng γ = 0, GRAFT_XGB
+khác XGBoost (ví dụ pol +2.15%, đúng là dataset làm hướng 4/XGBoost trượt ngưỡng "tệ nhất ≤ +2%"). LightGBM và
+CatBoost không bị (cả hai mặc định dùng mô hình tốt nhất).
+
+* Kết quả Wave 0 đã chạy của GRAFT_XGB giữ nguyên trong báo cáo và vẫn tính là **TRƯỢT như đã chạy**.
+* Chạy lại Wave 0 với code đã sửa dưới tên `GRAFT_XGB_FIX`, **cùng tiêu chí** của hướng 4. Nếu đạt, chạy xác nhận
+  trên 20 dataset × seed 0–2 với cùng tiêu chí xác nhận của hướng 4 (chỉ một mô hình nền nên Holm không áp dụng).
+  Mọi kết luận về GRAFT_XGB_FIX ghi rõ là "sau khi sửa lỗi phát hiện từ kết quả", và xếp hạng tối đa là Promising.

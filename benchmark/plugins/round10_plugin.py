@@ -35,6 +35,9 @@ GRAFT_LOOGEO = _alg("GRAFT_LOOGEO", "GRAFT (vòng 10)", "Hình học nhân chỉ
 GRAFT_BF = _alg("GRAFT_BF", "GRAFT (vòng 10)", "Một vòng backfitting trung thực, giữ khi rủi ro LOO giảm.", backfit=1)
 GRAFT_LGBM = _alg("GRAFT_LGBM", "GRAFT (vòng 10)", "GRAFT trên LightGBM.", grid=LGBM_GRID, base="lightgbm")
 GRAFT_XGB = _alg("GRAFT_XGB", "GRAFT (vòng 10)", "GRAFT trên XGBoost.", grid=XGB_GRID, base="xgboost")
+# Same code as GRAFT_XGB after the raw_base fix of 2026-12-16; the new name keeps the as-run Wave 0 rows apart.
+GRAFT_XGB_FIX = _alg("GRAFT_XGB_FIX", "GRAFT (vòng 10)", "GRAFT trên XGBoost (đã sửa lỗi dự báo dùng mọi cây).",
+                     grid=XGB_GRID, base="xgboost")
 GRAFT_LAPLACE = _alg("GRAFT_LAPLACE", "GRAFT (vòng 10)", "Phân loại: mode Laplace thay cho một bước IRLS.",
                      tasks=("clf",), laplace=True)
 

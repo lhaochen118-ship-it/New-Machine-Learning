@@ -79,7 +79,11 @@ def raw_base(base, m, X):
     if base == "lightgbm":
         return np.asarray(m.predict(X, raw_score=True), float).ravel()
     import xgboost as xgb
-    return np.asarray(m.get_booster().predict(xgb.DMatrix(X), output_margin=True), float).ravel()
+    # Use only the early-stopped trees, as XGBClassifier/XGBRegressor.predict does. Before 2026-12-16 this used every
+    # tree, including the ES_PATIENCE rounds after the best one (bug found after Wave 0; see docs/round10_results.md).
+    best = getattr(m, "best_iteration", None)
+    rng = (0, int(best) + 1) if best is not None else (0, 0)
+    return np.asarray(m.get_booster().predict(xgb.DMatrix(X), output_margin=True, iteration_range=rng), float).ravel()
 
 
 def cross_fit(base, X, y, task, seed, cfg, offset=None):

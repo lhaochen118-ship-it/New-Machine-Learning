@@ -148,6 +148,7 @@ wave0("GRAFT_LOOGEO", WAVE0, -0.005, 4, 0.01)
 wave0("GRAFT_BF", WAVE0, -0.005, 4, 0.01)
 wave0("GRAFT_LGBM", WAVE0, -0.01, 4, 0.02, ref="LightGBM")
 wave0("GRAFT_XGB", WAVE0, -0.01, 4, 0.02, ref="XGBoost")
+wave0("GRAFT_XGB_FIX", WAVE0, -0.01, 4, 0.02, ref="XGBoost")  # amendment 2026-12-16 05:15 (bug fix)
 wave0("GRAFT_LAPLACE", CLF14, -0.003, 4, 0.01)
 for a in ["GRAFT_LOOGEO", "GRAFT_BF"]:
     acc = [v.get("accepted", v.get("backfit_used")) for v in X[(a, "1.0")].values()]
@@ -179,7 +180,7 @@ if c["keep"]:
           and c["rel"].mean() <= 0.003 and tr <= 4 else "FAIL (or incomplete)")
     show("   GRAFT_FAST vs CatBoost", compare("GRAFT_FAST", "CatBoost", EXTRA20, S3), S3)
 cs = {}
-for a, b in [("GRAFT_LGBM", "LightGBM"), ("GRAFT_XGB", "XGBoost")]:
+for a, b in [("GRAFT_LGBM", "LightGBM"), ("GRAFT_XGB", "XGBoost"), ("GRAFT_XGB_FIX", "XGBoost")]:
     c = compare(a, b, EXTRA20, S3)
     if c["keep"]:
         show(f"Confirm {a} vs {b}", c, S3)

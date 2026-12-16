@@ -57,3 +57,17 @@ def test_variants_run_and_gamma_zero_gives_base():
             assert np.allclose(m.margin(Xt), raw_base(m.base, m.model_, Xt))
     m = GRAFTX(task="clf", seed=0, cfg=GRIDS["catboost"][0], laplace=True).fit(X, yc)
     assert m.predict_proba(Xt).shape == (100, 2)
+
+
+def test_xgb_raw_base_uses_early_stopped_trees():
+    import xgboost as xgb
+    from graft.variants import fit_base, raw_base
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(1500, 4)); y = X[:, 0] + rng.normal(size=1500)
+    m = fit_base("xgboost", "reg", 0, dict(learning_rate=0.3, max_depth=6), X[:1200], y[:1200], X[1200:], y[1200:])
+    assert m.get_booster().num_boosted_rounds() > m.best_iteration + 1
+    assert np.allclose(raw_base("xgboost", m, X[:50]), m.predict(X[:50]), atol=1e-5)
+    yc = (y > 0).astype(int)
+    mc = fit_base("xgboost", "clf", 0, dict(learning_rate=0.3, max_depth=6), X[:1200], yc[:1200], X[1200:], yc[1200:])
+    p = 1 / (1 + np.exp(-raw_base("xgboost", mc, X[:50])))
+    assert np.allclose(p, mc.predict_proba(X[:50])[:, 1], atol=1e-5)
