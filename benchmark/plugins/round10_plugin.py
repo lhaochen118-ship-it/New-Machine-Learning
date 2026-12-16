@@ -41,6 +41,12 @@ GRAFT_XGB_FIX = _alg("GRAFT_XGB_FIX", "GRAFT (vòng 10)", "GRAFT trên XGBoost (
 GRAFT_LAPLACE = _alg("GRAFT_LAPLACE", "GRAFT (vòng 10)", "Phân loại: mode Laplace thay cho một bước IRLS.",
                      tasks=("clf",), laplace=True)
 
+# amendment 2026-12-16 05:40 (Long's rule): variants of directions 1 and 5
+GRAFT_FAST2 = _alg("GRAFT_FAST2", "GRAFT (vòng 10)", "Phần dư chéo của chính cấu hình, 3 fold, ML-II 500 dòng, Nyström khi nhân trơn.",
+                   n_folds=3, m_fit=500, approx="auto")
+GRAFT_LAPLACE2 = _alg("GRAFT_LAPLACE2", "GRAFT (vòng 10)", "Phân loại: mode Laplace, độ lớn prior chọn bằng log-evidence.",
+                      tasks=("clf",), laplace=True, laplace_scales=(0.25, 0.5, 1.0, 2.0, 4.0))
+
 
 # ------------------------------------------------------------------ CatBoost with more borders
 class _CB(BaseEstimator):

@@ -86,12 +86,12 @@ def raw_base(base, m, X):
     return np.asarray(m.get_booster().predict(xgb.DMatrix(X), output_margin=True, iteration_range=rng), float).ravel()
 
 
-def cross_fit(base, X, y, task, seed, cfg, offset=None):
+def cross_fit(base, X, y, task, seed, cfg, offset=None, n_folds=N_FOLDS):
     key = ("oof", base, fingerprint(X, y, extra=f"{task}|{seed}|{sorted(cfg.items())}"),
-           None if offset is None else fingerprint(offset))
+           None if offset is None else fingerprint(offset), n_folds)
     if key in _CACHE:
         return _CACHE[key]
-    kf = (StratifiedKFold if task == "clf" else KFold)(n_splits=N_FOLDS, shuffle=True, random_state=seed)
+    kf = (StratifiedKFold if task == "clf" else KFold)(n_splits=n_folds, shuffle=True, random_state=seed)
     oof = np.empty(len(y))
     for tr, te in kf.split(X, y):
         o = None if offset is None else offset[tr]
@@ -227,6 +227,18 @@ def laplace_correction(Kf, b, y, max_iter=30, tol=1e-8):
     return f, y - p, f + (y - p) / W, 1 / W
 
 
+def laplace_log_evidence(Kf, b, y):
+    """Laplace approximation of log p(y | X) (Rasmussen & Williams 2006, eq. 3.32) at the mode found by
+    laplace_correction: -1/2 a^T f + sum log p(y | b + f) - sum log diag(L), L = chol(I + W^1/2 Kf W^1/2)."""
+    y = np.asarray(y, float)
+    f, a, _, _ = laplace_correction(Kf, b, y)
+    m = b + f
+    p = 1 / (1 + np.exp(-m))
+    sW = np.sqrt(np.clip(p * (1 - p), 1e-10, None))
+    L = np.linalg.cholesky(np.eye(len(y)) + sW[:, None] * Kf * sW[None, :])
+    return float(-0.5 * a @ f + np.sum(y * m - np.logaddexp(0, m)) - np.sum(np.log(np.diag(L))))
+
+
 # ---------------------------------------------------------------- direction 1: Nystrom smoother
 class NystromSmoother:
     """Same interface as core.ResidualSmoother for A = Q Q^T + diag(dvar), K ~ Q Q^T (Nystrom with m landmarks).
@@ -278,17 +290,18 @@ def mean_offdiag_corr(gp, U, seed, m=500):
 class GRAFTX(BaseEstimator):
     def __init__(self, task="reg", seed=0, cfg=None, base="catboost", kernel="forest", residuals="own", m_fit=1000,
                  geometry="ml2", backfit=0, laplace=False, mode="graft", approx="exact", nystrom_m=2000,
-                 nystrom_threshold=0.5):
+                 nystrom_threshold=0.5, n_folds=N_FOLDS, laplace_scales=None):
         self.task, self.seed, self.cfg, self.base, self.kernel = task, seed, cfg, base, kernel
         self.residuals, self.m_fit, self.geometry, self.backfit, self.laplace, self.mode = (
             residuals, m_fit, geometry, backfit, laplace, mode)
         self.approx, self.nystrom_m, self.nystrom_threshold = approx, nystrom_m, nystrom_threshold
+        self.n_folds, self.laplace_scales = n_folds, laplace_scales
 
     # ---------------------------------------------------------------- setup: once per training set and variant
     def _setup(self, X, y):
         _clear_if_new(fingerprint(X, y, extra=f"{self.task}|{self.seed}"))
         key = ("setup", self.base, self.kernel, self.m_fit, self.geometry, self.mode, self.approx, self.nystrom_m,
-               self.nystrom_threshold)
+               self.nystrom_threshold, self.n_folds)
         if key in _CACHE:
             return _CACHE[key], True
         t0 = time.perf_counter()
@@ -300,7 +313,7 @@ class GRAFTX(BaseEstimator):
             gp = InfiniteForestGP(R=8, m_fit=self.m_fit, maxiter=60, seed=self.seed).fit_hyper(U, t, np.ones(len(t)))
         else:
             gp = ARDKernelGP(self.kernel, m_fit=self.m_fit, seed=self.seed).fit_hyper(U, t, np.ones(len(t)))
-        oof0 = cross_fit(self.base, X, y, self.task, self.seed, GRIDS[self.base][0])
+        oof0 = cross_fit(self.base, X, y, self.task, self.seed, GRIDS[self.base][0], n_folds=self.n_folds)
         z0, d0 = working_response(y, oof0, self.task)
         scale = float(np.sqrt(np.mean(z0 ** 2 / d0))) or 1.0
         d0 = d0 / np.mean(d0)
@@ -329,7 +342,7 @@ class GRAFTX(BaseEstimator):
         Xf, Xe, yf, ye = inner_split(X, y, self.task, self.seed)
         self.model_ = fit_base(self.base, self.task, self.seed, self.cfg, Xf, yf, Xe, ye)
         cfg_res = GRIDS[self.base][0] if self.residuals == "ref" else self.cfg
-        oof = cross_fit(self.base, X, y, self.task, self.seed, cfg_res)
+        oof = cross_fit(self.base, X, y, self.task, self.seed, cfg_res, n_folds=self.n_folds)
         self.info_ = {"nystrom": S["nys"] is not None}
         if S["geo"] is not None:
             self.info_.update(S["geo"])
@@ -377,6 +390,11 @@ class GRAFTX(BaseEstimator):
             raise ValueError("laplace with Nystrom is not part of the plan")
         _, d_b = working_response(y, margin, "clf")
         c = float(np.mean(d_b)) / S["gp"].lam_
+        if self.laplace_scales:
+            ev = {s_: laplace_log_evidence(s_ * c * S["K"], margin, y) for s_ in self.laplace_scales}
+            s_best = max(ev, key=ev.get)
+            self.info_["laplace_scale"] = float(s_best)
+            c *= s_best
         Kf = c * S["K"]
         f, a_mode, zs, ds = laplace_correction(Kf, margin, y)
         sm = ResidualSmoother(Kf, 1.0, ds).fit(zs)  # LOO gate on the linearisation at the mode

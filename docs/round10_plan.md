@@ -114,3 +114,43 @@ CatBoost không bị (cả hai mặc định dùng mô hình tốt nhất).
 * Chạy lại Wave 0 với code đã sửa dưới tên `GRAFT_XGB_FIX`, **cùng tiêu chí** của hướng 4. Nếu đạt, chạy xác nhận
   trên 20 dataset × seed 0–2 với cùng tiêu chí xác nhận của hướng 4 (chỉ một mô hình nền nên Holm không áp dụng).
   Mọi kết luận về GRAFT_XGB_FIX ghi rõ là "sau khi sửa lỗi phát hiện từ kết quả", và xếp hạng tối đa là Promising.
+
+## Sửa đổi 2026-12-16 05:40 UTC: quy tắc đánh giá mới của Long (ghi trước mọi kết quả chạy sau thời điểm này)
+
+Long yêu cầu: chỉ đánh Failed khi một hướng cho kết quả thật sự tiêu cực; rà code kỹ trước khi kết luận; với kết quả âm
+nhẹ thì thử thêm biến thể hoặc cách thiết lập khác. Áp dụng như sau. Kết quả cũ và nhãn theo ngưỡng cũ vẫn giữ trong
+báo cáo để người đọc thấy cả hai.
+
+**Wave 0 (nới lỏng): đi tiếp sang xác nhận** nếu rel trung bình so với mốc ≤ 0 và không dataset nào tệ hơn mốc quá
++5%. (Mốc: GRAFT cho hướng 2, 3, 5; mô hình nền cho hướng 4.) Hướng 1 (mục tiêu là tốc độ): đi tiếp nếu rel trung bình
+so với GRAFT ≤ +0.5%, không dataset nào tệ hơn +5% và thời gian ≤ ½ thời gian của GRAFT.
+
+**Ba mức cho một hướng chưa qua Wave 0 nới lỏng:**
+* *Âm nhẹ / trung tính* (rel trung bình trong (0, +1%] hoặc thắng/thua lẫn lộn): rà code, thử ít nhất một biến thể
+  có lý do rõ, chạy lại Wave 0.
+* *Âm rõ nhưng có nguyên nhân thiết lập nhận ra được* (ví dụ R2SL chỉ học mô hình nền trên 55% dữ liệu): sửa thiết
+  lập đó thành một biến thể, chạy lại.
+* *Failed*: sau khi rà code và thử biến thể hợp lý, bản tốt nhất vẫn tệ hơn mốc > +1% trung bình và thua nhiều bộ hơn
+  thắng.
+
+**Xác nhận (20 dataset × seed 0–2), dữ liệu chưa dùng để chọn biến thể:**
+* Strong Success: tốt hơn mốc với Wilcoxon một phía p < 0.05 sau Holm (họ = mọi biến thể được xác nhận ở vòng này
+  so với cùng mốc), rel trung bình < 0.
+* Promising: rel trung bình < 0 và (p < 0.10 hoặc số bộ thắng > số bộ thua).
+* Inconclusive: |rel trung bình| ≤ 0.5% và không đạt mức trên.
+* Failed: rel trung bình > +1% và thua nhiều bộ hơn thắng.
+
+**Chống "thử đến khi đúng":** biến thể chỉ được chọn trên 6 dataset Wave 0; mỗi biến thể chạy xác nhận một lần trên
+20 dataset; báo cáo liệt kê mọi biến thể đã thử, kể cả biến thể không qua.
+
+**Áp dụng ngay với kết quả đã có:** GRAFT_LOOGEO (−1.45%, tệ nhất +0.12%), GRAFT_BF (−1.16%, +0.19%), GRAFT_LGBM
+(−4.42%, 0.00%) qua Wave 0 nới lỏng → chạy xác nhận. GRAFT_XGB_FIX: theo kết quả chạy lại. GRAFT_LAPLACE (+0.12%)
+và GRAFT_FAST (+8.05%, thời gian 8.4× so với 16.2× của GRAFT) → biến thể. R2SL → biến thể học lại mô hình nền trên
+toàn bộ tập train (ghi ở `docs/r2sl/` trên nhánh r2sl).
+
+Biến thể dự kiến (lý do ở `docs/round10_results.md`):
+* `GRAFT_FAST2`: phần dư chéo của chính cấu hình (không dùng cấu hình 0, vì đó là nguyên nhân hỏng eye_movements),
+  3 fold thay vì 5, ML-II 500 dòng, Nyström khi nhân trơn.
+* `GRAFT_LAPLACE2`: Wave 0 cho thấy mode Laplace gần như trùng một bước IRLS (cổng mở hay đóng giống GRAFT ở 20/21 job), nên
+  đổi chỗ có thể tạo khác biệt: độ lớn prior. Nhân prior Kf với s ∈ {0.25, 0.5, 1, 2, 4}, chọn s bằng log-evidence
+  Laplace (Rasmussen & Williams 2006, công thức 3.32) trên tập train, rồi cổng LOO như hướng 5.
