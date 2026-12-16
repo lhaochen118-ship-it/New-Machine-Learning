@@ -30,7 +30,7 @@ LIMIT_S = 11 * 3600  # Kaggle stops a session at 12 h; stop launching earlier so
 
 def _seed_split(name):
     """How each chunk is split into kernels (by seed), sized for 4 cores and well under 12 h."""
-    if name.startswith("r11-main"):
+    if name.startswith(("r11-main", "ref-r11-3", "ref-r11-4")):
         return [[0], [1], [2]]
     if name == "ref-mc6":
         return [[0], [1], [2]]
@@ -42,8 +42,8 @@ def _seed_split(name):
 def units():
     U = {}
     for name, purpose, env, algos, ds, seeds, out, skip in J._chunks():
-        if name.startswith("ref-r11") or name == "ref-dev14":
-            continue  # ref-r11-* runs elsewhere (RUNBOOK §3); ref-dev14 is small and runs locally
+        if name in ("ref-r11-1", "ref-r11-2", "ref-r11-catboost", "ref-dev14"):
+            continue  # ref-r11-1/2 run elsewhere (RUNBOOK §3); ref-dev14 is small and ran locally
         for i, ss in enumerate(_seed_split(name) or [seeds]):
             ss = [s for s in ss if s in seeds]
             k = name if _seed_split(name) is None else f"{name}-s{''.join(map(str, ss))}"
