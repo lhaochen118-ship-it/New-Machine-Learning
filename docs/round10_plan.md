@@ -1,0 +1,97 @@
+# Vòng 10: kế hoạch thí nghiệm cho cả 6 hướng (viết và commit trước khi chạy)
+
+*2026-12-16. Hướng và lập luận: `docs/next_directions_round10.md`. Code: `graft/variants.py` (một estimator
+`GRAFTX` có công tắc cho từng hướng; khi mọi công tắc ở mặc định nó cho lại đúng GRAFT vòng 9, sai khác 0 trên dữ
+liệu thử), `benchmark/plugins/round10_plugin.py`, `experiments/round10_catboost_rs.py`,
+`experiments/round10_eval.py`. Mọi ngưỡng dưới đây cố định trước khi có kết quả; nếu phải đổi thì ghi thành sửa đổi
+có ngày, không xoá bản cũ.*
+
+## Quy ước chung
+
+* Benchmark v1.0 (trừ kiểm tra 0f), split, seed, lưới 8 cấu hình, chọn trên validation: như vòng 9.
+* Sai số = 1 − accuracy hoặc 1 − R². `rel` của A so với B trên một dataset = trung bình theo seed của
+  (err_A − err_B) / err_B. Kiểm định Wilcoxon theo dataset trên chênh lệch sai số tuyệt đối trung bình theo seed, bỏ
+  các dataset chênh bằng 0, như `experiments/round9_confirm.py`.
+* **Wave 0** (hướng 1–5): 6 dataset của vòng 9 (MagicTelescope, pol, eye_movements, cpu_act, elevators,
+  wine_quality) × seed 0–2, so với kết quả GRAFT đã lưu (`benchmark/results/round9/explore14_graft.jsonl`). Hướng 5
+  chỉ có nghĩa với phân loại nên Wave 0 của nó dùng 7 dataset phân loại của bộ 14 × seed 0–2.
+* **Xác nhận** (chỉ khi qua Wave 0): 20 dataset Bổ sung 2 của vòng 9, bỏ Bioresponse vì chi phí (≈ 30 phút mỗi seed
+  với 419 đặc trưng), × seed 0–2 (giảm từ 5 seed để vừa thời gian tính; ghi rõ khi báo cáo). So với GRAFT đã lưu
+  (`confirm21_graft.jsonl`, cùng seed) và với CatBoost/LightGBM/XGBoost (`ega_study/results/extended.jsonl`).
+* **Cảnh báo cần ghi trong báo cáo:** 21 dataset Bổ sung 2 đã được dùng một lần để xác nhận GRAFT ở vòng 9. Với các
+  so sánh "biến thể so với GRAFT" ở vòng này chúng vẫn là dữ liệu chưa dùng để *thiết kế* biến thể, nhưng không còn
+  hoàn toàn mới.
+* Holm cho các kiểm định xác nhận của hướng 2, 3, 5 (cùng câu hỏi "tốt hơn GRAFT") và cho 2 mô hình nền của hướng 4.
+
+## Hướng 0 — kiểm chứng độ bền
+
+| Mã | Thí nghiệm | Dữ liệu | Tiêu chí (cố định trước) |
+|---|---|---|---|
+| 0a | **CatBoost_RS100**: 8 cấu hình lưới + 92 cấu hình ngẫu nhiên cố định (lr, depth, l2, random_strength, bagging_temperature), chọn trên validation | 21 dataset Bổ sung 2 × 5 seed | **ĐẠT** nếu GRAFT (8 cấu hình, đã lưu) tốt hơn CatBoost_RS100: Wilcoxon một phía p < 0.05 và rel trung bình < 0 |
+| 0b | CatBoost với `border_count` 1024 và 4096 (cùng lưới 8 cấu hình) | nyc-taxi, MiniBooNE, elevators, house_sales × 5 seed | Mô tả. Trên nyc-taxi: nếu CatBoost tốt hơn của hai mức lấy lại ≥ 50% lợi ích của GRAFT so với CatBoost 254 ngưỡng, kết luận "lợi ích ở nyc-taxi chủ yếu là độ phân giải" |
+| 0c | **GPBoost** 1.8 (Sigrist 2022): cây LightGBM + GP nhân mũ (Matérn-1/2) đẳng hướng trên không gian hạng, Vecchia 20 láng giềng, dừng sớm trên cùng phần tách nội bộ; 8 cấu hình lưới LightGBM | 6 dataset Wave 0 × seed 0 | Mô tả (1 seed, không kiểm định). Nhân ARD bị loại vì một cấu hình, 100 vòng, mất > 10 phút trên elevators |
+| 0d | **Cắt bỏ nhân**: GRAFT giữ nguyên, thay nhân rừng bằng Gauss-ARD (`GRAFT_RBF`) và Laplace-ARD (`GRAFT_LAPARD`), siêu tham số bằng ML-II của sklearn trên cùng mẫu con 1000 dòng | 20 dataset × seed 0–2 | **Nhân rừng có đóng góp** nếu GRAFT tốt hơn *cả hai*: Wilcoxon một phía p < 0.05 sau Holm (2 so sánh) |
+| 0e | **STACK_GP**: CatBoost + ROF-GP (nhân rừng, ML-II trên y), trộn tuyến tính trên dự báo ngoài mẫu (OOF CatBoost, LOO của GP) bằng bình phương tối thiểu hoặc hồi quy logistic | 20 dataset × seed 0–2 | **Phần dư chéo + cổng có đóng góp** nếu GRAFT tốt hơn STACK_GP: Wilcoxon một phía p < 0.05 |
+| 0f | Benchmark **v1.1** (đã sửa rò rỉ eye_movements, chia theo thời gian cho electricity, bỏ dòng trùng train) cho CatBoost và GRAFT | eye_movements, electricity × 5 seed | Mô tả: rel của GRAFT so với CatBoost dưới v1.1 |
+
+## Hướng 1 — GRAFT-Fast (`GRAFT_FAST`)
+
+Phần dư chéo chỉ của cấu hình 0 (8 × 5 → 5 lần fit cho phần dư), ML-II trên 500 dòng thay vì 1000, và Nyström
+m = 2000 khi trung bình phần tử ngoài đường chéo của nhân đã chuẩn hoá (trên 500 dòng) ≥ 0.5, ngược lại nhân chính
+xác. Không dùng rừng ngẫu nhiên hữu hạn (kiểm tra vòng 10 cho thấy nó chỉ tốt khi nhân gồ ghề, lúc đó nhân chính xác
+cũng rẻ).
+
+* Wave 0 **ĐẠT** nếu cả ba: (i) trung vị theo dataset của |rel so với GRAFT| ≤ 0.2%; (ii) rel trung bình so với
+  GRAFT ≤ +0.3%; (iii) trung vị theo job của (thời gian tinh chỉnh + thiết lập) / thời gian tinh chỉnh CatBoost ≤ 4.
+* Xác nhận **ĐẠT** nếu cùng ba điều kiện trên 20 dataset.
+
+## Hướng 2 — hình học nhân chọn bằng LOO (`GRAFT_LOOGEO`)
+
+Bắt đầu từ ML-II trên y như GRAFT. Trên phần dư chéo của cấu hình 0, chia một mẫu con 2000 dòng làm hai nửa A, B.
+Trên A, với mỗi hệ số co giãn c ∈ {0.5, 1, 2} của α, tối ưu s²_r (9 giá trị) và λ theo rủi ro LOO dạng đóng (L-BFGS,
+40 vòng); giữ c tốt nhất. Chấp nhận bộ mới chỉ khi rủi ro LOO trên nửa B cũng thấp hơn bộ ML-II.
+
+* Wave 0 **ĐẠT** nếu cả ba: rel trung bình so với GRAFT ≤ −0.5%; thắng GRAFT ≥ 4/6 dataset (hoà không tính là
+  thắng); không dataset nào tệ hơn GRAFT quá +1%.
+* Xác nhận **ĐẠT** nếu tốt hơn GRAFT với Wilcoxon một phía p < 0.05 sau Holm (họ hướng 2, 3, 5) và rel trung bình < 0.
+
+## Hướng 3 — GRAFT-BF (`GRAFT_BF`)
+
+Sau GRAFT (vòng 1), nếu γ > 0: fit lại mô hình nền với offset γ·μ₋ᵢ (giá trị bỏ-một của GP, dạng đóng), lấy phần dư
+chéo của mô hình mới (offset cũng cố định trên mọi fold), fit lại GP và cổng. Giữ vòng 2 chỉ khi rủi ro LOO trên tập
+huấn luyện giảm. Một vòng duy nhất.
+
+* Wave 0 và xác nhận: cùng tiêu chí với hướng 2.
+
+## Hướng 4 — GRAFT trên mô hình nền khác (`GRAFT_LGBM`, `GRAFT_XGB`)
+
+Mọi thứ như GRAFT, chỉ thay CatBoost bằng LightGBM hoặc XGBoost (cùng 8 cấu hình lưới và cách dừng sớm như baseline
+của benchmark).
+
+* Wave 0 **ĐẠT** (riêng từng mô hình nền) nếu cả ba: rel trung bình so với chính mô hình nền ≤ −1%; thắng ≥ 4/6; không
+  dataset nào tệ hơn mô hình nền quá +2%.
+* Xác nhận **ĐẠT** nếu tốt hơn mô hình nền với Wilcoxon một phía p < 0.05 sau Holm (2 mô hình nền) và rel trung bình
+  ≤ −1%. Báo cáo thêm (mô tả) so với GRAFT-CatBoost.
+
+## Hướng 5 — phân loại với mode Laplace (`GRAFT_LAPLACE`)
+
+Giữ đúng prior mà GRAFT ngầm dùng (f ~ GP(0, (mean d / λ) K), với d = 1/w của bước IRLS tại biên CatBoost), thay một
+bước IRLS bằng Newton đến mode (Rasmussen & Williams 2006, thuật toán 3.1, có giảm bước), rồi cổng LOO trên tuyến
+tính hoá tại mode.
+
+* Wave 0 (7 dataset phân loại × seed 0–2) **ĐẠT** nếu cả ba: rel trung bình so với GRAFT ≤ −0.3%; thắng ≥ 4/7; không
+  dataset nào tệ hơn GRAFT quá +1%.
+* Xác nhận trên 8 dataset phân loại của Bổ sung 2 (bỏ Bioresponse): tiêu chí như hướng 2.
+
+## Xếp hạng cuối mỗi hướng
+
+* **Strong Success**: qua xác nhận và (với hướng 2, 3, 5) tốt hơn cả CatBoost với Wilcoxon p < 0.05.
+* **Promising**: qua xác nhận.
+* **Inconclusive**: qua Wave 0, trượt xác nhận.
+* **Failed**: trượt Wave 0.
+* Hướng 0 không xếp hạng; mỗi kiểm tra báo ĐẠT/TRƯỢT hoặc kết quả mô tả.
+
+## Thứ tự chạy
+
+0b → 0a (song song) → Wave 0 của 1, 2, 3, 4, 5 → 0d, 0e, 0f → 0c → xác nhận của các hướng qua Wave 0. Máy có 4 lõi; mỗi
+job chạy 1 luồng.
