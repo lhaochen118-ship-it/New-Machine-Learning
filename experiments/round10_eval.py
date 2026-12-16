@@ -248,3 +248,19 @@ if fam:
         show(f"Relaxed confirm {a} vs {b}", c, S3)
         print("   per dataset:", per_ds(c))
         print(f"   Holm p {hp:.4f} -> {tier(c, hp, full)}")
+
+# ---------------------------------------------------------------- direction S (amendment 06:40)
+print("=" * 30, "Direction S (stacking), dev 14 x seeds 0-2", "=" * 30)
+DEV14 = ["electricity", "MagicTelescope", "house_16H", "pol", "credit", "eye_movements", "california", "cpu_act",
+         "elevators", "Ailerons", "houses", "wine_quality", "Bike_Sharing_Demand", "diamonds"]
+for a, b in [("STACK_GP", "CatBoost"), ("STACK_GP", "GRAFT"), ("GRAFT", "CatBoost")]:
+    c = compare(a, b, DEV14, S3)
+    if c["keep"]:
+        show(f"(descriptive) {a} vs {b}", c, S3)
+        print("   per dataset:", per_ds(c))
+relaxed_wave0("GRAFT_G3", DEV14)
+relaxed_wave0("STACK_GP3", DEV14, ref="STACK_GP")
+for a in ["GRAFT_G3", "STACK_GP3"]:
+    c = compare(a, "CatBoost", DEV14, S3)
+    if c["keep"]:
+        show(f"   (info) {a} vs CatBoost", c, S3)
