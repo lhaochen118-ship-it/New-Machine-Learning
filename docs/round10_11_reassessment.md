@@ -1,0 +1,47 @@
+# Đánh giá lại GRAFT sau vòng 10 và 11 (bản nháp, 16/12/2026)
+
+Nguồn số liệu: `benchmark/results/round11/round11_eval_output.txt`, `benchmark/results/round10/round10_eval_output.txt`
+(tóm tắt trong `docs/batch_20261216_results.md`). Luật đánh giá: mức nới lỏng của Long (05:27, 16/12).
+
+## Kết luận ngắn
+
+GRAFT cho lợi ích **nhỏ nhưng ổn định** so với CatBoost lưới 8 cấu hình trên 38 bộ mới chưa từng dùng
+(Strong Success theo luật đã khoá trước). Nhưng ba kiểm tra của vòng 10 cho thấy lợi ích đó **chưa chứng minh được
+đến từ ý tưởng cốt lõi** (nhân rừng + hiệu chỉnh GP), nên mức đánh giá trung thực là **Promising, chưa đủ cho bài báo
+hội nghị top** nếu chưa có thêm bằng chứng.
+
+## Điểm mạnh
+
+- Vòng 11, GRAFT_C64 so với CatBoost: 22 thắng / 7 hoà / 9 thua trên 38 bộ, trung bình −0,65%, trung vị −0,04%,
+  Holm p = 0,033. Tệ nhất chỉ +6,7%. Mạnh nhất ở bộ mất cân bằng (−2,4%, 4/0/2).
+- GRAFT_XGB_FIX so với XGBoost (vòng 10, 20 bộ): −0,93%, 15/2/3, Holm p = 0,013. Phần hiệu chỉnh GP giúp được cả
+  với mô hình nền khác.
+
+## Điểm yếu (cần nói thẳng trong bài)
+
+1. **Hiệu ứng rất nhỏ**: trung vị −0,04% nghĩa là trên bộ điển hình gần như bằng CatBoost; trung bình bị kéo bởi vài bộ.
+2. **Ngân sách tinh chỉnh không cân bằng** (0a): CatBoost tìm ngẫu nhiên 100 cấu hình đã tốt hơn CatBoost 8 cấu hình
+   −0,89%, và GRAFT so với nó chỉ còn 10/0/10 (−0,22%, không ý nghĩa). Vòng 11 so với CatBoost 8 cấu hình nên có thể
+   một phần lợi ích là do GRAFT dùng nhiều tính toán hơn.
+3. **Nhân rừng chưa hơn nhân thường** (0d): GRAFT so với cùng khung nhưng nhân RBF −0,70% (8/3/9), nhân Laplace ARD
+   −0,25% (7/3/10), Holm p = 1,0. Điểm mới lạ chính của GRAFT chưa có bằng chứng.
+4. **Một baseline xếp chồng đơn giản thắng GRAFT** (0e): STACK_GP tốt hơn GRAFT trên 17/20 bộ cũ; vòng 11 STACK_GP_C64
+   so với GRAFT_C64 22/0/16, trung bình −4,3% nhưng dao động rất mạnh (từ −95% đến +24%), Holm p = 0,41.
+5. **Chậm**: cả GRAFT_C64 và STACK_GP_C64 chậm hơn CatBoost khoảng 100 lần (trung vị).
+
+## Mức đánh giá đề xuất
+
+| Thuật toán | Mức | Lý do |
+|---|---|---|
+| GRAFT (C64) | Promising | Strong so với CatBoost 8 cấu hình, nhưng hoà khi CatBoost được tinh chỉnh ngang ngân sách; nhân rừng chưa hơn RBF |
+| STACK_GP (C64) | Promising | Thắng nhiều nhưng không ổn định; về bản chất là xếp chồng, ít mới lạ |
+| GRAFT_XGB_FIX | Strong (so với XGBoost) | Cần thêm vòng 11 trước khi kết luận |
+| GRAFT_LAPLACE2 | Âm nhẹ | Theo luật 05:27: rà code, thử một biến thể nữa |
+| GRAFT_FAST2 | Failed | +7,1% và chậm hơn GRAFT, không đạt cả mục tiêu tốc độ |
+
+## Việc cần để quyết định có viết bài hay không
+
+1. Xong `ref-r11-1`, `ref-r11-2`, rồi chạy lại `round11_eval.py` để so GRAFT với baseline tốt nhất của từng bộ.
+2. So GRAFT_C64 với CatBoost_RS100 trên 38 bộ vòng 11 (cùng ngân sách thời gian), đặt tiêu chí trước khi chạy.
+3. Nếu (2) vẫn hoà: chuyển trọng tâm sang STACK_GP và tìm cách làm nó ổn định (ví dụ chọn trọng số xếp chồng bằng
+   kiểm định chéo lồng nhau), vì đó là hướng có lợi ích lớn nhất hiện có.
