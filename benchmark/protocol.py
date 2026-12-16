@@ -80,7 +80,7 @@ N_TRAIN_MAX, N_VAL_MAX, N_TEST_MAX = 5000, 2500, 5000
 GRID_SIZE = 8  # every algorithm gets exactly 8 configurations
 
 # main metric used for selection on validation and for ranking on test
-MAIN = {"clf": "accuracy", "reg": "r2"}
+MAIN = {"clf": os.environ.get("BENCH_CLF_MAIN", "accuracy"), "reg": "r2"}  # round 11 sets roc_auc
 METRICS = {
     "clf": ["accuracy", "roc_auc", "f1", "precision", "recall", "log_loss"],
     "reg": ["r2", "rmse", "mae"],
@@ -108,6 +108,8 @@ def verify_data(names=None):
     """Raise if any dataset file is missing or differs from the benchmark's copy."""
     bad = []
     for n in names or DATASETS:
+        if n.startswith(("ba:", "gc:")):  # round 11 fresh datasets: checked by benchmark/beyond.py
+            continue
         p = path_of(n)
         if not os.path.exists(p):
             bad.append(f"{n}: missing ({p})")
@@ -120,6 +122,10 @@ def verify_data(names=None):
 def load(name):
     """Returns task, X (float), y (int labels 0/1 for clf, float for reg), feature names. The last column is
     the target; every feature is numeric and there are no missing values (checked by audit)."""
+    if name.startswith(("ba:", "gc:")):
+        from . import beyond
+        task, X, y, names, _ = beyond.load(name)
+        return task, X, y, names
     task = ALL[name][0]
     d = pd.read_csv(path_of(name))
     X = d.iloc[:, :-1].to_numpy(float)
@@ -181,6 +187,9 @@ def _drop_train_copies(X, tr, idx):
 def split_indices(task, X, y, seed, name=None, names=None, version=None):
     """Row indices (train, validation, test) for one seed under the given benchmark version."""
     version = version or BENCHMARK_VERSION
+    if name is not None and name.startswith(("ba:", "gc:")):
+        from . import beyond
+        return beyond.split_indices(name, task, y, seed, beyond.load(name)[4])
     if version == "1.0":
         return _random_indices(task, y, seed)
     if name == "eye_movements":
@@ -197,7 +206,7 @@ def split(task, X, y, seed, name=None, names=None, version=None):
     """Train / validation / test split for one seed (stratified for classification in the random split).
     Version 1.1 needs the dataset name and feature names."""
     v = version or BENCHMARK_VERSION
-    if v != "1.0" and name is None:
+    if v != "1.0" and name is None and not (name or "").startswith(("ba:", "gc:")):
         raise ValueError("benchmark v1.1 split needs name= (and names= for eye_movements / electricity)")
     tr, va, te = split_indices(task, X, y, seed, name, names, v)
     return X[tr], y[tr], X[va], y[va], X[te], y[te]
