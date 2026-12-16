@@ -85,7 +85,10 @@ def done_jobs(path):
     done = set()
     if os.path.exists(path):
         for line in open(path):
-            r = json.loads(line)
+            try:
+                r = json.loads(line)
+            except json.JSONDecodeError:  # a line cut short (killed run, or a copy taken mid-write)
+                continue
             if r.get("status") == "ok":
                 done.add((r["dataset"], r["algorithm_spec"], r["seed"]))
     return done
@@ -101,12 +104,20 @@ def main(argv=None):
     ap.add_argument("--seeds", default=",".join(map(str, P.SEEDS)))
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--skip-done-in", default="", help="comma list of other result files or globs; jobs already ok "
+                    "there are skipped too (so several machines can share the work, see docs/RUNBOOK.md)")
     a = ap.parse_args(argv)
     algos = BASELINES if a.algos == "all" else a.algos.split(",")
     datasets = a.datasets.split(",")
     P.verify_data(datasets)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     done = done_jobs(a.out)
+    if a.skip_done_in:
+        import glob as _glob
+        for pat in a.skip_done_in.split(","):
+            for f in sorted(_glob.glob(pat)):
+                if os.path.abspath(f) != os.path.abspath(a.out):
+                    done |= done_jobs(f)
     jobs = [(al, ds, int(s)) for al in algos for ds in datasets for s in a.seeds.split(",")
             if (ds, al, int(s)) not in done]
     slow = {"MCX": -2, "PST": -1, "SVM": 0, "EGA": 0.5, "RandomForest": 1, "WOS": 1.5, "CatBoost": 2, "MLP": 3,

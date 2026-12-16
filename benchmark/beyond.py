@@ -18,8 +18,12 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit, train_test_split
 
-TAB = os.environ.get("BEYOND_DATA", "/home/claude/nml-main/tabular_data")
-CACHE = os.environ.get("BEYOND_CACHE", "/tmp/beyond_cache")
+_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+# tabular_data/ lives on the main branch. Set BEYOND_DATA, or check main out next to this repo (docs/RUNBOOK.md).
+TAB = os.environ.get("BEYOND_DATA") or next(
+    (p for p in (os.path.join(_ROOT, "tabular_data"), os.path.join(_ROOT, "..", "nml-main", "tabular_data"),
+                 "/home/claude/nml-main/tabular_data") if os.path.isdir(p)), os.path.join(_ROOT, "tabular_data"))
+CACHE = os.environ.get("BEYOND_CACHE", os.path.join(_ROOT, "data", "beyond_cache"))
 N_TRAIN_MAX, N_VAL_MAX, N_TEST_MAX = 5000, 2500, 5000
 MAX_INDICATORS = 50
 

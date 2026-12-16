@@ -8,6 +8,7 @@ A new algorithm is comparable to this table only when it is run with the same pr
 """
 from __future__ import annotations
 
+import glob
 import json
 import os
 import sys
@@ -38,13 +39,13 @@ GROUPS = {
         split="v1.0: chia ngẫu nhiên (phân tầng với phân loại), train = min(5000, 60%), validation = min(2500, 20%), "
               "test = min(5000, phần còn lại), seed = random_state.",
         source="inria-soda/tabular-benchmark (Grinsztajn và cộng sự 2022), clf_num / reg_num",
-        files=["baselines_v1.0.jsonl", "reference/dev14.jsonl"]),
+        files=["baselines_v1.0.jsonl", "reference/*.jsonl"]),
     "EXTRA21": dict(
         datasets=lambda: list(P.EXTRA), seeds=[0, 1, 2, 3, 4], clf_main="accuracy",
         env="BENCH_DATA=<thư mục Grinsztajn>",
         split="v1.0 như DEV14.",
         source="inria-soda/tabular-benchmark (Grinsztajn và cộng sự 2022), 21 bộ bổ sung",
-        files=["../ega_study/results/extended.jsonl", "reference/extra21.jsonl"]),
+        files=["../ega_study/results/extended.jsonl", "reference/*.jsonl"]),
     "R11": dict(
         datasets=_r11, seeds=[0, 1, 2], clf_main="roc_auc",
         env="BENCH_DATA=<thư mục Grinsztajn> BENCH_CLF_MAIN=roc_auc",
@@ -52,14 +53,14 @@ GROUPS = {
               "dùng fold = seed); validation = 20% train (mới nhất nếu có cột thời gian, nguyên nhóm nếu có cột nhóm, "
               "phân tầng nếu không); trần train 5000 / validation 2500 / test 5000. Bộ gc: dùng chia ngẫu nhiên v1.0.",
         source="tabular_data/ trên nhánh main (BeyondArena và Grinsztajn categorical), xem AUDIT.md",
-        files=["round11/primary.jsonl", "round11/baselines.jsonl"]),
+        files=["round11/*.jsonl"]),
     "MC6": dict(
         datasets=lambda: MC6, seeds=[0, 1, 2], clf_main="accuracy",
         env="BENCH_DATA=<thư mục Grinsztajn> BENCH_MULTICLASS=1 BENCH_CLF_MAIN=accuracy",
         split="Như R11 (split chính thức BeyondArena). Phân loại nhiều lớp: chỉ số chính accuracy; ROC-AUC là "
               "macro one-vs-rest (để trống với SVM vì không có xác suất); F1 / precision / recall là macro.",
         source="tabular_data/ trên nhánh main (BeyondArena, bộ nhiều lớp)",
-        files=["reference/multiclass6.jsonl"]),
+        files=["reference/*.jsonl"]),
 }
 HIGHER = {"accuracy": True, "roc_auc": True, "r2": True}
 EXTRA_METRICS = {"clf": ["accuracy", "roc_auc", "f1", "log_loss"], "reg": ["r2", "rmse", "mae"]}
@@ -77,12 +78,13 @@ def load_rows():
     rows = {}
     for g, v in GROUPS.items():
         dss = set(v["datasets"]())
-        for f in v["files"]:
-            p = os.path.normpath(os.path.join(RES, f))
-            if not os.path.exists(p):
-                continue
+        paths = sorted({p for f in v["files"] for p in glob.glob(os.path.normpath(os.path.join(RES, f)))})
+        for p in paths:
             for line in open(p):
-                r = json.loads(line)
+                try:
+                    r = json.loads(line)
+                except json.JSONDecodeError:  # a line cut short by a killed run
+                    continue
                 if r.get("status") != "ok" or r["dataset"] not in dss or r["algorithm"] not in ALGOS:
                     continue
                 if r.get("benchmark_version", "1.0") != "1.0" or r["seed"] not in v["seeds"]:

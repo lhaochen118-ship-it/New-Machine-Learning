@@ -225,6 +225,20 @@ benchmark):
 
 See `docs/pst_vs_specialised_results.md`.
 
+## Running the remaining work (baseline reference table, round 11, round 10 leftovers)
+
+Everything still to run is split into named chunks; see `docs/RUNBOOK.md` for setup, the chunk list, how to split it
+across machines and how to merge the results into the Excel reference table.
+
+```bash
+git checkout graft
+bash scripts/setup_data.sh && export BENCH_DATA=$PWD/data/grinsztajn
+python -m benchmark.jobs list                     # chunks and progress
+python -m benchmark.jobs run ref-extra21-1 --jobs 4
+python -m benchmark.reference                     # benchmark/results/reference/Baseline_Reference.xlsx
+python -m benchmark.reference compare my_runs.jsonl MY_ALGO   # rank a new algorithm against the table
+```
+
 ## Round 9: GRAFT (`graft/`), rated Promising
 
 **GRAFT** (Gated Residual Adjustment with Forest-kernel Tikhonov) adds a closed-form Gaussian-process
