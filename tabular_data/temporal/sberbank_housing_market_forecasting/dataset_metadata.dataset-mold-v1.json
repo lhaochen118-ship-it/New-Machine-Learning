@@ -1,0 +1,20 @@
+{
+  "unique_name": "sberbank_housing_market_forecasting",
+  "dataset_year": "2017",
+  "domain_str": "business & marketing",
+  "dataset_source": "Kaggle",
+  "original_dataset_source_download_link": "https://www.kaggle.com/competitions/sberbank-russian-housing-market",
+  "download_description": "\nWe use the data from Kaggle:\n\nkaggle competitions download -c sberbank-russian-housing-market\nmkdir -p local-data-warehouse/sberbank_housing_market_forecasting && mv sberbank-russian-housing-market.zip local-data-warehouse/sberbank_housing_market_forecasting/ && cd local-data-warehouse/sberbank_housing_market_forecasting/ && unzip sberbank-russian-housing-market.zip && rm test.csv.zip sample_submission.csv.zip data_dictionary.txt sberbank-russian-housing-market.zip\n",
+  "academic_reference_bibtex": "@misc{Herman2024HomeCreditCreditRiskModelStability,\n  author = {Daniel Herman and Tomas Jelinek and Walter Reade and Maggie Demkin and Addison Howard},\n  title  = {Home Credit - Credit Risk Model Stability},\n  year   = {2024},\n  howpublished = {\\url{https://kaggle.com/competitions/home-credit-credit-risk-model-stability}},\n  note   = {Kaggle competition}\n}\n",
+  "academic_reference_bibtex_key": "Herman2024HomeCreditCreditRiskModelStability",
+  "license": "Kaggle Competition Rules",
+  "data_tags": [
+    "Non-IID",
+    "Temporal",
+    "Spatial"
+  ],
+  "curation_comments": "\nWe follow the preprocessing from TabRed (https://github.com/yandex-research/tabred/tree/main/preprocessing#sberbank-housing-market-forecasting).\n\n- We drop two duplicated columns with the same values as other columns: \"0_6_all\", \"7_14_all\"\n- We drop the ID column as it does not provide information.\n- Note, the dataset contains a lot of spatial feature and even more already decoded spatial information (like distances to various points of interest).\n- We drop all rows that have a build_year higher than their own timestamp of being sold. It is unclear from the original data what kind of house market data this comes from. Plus this drops around 150 samples for which the build_year is incorrectly encoded as integer derived from a range like \"2000-2005\". \n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

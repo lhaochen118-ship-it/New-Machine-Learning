@@ -1,0 +1,19 @@
+{
+  "unique_name": "aps_failure",
+  "dataset_year": "2016",
+  "domain_str": "industry & manufacturing",
+  "dataset_source": "UCI",
+  "original_dataset_source_download_link": "https://doi.org/10.24432/C5V60Q",
+  "download_description": "\nmkdir -p local-data-warehouse/aps_failure && wget -P local-data-warehouse/aps_failure/ https://archive.ics.uci.edu/static/public/414/ida2016challenge.zip && unzip local-data-warehouse/aps_failure/ida2016challenge.zip -d local-data-warehouse/aps_failure/ && rm local-data-warehouse/aps_failure/ida2016challenge.zip\n",
+  "academic_reference_bibtex": "@misc{ida2016challenge,\n  author       = {{IDA2016Challenge}},\n  title        = {IDA2016Challenge [Dataset]},\n  year         = {2016},\n  howpublished = {\\url{https://doi.org/10.24432/C5V60Q}},\n  note         = {UCI Machine Learning Repository},\n}\n",
+  "academic_reference_bibtex_key": "ida2016challenge",
+  "license": "CC BY 4.0",
+  "data_tags": [
+    "ForcedIIDFromTemporal",
+    "Anonymized"
+  ],
+  "curation_comments": "\n  - We combined the original training and testing data into a single dataset.\n  - We renamed the target feature to \"AirPressureSystemFailure\".\n  - We converted \"na\" strings to real NaN/missing values, making the data numeric.\n  - Anomaly: we cannot determine the data types of the features.\n  - Anomaly: some features are bins of histograms (see original data description).\n  - Anomaly: the original task used a cost matrix for evaluation.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

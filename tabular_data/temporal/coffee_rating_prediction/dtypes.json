@@ -1,0 +1,15 @@
+{
+  "rating": "int64",
+  "roaster": "string",
+  "name": "string",
+  "location": "string",
+  "origin": "string",
+  "roast": "category",
+  "review_date": "datetime64[ns]",
+  "desc_1": "string",
+  "desc_3": "string",
+  "agtron_lower": "float64",
+  "agtron_upper": "float64",
+  "NT_price": "category",
+  "price_per_gram_in_usd": "float64"
+}

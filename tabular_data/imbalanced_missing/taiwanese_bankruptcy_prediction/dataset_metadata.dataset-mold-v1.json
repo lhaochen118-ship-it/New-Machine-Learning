@@ -1,0 +1,18 @@
+{
+  "unique_name": "taiwanese_bankruptcy_prediction",
+  "dataset_year": "2009",
+  "domain_str": "finance",
+  "dataset_source": "UCI",
+  "original_dataset_source_download_link": "https://doi.org/10.24432/C5004D",
+  "download_description": "\nWe download the data from the UCI repository and uzip it to a predefined folder.\n\nmkdir -p local-data-warehouse/taiwanese_bankruptcy_prediction/ && wget -P local-data-warehouse/taiwanese_bankruptcy_prediction/ https://archive.ics.uci.edu/static/public/572/taiwanese+bankruptcy+prediction.zip && unzip local-data-warehouse/taiwanese_bankruptcy_prediction/taiwanese+bankruptcy+prediction.zip -d local-data-warehouse/taiwanese_bankruptcy_prediction/ && rm local-data-warehouse/taiwanese_bankruptcy_prediction/taiwanese+bankruptcy+prediction.zip\n",
+  "academic_reference_bibtex": "@article{liang2016financial,\n  title={Financial ratios and corporate governance indicators in bankruptcy prediction: A comprehensive study},\n  author={Liang, Deron and Lu, Chia-Chi and Tsai, Chih-Fong and Shih, Guan-An},\n  journal={European journal of operational research},\n  volume={252},\n  number={2},\n  pages={561--572},\n  year={2016},\n  publisher={Elsevier}\n}\n",
+  "academic_reference_bibtex_key": "liang2016financial",
+  "license": "CC BY 4.0",
+  "data_tags": [
+    "IID"
+  ],
+  "curation_comments": "\n- We map binary Bankrupt column to yes/no\n- We rename the features to be shorter and have no special characters.\n- We drop the constant column \"Net_Income_Flag\".\n- We drop two duplicated features (same values as other features).\n- Anomaly: the paper introducing the dataset has more features, but these do not seem to be in the dataset. \n- Anomaly: the data is temporal but all features are time-invariant. This might still have a latent, non-verifiable temporal component, which we ignore for our predictive IID task.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

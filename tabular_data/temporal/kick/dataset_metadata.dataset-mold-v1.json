@@ -1,0 +1,19 @@
+{
+  "unique_name": "kick",
+  "dataset_year": "2011",
+  "domain_str": "business & marketing",
+  "dataset_source": "Kaggle",
+  "original_dataset_source_download_link": "https://www.kaggle.com/competitions/DontGetKicked/overview",
+  "download_description": "\n\n    kaggle competitions download -c dontgetkicked -p local-data-warehouse/kick\n    unzip local-data-warehouse/kick/dontgetkicked.zip -d local-data-warehouse/kick/ \n    rm local-data-warehouse/kick/dontgetkicked.zip\n",
+  "academic_reference_bibtex": "@misc{DontGetKicked,\n    author = {faysal and Will Adams and Will Cukierski},\n    title = {Don't Get Kicked!},\n    year = {2011},\n    howpublished = {\\url{https://kaggle.com/competitions/DontGetKicked}},\n    note = {Kaggle}\n}\n",
+  "academic_reference_bibtex_key": "DontGetKicked",
+  "license": "Public Domain",
+  "data_tags": [
+    "Non-IID",
+    "Temporal"
+  ],
+  "curation_comments": "\n    - The data is from a kaggle competition that used grouped splits based on \"Auction\" and \"VNZIP1\".\n    - The data is temporal, but also grouped by auctions. Shifts can be expected from both, but auctions reappear at later time points, so it is unclear whether a grouped split truly reflects deployment conditions. Therefore, we use temporal evaluation.\n    - The test features from the Kaggle competition are available and could be used for unsupervised approaches.\n    - We transform \"PurchDate\" to datetime.\n    - We drop the \"RefId\" column, as it is just an identifier and not useful for modeling.\n    - We assign the categorical features \"WheelTypeID\", \"BYRNO\", and \"VNZIP1\" to category dtype, as they are given as numbers.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

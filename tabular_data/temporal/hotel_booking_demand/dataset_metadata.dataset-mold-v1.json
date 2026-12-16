@@ -1,0 +1,19 @@
+{
+  "unique_name": "hotel_booking_demand",
+  "dataset_year": "2019",
+  "domain_str": "business & marketing",
+  "dataset_source": "Other",
+  "original_dataset_source_download_link": "https://www.sciencedirect.com/science/article/pii/S2352340918315191#s0005",
+  "download_description": "\n    mkdir -p local-data-warehouse/hotel_booking_demand \n    wget -P local-data-warehouse/hotel_booking_demand/ https://ars.els-cdn.com/content/image/1-s2.0-S2352340918315191-mmc2.zip\n    unzip local-data-warehouse/hotel_booking_demand/1-s2.0-S2352340918315191-mmc2.zip -d local-data-warehouse/hotel_booking_demand/ \n    rm local-data-warehouse/hotel_booking_demand/1-s2.0-S2352340918315191-mmc2.zip\n",
+  "academic_reference_bibtex": "@article{antonio2019hotel,\n  title={Hotel booking demand datasets},\n  author={Antonio, Nuno and de Almeida, Ana and Nunes, Luis},\n  journal={Data in brief},\n  volume={22},\n  pages={41--49},\n  year={2019},\n  publisher={Elsevier}\n}\n",
+  "academic_reference_bibtex_key": "antonio2019hotel",
+  "license": "CC BY 4.0",
+  "data_tags": [
+    "Non-IID",
+    "Temporal"
+  ],
+  "curation_comments": "\n    - We concatenate the two datasets H1 (resort hotels) and H2 (city hotels). We add a column \"hotel\" to indicate the hotel type.\n    - Note: The paper shares several thoughts on data curation, looking at them can be insightful for understanding the data and its limitations. \n    - We remove 26.80% duplicates from the data. It is nearly impossible that so many bookings have are booked the same time (# days) in advance on the exact same date for the exact same date. As the paper mentioned that the data was joined from multiple databases, it can be assumed that many duplicates are a data collection artifact, rather than systematic. Therefore, although some duplicates might occur realistically, we remove all duplicates to avoid data leakage.\n    - We remove all bookings with a \"LeadTime\" of 0, assuming that bookings that are booked and canceled on the same day cannot be predicted.\n    - Note: The data would allow for a second target to predict no shows.\n    - We reconstruct the arrival date from the three columns \"ArrivalDateYear\", \"ArrivalDateMonth\", and \"ArrivalDateDayOfMonth\".\n    - We create a \"booking_date\" column by subtracting the \"LeadTime\" from the \"arrival_date\". This is necessary to further define the prediction point in time and to filter the data to avoid data leakage.   \n    - To define train/test splits, we define 9 points in time each starting on the 1st of a month. Using the available time stamps we separate bookings that lie in the future, and were not canceled yet as the test data.\n    - To account for the fact that, the available bookings suddenly stop at the latest month, the latest prediction point is set to three months before the end of the recorded period. This is necessary to avoid an unrealistic distribution shift in the test data, as the later prediction points don't include bookings  for later time points that would typically be available.  \n    - To make sure that the training data reflects the forecasting horizon, we remove all historical bookings that were canceled more than three months in advance. Note that we made this choice based on assumptions without actually testing the impact of this decision. It would be interesting to test the impact of this decision on prediction performance.\n    - Bookings that have arrival dates in the future, but were already canceled at the given prediction point are included in the train data. \n    - After splitting, we remove \"ReservationStatus\" and \"ReservationStatusDate\" to avoid data leakage.\n    - Anomaly: The first recorded month for the city hotels shows an unusually high amount of cancellations.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

@@ -1,0 +1,18 @@
+{
+  "unique_name": "kdd_cup_09_appetency",
+  "dataset_year": "2008",
+  "domain_str": "business & marketing",
+  "dataset_source": "Other",
+  "original_dataset_source_download_link": "https://kdd.org/kdd-cup/view/kdd-cup-2009/Data",
+  "download_description": "\nWe download the data and the labels from the KDD challenge website:\n\nmkdir -p local-data-warehouse/kdd_cup_09_appetency && wget -P local-data-warehouse/kdd_cup_09_appetency https://kdd.org/cupfiles/KDDCupData/2009/orange_small_train.data.zip && unzip local-data-warehouse/kdd_cup_09_appetency/orange_small_train.data.zip -d local-data-warehouse/kdd_cup_09_appetency/ && rm local-data-warehouse/kdd_cup_09_appetency/orange_small_train.data.zip && wget -P local-data-warehouse/kdd_cup_09_appetency https://kdd.org/cupfiles/KDDCupData/2009/orange_small_train_appetency.labels\n",
+  "academic_reference_bibtex": "@inproceedings{guyon2009analysis,\n  title={Analysis of the kdd cup 2009: Fast scoring on a large orange customer database},\n  author={Guyon, Isabelle and Lemaire, Vincent and Boull{\\'e}, Marc and Dror, Gideon and Vogel, David},\n  booktitle={KDD-Cup 2009 Competition},\n  pages={1--22},\n  year={2009},\n  organization={PMLR}\n}\n",
+  "academic_reference_bibtex_key": "guyon2009analysis",
+  "license": "Public Domain",
+  "data_tags": [
+    "IID"
+  ],
+  "curation_comments": "\n- We use the small training data from the original data (230 features).\n- We use appetency as label.\n- We dropped empty columns: \"Var8\", \"Var15\", \"Var20\", \"Var31\", \"Var32\", \"Var39\", \"Var42\", \"Var48\", \"Var52\", \"Var55\", \"Var79\", \"Var141\", \"Var167\", \"Var169\", \"Var175\", \"Var185\", \"Var209\", \"Var230\".\n- Anomaly: the feature names and categorical feature values have no semantic meaning.\n- Anomaly: this dataset has many missing values.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

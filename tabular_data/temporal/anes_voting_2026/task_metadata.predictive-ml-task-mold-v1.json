@@ -1,0 +1,11 @@
+{
+  "target_column_name": "VCF0702",
+  "problem_type": "binary_classification",
+  "objective_metric_name": "roc_auc",
+  "stratify_on": null,
+  "time_on": "VCF0004",
+  "group_on": null,
+  "group_labels": null,
+  "group_time_on": null,
+  "type_adapter_id": "predictive-ml-task-mold-v1"
+}

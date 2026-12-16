@@ -1,0 +1,13 @@
+{
+  "FinancialDistressNextTwoYears": "category",
+  "RevolvingUtilizationOfUnsecuredLines": "category",
+  "age": "int64",
+  "NumberOfTime30-59DaysPastDueNotWorse": "int64",
+  "DebtRatio": "float64",
+  "MonthlyIncome": "float64",
+  "NumberOfOpenCreditLinesAndLoans": "int64",
+  "NumberOfTimes90DaysLate": "int64",
+  "NumberRealEstateLoansOrLines": "int64",
+  "NumberOfTime60-89DaysPastDueNotWorse": "int64",
+  "NumberOfDependents": "float64"
+}

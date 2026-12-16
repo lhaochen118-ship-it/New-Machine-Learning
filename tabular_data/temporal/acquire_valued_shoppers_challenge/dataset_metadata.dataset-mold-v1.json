@@ -1,0 +1,20 @@
+{
+  "unique_name": "acquire_valued_shoppers_challenge",
+  "dataset_year": "2014",
+  "domain_str": "business & marketing",
+  "dataset_source": "Kaggle",
+  "original_dataset_source_download_link": "https://www.kaggle.com/c/acquire-valued-shoppers-challenge",
+  "download_description": "\nWe start with the data from Kaggle.\n\nkaggle competitions download -c acquire-valued-shoppers-challenge\nmkdir -p local-data-warehouse/acquire_valued_shoppers_challenge && mv acquire-valued-shoppers-challenge.zip local-data-warehouse/acquire_valued_shoppers_challenge/ && cd local-data-warehouse/acquire_valued_shoppers_challenge/ && unzip acquire-valued-shoppers-challenge.zip && rm acquire-valued-shoppers-challenge.zip testHistory.csv.gz sampleSubmission.csv.gz\n",
+  "academic_reference_bibtex": "@misc{DMDave2014AcquireValuedShoppersChallenge,\n  author = {DMDave and Todd B and Will Cukierski},\n  title  = {Acquire Valued Shoppers Challenge},\n  year   = {2014},\n  howpublished = {\\url{https://kaggle.com/competitions/acquire-valued-shoppers-challenge}},\n  note   = {Kaggle competition}\n}\n",
+  "academic_reference_bibtex_key": "DMDave2014AcquireValuedShoppersChallenge",
+  "license": "Kaggle Competition Rules",
+  "data_tags": [
+    "Non-IID",
+    "Temporal",
+    "Anonymized"
+  ],
+  "curation_comments": "\nWe follow the preprocessing from TabRed https://github.com/yandex-research/tabred/tree/main/preprocessing#ecom-offers-acquire-valued-shoppers-by-dmdave (which follows a top solution https://github.com/MLWave/kaggle_acquire-valued-shoppers-challenge).\n\n- The preprocessing by TabRed collapses customer groups into single entries per customer. So we go from grouped-temporal data to only temporal data. Future work could look into a version without preprocessing.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

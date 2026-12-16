@@ -1,0 +1,21 @@
+{
+  "unique_name": "coffee_rating_prediction",
+  "dataset_year": "2023",
+  "domain_str": "business & marketing",
+  "dataset_source": "Kaggle",
+  "original_dataset_source_download_link": "https://www.kaggle.com/datasets/hanifalirsyad/coffee-scrap-coffeereview",
+  "download_description": "\nWe download the data from Kaggle, which comes from scrapping www.coffeereview.com.\n\nkaggle datasets download hanifalirsyad/coffee-scrap-coffeereview -f coffee_clean.csv && unzip coffee_clean.csv.zip && rm coffee_clean.csv.zip\nmkdir -p local-data-warehouse/coffee_rating_prediction && mv coffee_clean.csv local-data-warehouse/coffee_rating_prediction\n",
+  "academic_reference_bibtex": "@misc{AlIrsyad2023CoffeeDataCoffeeReview,\n  author = {Hanif Al Irsyad},\n  title  = {Coffee Data CoffeeReview},\n  year   = {2023},\n  howpublished = {\\url{https://www.kaggle.com/datasets/hanifalirsyad/coffee-scrap-coffeereview}},\n  note   = {Kaggle dataset}\n}\n",
+  "academic_reference_bibtex_key": "AlIrsyad2023CoffeeDataCoffeeReview",
+  "license": "None",
+  "data_tags": [
+    "Non-IID",
+    "Temporal",
+    "Spatial",
+    "2ndTierData"
+  ],
+  "curation_comments": "\nWe start with the Kaggle version. Note, we acknowledge that the dataset is not of the highest quality and likely does not represent a real-world prediction task. Nevertheless, it can be used to test models.\n\n- We drop slug as it is a unique identifier that does not have predictive power.\n- We drop desc_2 as it in general includes notes that may or may not be related to the coffee quality. Moreover, it sometimes leaks the rating (e.g. through award notes). We only keep desc_1 and desc_3, which are mostly descriptions of the coffee.\n- We drop all_text as it is a concatenation of desc_1, desc_2, and desc_3. And desc_2 includes data leakage (such as if the coffee won an award or not). Thus, we drop all_test.\n- We drop aroma, acid, body, flavor, aftertaste, and with_milk as they are all features of the rating and thus leaking the target. Any of them could be used as a target, we focus on the overall rating.\n- We parse agtron into a lower and upper value as float.\n- Note, the data contains several spatial features about locations. We do not resolve these.\n- The price feature is extremely messy as a result of web scrapping. We resolve this feature as real tabular data (not from a web scrapper but from the database source), would have these information stored in a more structured way. We drop coffees that are measured in \"capsules\" units as they exist only 8 times and seem to be strong outliers. We normalizes the price to be per grams. Moreover, we convert all currencies to USD (with a fixed rate); we ignore the temporal incorrectness this may introduce as it is most likely minimal.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

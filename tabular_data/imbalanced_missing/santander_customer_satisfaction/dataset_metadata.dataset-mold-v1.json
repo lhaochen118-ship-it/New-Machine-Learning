@@ -1,0 +1,19 @@
+{
+  "unique_name": "santander_customer_satisfaction",
+  "dataset_year": "2016",
+  "domain_str": "business & marketing",
+  "dataset_source": "Kaggle",
+  "original_dataset_source_download_link": "https://www.kaggle.com/competitions/santander-customer-satisfaction",
+  "download_description": "\nWe use the train.csv from the Kaggle competition.\n\nkaggle competitions download -c santander-customer-satisfaction -f train.csv && unzip train.csv.zip &&  rm train.csv.zip\nmkdir -p local-data-warehouse/santander_customer_satisfaction && mv train.csv local-data-warehouse/santander_customer_satisfaction/\n",
+  "academic_reference_bibtex": "@misc{Jimenez2016SantanderCustomerSatisfaction,\n  author = {Soraya Jimenez and Will Cukierski},\n  title  = {Santander Customer Satisfaction},\n  year   = {2016},\n  howpublished = {\\url{https://kaggle.com/competitions/santander-customer-satisfaction}},\n  note   = {Kaggle competition}\n}\n",
+  "academic_reference_bibtex_key": "Jimenez2016SantanderCustomerSatisfaction",
+  "license": "Kaggle Competition Rules",
+  "data_tags": [
+    "IID",
+    "Anonymized"
+  ],
+  "curation_comments": "\nWe start with the train.csv from Kaggle.\n\n- The data has been anonymized, so feature meanings are unknown.\n- We remove duplicated columns and zero-variance columns.\n- We add a zero-count feature (number of zeros per row). #1 Kaggle experts also applied a lot of other features and feature selection but each experts used something different (https://www.kaggle.com/competitions/santander-customer-satisfaction/writeups/1-leustagos-3rd-place-solution).\n- We drop duplicates as their origin is unclear and they could create data leaks when splitting the training data.\n- We replace -999999 in var3 with with nan.\n- We keep the data otherwise as it. Several columns might be categorical and contain encoded nan values but we are not able to determine this due to anonymization.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}
