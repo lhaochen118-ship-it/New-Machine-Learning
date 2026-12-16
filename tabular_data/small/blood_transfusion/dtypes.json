@@ -1,7 +1,0 @@
-{
-  "MonthsSinceLastDonation": "int64",
-  "NumberOfDonations": "int64",
-  "TotalBloodDonated": "int64",
-  "MonthsSinceFirstDonation": "int64",
-  "DonatedBloodInMarch2007": "category"
-}

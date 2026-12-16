@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 
 
 def list_datasets(group=None, status=None):
-    """Rows of catalog.json. status: "core" (đáng tin), "caution" (dùng được nhưng có điểm yếu, xem AUDIT.md) or None (all)."""
+    """Rows of catalog.json. status: "core" or None (all); every remaining dataset is "core", see AUDIT.md."""
     cat = json.load(open(os.path.join(ROOT, "catalog.json"), encoding="utf-8"))
     return [r for r in cat if (group is None or r["group"] == group) and (status is None or r["status"] == status)]
 

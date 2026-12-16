@@ -21,15 +21,15 @@ Các bộ này vẫn còn trong lịch sử git, ở commit a1b2e25.
 | website_phishing | 50% dòng X trùng, 48 nhóm nhãn mâu thuẫn, chỉ có 9 đặc trưng dạng thứ bậc. |
 | clock_protein_toxicity | n=171, p=1.117: phương sai đánh giá quá lớn để phân biệt các thuật toán. Bộ mới (2021), ít được trích dẫn. |
 
-## Giữ nhưng cần thận trọng (`status: "caution"` trong `catalog.json`)
+## Loại thêm 18 bộ thuộc nhóm thận trọng (theo yêu cầu, 2026-12-16)
 
-Ghi chú cho từng bộ nằm ở trường `note`. Có 18 bộ, chia làm bốn nhóm:
+Ban đầu 18 bộ này được giữ với `status: "caution"`. Sau đó toàn bộ đã bị loại khỏi repo, nhưng vẫn khôi phục được từ commit 3ca7b87. Lý do, chia làm bốn nhóm:
 
 - **Nhiều X trùng lặp:** blood_transfusion, coil_2000, qsar_fish_toxicity, qsar_tid_11, reg_cat/delays_zurich_transport (99,6%), reg_cat/seattlecrime6 (99,2%), reg_cat/analcatdata_supreme (86%), clf_cat/compas-two-years, reg_cat/Mercedes_Benz_Greener_Manufacturing. Nên khử trùng lặp, hoặc chia train/test theo nhóm X, trước khi so sánh.
 - **Quá nhỏ, hoặc lớp hiếm quá ít mẫu:** body_density_prediction (n=252), telemonitoring_parkinsons (khoảng 42 bệnh nhân), garments_worker_productivity, mic (lớp nhỏ nhất chỉ 12 mẫu), prostate_cancer_detection (n=322, p=15.154; Baggerly et al. 2004 cho rằng tín hiệu có thể đến từ hiệu ứng lô).
 - **Bài toán mới, chưa được kiểm chứng độc lập:** anes_voting_2026, sf_permit_time, kickstarter, early_learning_predictors.
 
-Khuyến nghị: chỉ dùng các bộ `core` (55 bộ) để quyết định đạt hay không đạt (gate). Các bộ `caution` chỉ để báo cáo thêm, không dùng để loại thuật toán. Riêng các bộ nhỏ cần lặp nhiều seed và báo cáo khoảng tin cậy.
+
 
 ## Nhóm `core` (55 bộ)
 

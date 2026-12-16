@@ -23,18 +23,6 @@
  },
  {
   "group": "temporal",
-  "name": "kickstarter",
-  "rows": 187118,
-  "columns": 16,
-  "problem_type": "binary_classification",
-  "target": "state",
-  "time_on": "created_at",
-  "group_on": null,
-  "status": "caution",
-  "note": "dữ liệu crawl (webrobots), phiên bản do BeyondArena tự xây"
- },
- {
-  "group": "temporal",
   "name": "california_house_prices_2020",
   "rows": 41528,
   "columns": 42,
@@ -46,18 +34,6 @@
  },
  {
   "group": "temporal",
-  "name": "sf_permit_time",
-  "rows": 116954,
-  "columns": 38,
-  "problem_type": "regression",
-  "target": "DaysToIssue",
-  "time_on": "Filed Date",
-  "group_on": null,
-  "status": "caution",
-  "note": "dữ liệu chính phủ, bài toán do BeyondArena tạo mới (2026)"
- },
- {
-  "group": "temporal",
   "name": "sberbank_housing_market_forecasting",
   "rows": 27195,
   "columns": 387,
@@ -66,30 +42,6 @@
   "time_on": "timestamp",
   "group_on": null,
   "status": "core"
- },
- {
-  "group": "temporal",
-  "name": "garments_worker_productivity",
-  "rows": 1197,
-  "columns": 16,
-  "problem_type": "regression",
-  "target": "actual_productivity",
-  "time_on": "date",
-  "group_on": null,
-  "status": "caution",
-  "note": "n=1.197, nhiệm vụ do BeyondArena tự định nghĩa lại, ít trích dẫn"
- },
- {
-  "group": "temporal",
-  "name": "anes_voting_2026",
-  "rows": 48587,
-  "columns": 319,
-  "problem_type": "binary_classification",
-  "target": "VCF0702",
-  "time_on": "VCF0004",
-  "group_on": null,
-  "status": "caution",
-  "note": "nguồn ANES rất uy tín, nhưng bài toán ML do BeyondArena tạo mới (2026), chưa có kết quả đối chứng"
  },
  {
   "group": "temporal",
@@ -158,30 +110,6 @@
   "status": "core"
  },
  {
-  "group": "grouped",
-  "name": "telemonitoring_parkinsons_biomedical_voice_measurements",
-  "rows": 502,
-  "columns": 21,
-  "problem_type": "regression",
-  "target": "total_UPDRS",
-  "time_on": null,
-  "group_on": "subject#",
-  "status": "caution",
-  "note": "n=502 nhưng chỉ ~42 bệnh nhân (split theo nhóm): rất ít nhóm"
- },
- {
-  "group": "grouped",
-  "name": "early_learning_predictors",
-  "rows": 18874,
-  "columns": 745,
-  "problem_type": "regression",
-  "target": "child_total_elom",
-  "time_on": null,
-  "group_on": "id_facility",
-  "status": "caution",
-  "note": "bộ mới (2023), gần như chưa được dùng trong benchmark ML trước BeyondArena"
- },
- {
   "group": "multiclass",
   "name": "otto_group_product_classification_challenge",
   "rows": 61878,
@@ -227,18 +155,6 @@
  },
  {
   "group": "multiclass",
-  "name": "mic",
-  "rows": 1699,
-  "columns": 112,
-  "problem_type": "multiclass_classification",
-  "target": "LET_IS",
-  "time_on": null,
-  "group_on": null,
-  "status": "caution",
-  "note": "lớp nhỏ nhất chỉ 12 mẫu (0.7%): metric đa lớp mỗi fold rất dao động"
- },
- {
-  "group": "multiclass",
   "name": "cardiotocography",
   "rows": 2126,
   "columns": 24,
@@ -261,18 +177,6 @@
  },
  {
   "group": "highdim",
-  "name": "qsar_tid_11",
-  "rows": 5741,
-  "columns": 1025,
-  "problem_type": "regression",
-  "target": "MEDIAN_PXC50",
-  "time_on": null,
-  "group_on": null,
-  "status": "caution",
-  "note": "8.4% dòng X trùng với 296 nhóm nhãn mâu thuẫn"
- },
- {
-  "group": "highdim",
   "name": "santander_transaction_value",
   "rows": 4447,
   "columns": 541,
@@ -281,18 +185,6 @@
   "time_on": null,
   "group_on": null,
   "status": "core"
- },
- {
-  "group": "highdim",
-  "name": "prostate_cancer_detection",
-  "rows": 322,
-  "columns": 15155,
-  "problem_type": "binary_classification",
-  "target": "ProstateCancer",
-  "time_on": null,
-  "group_on": null,
-  "status": "caution",
-  "note": "n=322, p=15.154; Baggerly et al. (2004) chỉ ra mẫu phổ có thể do hiệu ứng lô (batch), không phải sinh học"
  },
  {
   "group": "imbalanced_missing",
@@ -361,18 +253,6 @@
   "status": "core"
  },
  {
-  "group": "imbalanced_missing",
-  "name": "coil_2000",
-  "rows": 9822,
-  "columns": 86,
-  "problem_type": "binary_classification",
-  "target": "MobileHomePolicy",
-  "time_on": null,
-  "group_on": null,
-  "status": "caution",
-  "note": "15.9% dòng X trùng: nên khử trùng lặp trước khi chia"
- },
- {
   "group": "small",
   "name": "airfoil_self_noise",
   "rows": 1503,
@@ -396,18 +276,6 @@
  },
  {
   "group": "small",
-  "name": "qsar_fish_toxicity",
-  "rows": 908,
-  "columns": 7,
-  "problem_type": "regression",
-  "target": "LC50",
-  "time_on": null,
-  "group_on": null,
-  "status": "caution",
-  "note": "14.6% dòng X trùng: nên khử trùng lặp trước khi chia"
- },
- {
-  "group": "small",
   "name": "qsar_aquatic_toxicity",
   "rows": 546,
   "columns": 9,
@@ -419,18 +287,6 @@
  },
  {
   "group": "small",
-  "name": "body_density_prediction",
-  "rows": 252,
-  "columns": 14,
-  "problem_type": "regression",
-  "target": "Density",
-  "time_on": null,
-  "group_on": null,
-  "status": "caution",
-  "note": "n=252: phương sai đánh giá rất lớn"
- },
- {
-  "group": "small",
   "name": "heart_disease_cleveland",
   "rows": 303,
   "columns": 14,
@@ -439,18 +295,6 @@
   "time_on": null,
   "group_on": null,
   "status": "core"
- },
- {
-  "group": "small",
-  "name": "blood_transfusion",
-  "rows": 748,
-  "columns": 5,
-  "problem_type": "binary_classification",
-  "target": "DonatedBloodInMarch2007",
-  "time_on": null,
-  "group_on": null,
-  "status": "caution",
-  "note": "33% dòng X trùng, có nhãn mâu thuẫn, chỉ 4 đặc trưng: tín hiệu yếu, chênh lệch giữa mô hình chủ yếu là nhiễu"
  },
  {
   "group": "small",
@@ -558,12 +402,6 @@
  },
  {
   "group": "categorical",
-  "name": "clf_cat/compas-two-years",
-  "status": "caution",
-  "note": "56% dòng X trùng, 529 nhóm nhãn mâu thuẫn; dữ liệu còn gây tranh cãi về đạo đức"
- },
- {
-  "group": "categorical",
   "name": "clf_cat/covertype",
   "status": "core"
  },
@@ -609,12 +447,6 @@
  },
  {
   "group": "categorical",
-  "name": "reg_cat/Mercedes_Benz_Greener_Manufacturing",
-  "status": "caution",
-  "note": "21.9% dòng X trùng, 364 nhóm nhãn mâu thuẫn"
- },
- {
-  "group": "categorical",
   "name": "reg_cat/SGEMM_GPU_kernel_performance",
   "status": "core"
  },
@@ -622,18 +454,6 @@
   "group": "categorical",
   "name": "reg_cat/abalone",
   "status": "core"
- },
- {
-  "group": "categorical",
-  "name": "reg_cat/analcatdata_supreme",
-  "status": "caution",
-  "note": "86% dòng X trùng: như trên"
- },
- {
-  "group": "categorical",
-  "name": "reg_cat/delays_zurich_transport",
-  "status": "caution",
-  "note": "99.6% dòng X trùng: gần như chỉ đo nhiễu không giảm được; nên khử trùng lặp hoặc chia theo nhóm X"
  },
  {
   "group": "categorical",
@@ -659,12 +479,6 @@
   "group": "categorical",
   "name": "reg_cat/particulate-matter-ukair-2017",
   "status": "core"
- },
- {
-  "group": "categorical",
-  "name": "reg_cat/seattlecrime6",
-  "status": "caution",
-  "note": "99.2% dòng X trùng (4 đặc trưng): như trên"
  },
  {
   "group": "categorical",

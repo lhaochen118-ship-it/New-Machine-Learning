@@ -1,6 +1,6 @@
-# Datasets mở rộng (49 BeyondArena + 24 Grinsztajn categorical)
+# Datasets mở rộng (36 BeyondArena + 19 Grinsztajn categorical)
 
-**Xem `AUDIT.md`**: đã loại 5 bộ kém tin cậy; mỗi bộ có `status` là `core` (dùng để ra quyết định) hoặc `caution` (chỉ để tham khảo).
+**Xem `AUDIT.md`**: đã loại 23 bộ kém tin cậy; mọi bộ còn lại đều có `status: core`.
 
 Nguồn: [TabArena/BeyondArena](https://huggingface.co/datasets/TabArena/BeyondArena) và hai thư mục `clf_cat`, `reg_cat` của
 [inria-soda/tabular-benchmark](https://huggingface.co/datasets/inria-soda/tabular-benchmark), tải ngày 2026-12-16.
@@ -17,7 +17,7 @@ Bản quyền thuộc tác giả gốc; xem `_sources/` (LICENSE, README, `datas
 
 Vì GitHub chặn file trên 100 MB nên có 3 thay đổi so với bản gốc:
 - `ieee_fraud_detection`, `santander_customer_transaction_prediction`, `home_credit_default_risk`: file `dataset.parquet` được tách theo dòng thành `dataset.part-000.parquet`, ... (giữ nguyên thứ tự dòng, `load.py` tự ghép lại).
-- Mọi CSV của Grinsztajn được nén gzip (bản lớn nhất là `delays_zurich_transport`, 310 MB, sau khi nén còn 31 MB).
+- Mọi CSV của Grinsztajn được nén gzip (bộ `delays_zurich_transport` từng nặng 310 MB, nay đã bị loại).
 - Không có bộ nào có sẵn nhãn nhiễu.
 
 ## 1. Dịch theo thời gian (`temporal/`)
@@ -26,12 +26,8 @@ Vì GitHub chặn file trên 100 MB nên có 3 thay đổi so với bản gốc:
 |---|---|---:|---:|---|---|---|---|
 | kick | core | 72,983 | 33 | binary_classification | `IsBadBuy` | PurchDate |  |
 | hotel_booking_demand | core | 81,418 | 32 | binary_classification | `IsCanceled` | arrival_date |  |
-| kickstarter | caution | 187,118 | 16 | binary_classification | `state` | created_at |  |
 | california_house_prices_2020 | core | 41,528 | 42 | regression | `Sold Price` | time_index |  |
-| sf_permit_time | caution | 116,954 | 38 | regression | `DaysToIssue` | Filed Date |  |
 | sberbank_housing_market_forecasting | core | 27,195 | 387 | regression | `price_doc` | timestamp |  |
-| garments_worker_productivity | caution | 1,197 | 16 | regression | `actual_productivity` | date |  |
-| anes_voting_2026 | caution | 48,587 | 319 | binary_classification | `VCF0702` | VCF0004 |  |
 | acquire_valued_shoppers_challenge | core | 160,057 | 112 | binary_classification | `target` | offerdate |  |
 
 ## 2. Dòng theo nhóm (`grouped/`)
@@ -43,8 +39,6 @@ Vì GitHub chặn file trên 100 MB nên có 3 thay đổi so với bản gốc:
 | video_transcoding_time_prediction | core | 68,784 | 20 | regression | `log_transcoding_time` |  | video_id |
 | 5g_energy_consumption | core | 92,629 | 22 | regression | `Energy` |  | BS |
 | sat11_hand_algo_runtime | core | 2,960 | 171 | regression | `runtime` |  | instance_id |
-| telemonitoring_parkinsons_biomedical_voice_measurements | caution | 502 | 21 | regression | `total_UPDRS` |  | subject# |
-| early_learning_predictors | caution | 18,874 | 745 | regression | `child_total_elom` |  | id_facility |
 
 ## 3. Nhiều lớp (`multiclass/`)
 
@@ -54,7 +48,6 @@ Vì GitHub chặn file trên 100 MB nên có 3 thay đổi so với bản gốc:
 | sdss_17 | core | 78,053 | 12 | multiclass_classification | `ObjectType` |  |  |
 | predict_students_dropout_and_academic_success | core | 4,424 | 37 | multiclass_classification | `AcademicOutcome` |  |  |
 | splice | core | 3,190 | 61 | multiclass_classification | `SiteType` |  |  |
-| mic | caution | 1,699 | 112 | multiclass_classification | `LET_IS` |  |  |
 | cardiotocography | core | 2,126 | 24 | multiclass_classification | `NSP` |  | patient_id |
 
 ## 4. Nhiều chiều (`highdim/`)
@@ -62,9 +55,7 @@ Vì GitHub chặn file trên 100 MB nên có 3 thay đổi so với bản gốc:
 | tên | status | dòng | cột | bài toán | nhãn | time_on | group_on |
 |---|---|---:|---:|---|---|---|---|
 | hiva_agnostic | core | 3,845 | 1519 | binary_classification | `CompoundActive` |  |  |
-| qsar_tid_11 | caution | 5,741 | 1025 | regression | `MEDIAN_PXC50` |  |  |
 | santander_transaction_value | core | 4,447 | 541 | regression | `target` |  |  |
-| prostate_cancer_detection | caution | 322 | 15155 | binary_classification | `ProstateCancer` |  |  |
 
 ## 5. Mất cân bằng lớp, nhiều ô trống (`imbalanced_missing/`)
 
@@ -76,7 +67,6 @@ Vì GitHub chặn file trên 100 MB nên có 3 thay đổi so với bản gốc:
 | taiwanese_bankruptcy_prediction | core | 6,819 | 93 | binary_classification | `Bankrupt` |  |  |
 | give_me_some_credit | core | 150,000 | 11 | binary_classification | `FinancialDistressNextTwoYears` |  |  |
 | santander_customer_satisfaction | core | 71,080 | 308 | binary_classification | `TARGET` |  |  |
-| coil_2000 | caution | 9,822 | 86 | binary_classification | `MobileHomePolicy` |  |  |
 
 ## 6. Rất nhỏ (`small/`)
 
@@ -84,11 +74,8 @@ Vì GitHub chặn file trên 100 MB nên có 3 thay đổi so với bản gốc:
 |---|---|---:|---:|---|---|---|---|
 | airfoil_self_noise | core | 1,503 | 6 | regression | `scaled-sound-pressure` |  |  |
 | concrete_compressive_strength | core | 1,030 | 9 | regression | `ConcreteCompressiveStrength` |  |  |
-| qsar_fish_toxicity | caution | 908 | 7 | regression | `LC50` |  |  |
 | qsar_aquatic_toxicity | core | 546 | 9 | regression | `LC50` |  |  |
-| body_density_prediction | caution | 252 | 14 | regression | `Density` |  |  |
 | heart_disease_cleveland | core | 303 | 14 | binary_classification | `heart_disease_diagnosis` |  |  |
-| blood_transfusion | caution | 748 | 5 | binary_classification | `DonatedBloodInMarch2007` |  |  |
 | credit_g | core | 1,000 | 21 | binary_classification | `good_or_bad_customer` |  |  |
 | forest_fires | core | 517 | 13 | regression | `area` |  |  |
 
@@ -106,7 +93,7 @@ Vì GitHub chặn file trên 100 MB nên có 3 thay đổi so với bản gốc:
 
 ## 8. Đặc trưng dạng nhãn (`categorical/`)
 
-Cột cuối là nhãn. Bộ đánh dấu * có `status: caution`.
+Cột cuối là nhãn.
 
-- `clf_cat` (7 bộ): albert, compas-two-years*, covertype, default-of-credit-card-clients, electricity, eye_movements, road-safety
-- `reg_cat` (17 bộ): Airlines_DepDelay_1M, Allstate_Claims_Severity, Bike_Sharing_Demand, Brazilian_houses, Mercedes_Benz_Greener_Manufacturing*, SGEMM_GPU_kernel_performance, abalone, analcatdata_supreme*, delays_zurich_transport*, diamonds, house_sales, medical_charges, nyc-taxi-green-dec-2016, particulate-matter-ukair-2017, seattlecrime6*, topo_2_1, visualizing_soil
+- `clf_cat` (6 bộ): albert, covertype, default-of-credit-card-clients, electricity, eye_movements, road-safety
+- `reg_cat` (13 bộ): Airlines_DepDelay_1M, Allstate_Claims_Severity, Bike_Sharing_Demand, Brazilian_houses, SGEMM_GPU_kernel_performance, abalone, diamonds, house_sales, medical_charges, nyc-taxi-green-dec-2016, particulate-matter-ukair-2017, topo_2_1, visualizing_soil
