@@ -84,3 +84,6 @@ Cổng Wave 1: không đạt 5/6 điều kiện (chỉ đạt điều kiện th�
 
 Ghi chú tái lập: S02–S05 được chạy lại sau khi tăng tốc hàm năng lượng oracle (tính U một lần mỗi khối; cùng phép
 toán); bản tóm tắt dùng dòng mới nhất của mỗi test, mọi dòng cũ vẫn giữ trong `test_results.jsonl`.
+
+Ghi chú SHA: các dòng kết quả ghi `git_sha = 6a7805b` vì mã R2SL chạy từ cây làm việc trước khi được commit; mã
+đúng với kết quả là commit `eeeb5c0` trên nhánh `r2sl` (không có thay đổi mã sau các lần chạy).
