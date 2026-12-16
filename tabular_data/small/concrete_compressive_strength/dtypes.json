@@ -1,0 +1,11 @@
+{
+  "Cement": "float64",
+  "BlastFurnaceSlag": "float64",
+  "FlyAsh": "float64",
+  "Water": "float64",
+  "Superplasticizer": "float64",
+  "CoarseAggregate": "float64",
+  "FineAggregate": "float64",
+  "Age": "int64",
+  "ConcreteCompressiveStrength": "float64"
+}

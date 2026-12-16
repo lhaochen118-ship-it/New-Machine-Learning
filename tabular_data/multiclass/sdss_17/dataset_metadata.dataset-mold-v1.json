@@ -1,0 +1,18 @@
+{
+  "unique_name": "sdss_17",
+  "dataset_year": "2022",
+  "domain_str": "physics & astronomy",
+  "dataset_source": "Kaggle",
+  "original_dataset_source_download_link": "https://www.kaggle.com/datasets/fedesoriano/stellar-classification-dataset-sdss17",
+  "download_description": "\nWe download the data from Kaggle.\n\nmkdir -p local-data-warehouse/sdss_17/ && cd local-data-warehouse/sdss_17 && kaggle datasets download fedesoriano/stellar-classification-dataset-sdss17 && cd ../../ && unzip local-data-warehouse/sdss_17/stellar-classification-dataset-sdss17.zip -d local-data-warehouse/sdss_17 && rm local-data-warehouse/sdss_17/stellar-classification-dataset-sdss17.zip\n",
+  "academic_reference_bibtex": "@article{accetta2022seventeenth,\n  title={The seventeenth data release of the Sloan Digital Sky Surveys: Complete release of MaNGA, MaStar, and APOGEE-2 data},\n  author={Accetta, Katherine and Aerts, Conny and Aguirre, Victor Silva and Ahumada, Romina and Ajgaonkar, Nikhil and Ak, N Filiz and Alam, Shadab and Prieto, Carlos Allende and Almeida, Andres and Anders, Friedrich and others},\n  journal={The Astrophysical Journal Supplement Series},\n  volume={259},\n  number={2},\n  pages={35},\n  year={2022},\n  publisher={IOP Publishing}\n}\n",
+  "academic_reference_bibtex_key": "accetta2022seventeenth",
+  "license": "Public Domain",
+  "data_tags": [
+    "IID"
+  ],
+  "curation_comments": "\n- We renamed the target feature.\n- We dropped duplicates based on \"obj_ID\" to avoid target leakage from subgroups. \n- We dropped several (ID-like) meta-features that seem to be not part of the predictive task.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

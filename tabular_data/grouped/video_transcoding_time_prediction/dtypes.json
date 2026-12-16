@@ -1,0 +1,22 @@
+{
+  "video_id": "category",
+  "duration": "float64",
+  "codec": "category",
+  "width": "int64",
+  "height": "int64",
+  "bitrate": "int64",
+  "framerate": "float64",
+  "i": "int64",
+  "p": "int64",
+  "b": "int64",
+  "frames": "int64",
+  "i_size": "int64",
+  "p_size": "int64",
+  "size": "int64",
+  "o_codec": "category",
+  "o_bitrate": "int64",
+  "o_framerate": "float64",
+  "o_width": "int64",
+  "o_height": "int64",
+  "log_transcoding_time": "float64"
+}

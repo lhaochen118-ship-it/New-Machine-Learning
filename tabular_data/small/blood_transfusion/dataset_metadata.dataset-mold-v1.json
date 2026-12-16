@@ -1,0 +1,18 @@
+{
+  "unique_name": "blood_transfusion",
+  "dataset_year": "2008",
+  "domain_str": "medical & healthcare",
+  "dataset_source": "UCI",
+  "original_dataset_source_download_link": "https://doi.org/10.24432/C5GS39",
+  "download_description": "\nWe download the data from the UCI repository and unzip it to a predefined folder.\n\nmkdir -p local-data-warehouse/blood_transfusion/ && wget -P local-data-warehouse/blood_transfusion/ https://archive.ics.uci.edu/static/public/176/blood+transfusion+service+center.zip && unzip local-data-warehouse/blood_transfusion/blood+transfusion+service+center.zip -d local-data-warehouse/blood_transfusion/\n",
+  "academic_reference_bibtex": "@article{yeh2009knowledge,\n  title={Knowledge discovery on RFM model using Bernoulli sequence},\n  author={Yeh, I-Cheng and Yang, King-Jang and Ting, Tao-Ming},\n  journal={Expert Systems with applications},\n  volume={36},\n  number={3},\n  pages={5866--5871},\n  year={2009},\n  publisher={Elsevier}\n}\n",
+  "academic_reference_bibtex_key": "yeh2009knowledge",
+  "license": "CC BY 4.0",
+  "data_tags": [
+    "IID"
+  ],
+  "curation_comments": "\n- We made feature names more descriptive.\n- We renamed the target and mapped binary values to \"Yes\"/\"No\".\n- Anomaly: the data has a lot of duplicates (29%) and several duplicates with different target values.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

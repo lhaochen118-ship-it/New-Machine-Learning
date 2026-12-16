@@ -1,0 +1,19 @@
+{
+  "unique_name": "video_transcoding_time_prediction",
+  "dataset_year": "2015",
+  "domain_str": "technology & internet",
+  "dataset_source": "UCI",
+  "original_dataset_source_download_link": "https://doi.org/10.24432/C58C9K",
+  "download_description": "\nwget https://archive.ics.uci.edu/static/public/335/online+video+characteristics+and+transcoding+time+dataset.zip && unzip online+video+characteristics+and+transcoding+time+dataset.zip transcoding_mesurment.tsv && rm online+video+characteristics+and+transcoding+time+dataset.zip && mkdir -p local-data-warehouse/video_transcoding_time_prediction && mv transcoding_mesurment.tsv local-data-warehouse/video_transcoding_time_prediction/\n",
+  "academic_reference_bibtex": "@inproceedings{deneke2014video,\n  title={Video transcoding time prediction for proactive load balancing},\n  author={Deneke, Tewodors and Haile, Habtegebreil and Lafond, S{'e}bastien and Lilius, Johan},\n  booktitle={2014 IEEE International Conference on Multimedia and Expo (ICME)},\n  pages={1--6},\n  year={2014},\n  organization={IEEE}\n}\n",
+  "academic_reference_bibtex_key": "deneke2014video",
+  "license": "CC BY 4.0",
+  "data_tags": [
+    "Non-IID",
+    "Grouped"
+  ],
+  "curation_comments": "\nWe use the tabular prediction task from the UCI archive, which is a video transcoding time prediction task. The data is non-IID and grouped by video, with multiple transcoding measurements per video. The target variable is the transcoding time, and the features include various characteristics of the videos and transcoding settings.\n\n- Some features on the videos (like URL and category) are not part of this dataset as we got it from UCI, but this sounds like a good idea for the task.\n- The data includes several transcoding per video (also with different output target formats), which creates a non-IID setting. We will use the video id as the group label, and we will make sure to split the data such that all transcoding measurements for a given video are in the same split (train/test).\n- We log scale the target variable.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

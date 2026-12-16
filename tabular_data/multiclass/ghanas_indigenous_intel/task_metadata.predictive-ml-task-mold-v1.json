@@ -1,0 +1,11 @@
+{
+  "target_column_name": "rainfall",
+  "problem_type": "multiclass_classification",
+  "objective_metric_name": "f1_macro",
+  "stratify_on": "rainfall",
+  "time_on": "prediction_time",
+  "group_on": null,
+  "group_labels": null,
+  "group_time_on": null,
+  "type_adapter_id": "predictive-ml-task-mold-v1"
+}

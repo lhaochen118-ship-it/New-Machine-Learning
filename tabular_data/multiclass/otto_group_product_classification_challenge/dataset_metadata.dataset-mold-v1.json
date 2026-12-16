@@ -1,0 +1,19 @@
+{
+  "unique_name": "otto_group_product_classification_challenge",
+  "dataset_year": "2015",
+  "domain_str": "business & marketing",
+  "dataset_source": "Kaggle",
+  "original_dataset_source_download_link": "https://www.kaggle.com/competitions/otto-group-product-classification-challenge",
+  "download_description": "\nWe use the train.csv from the Kaggle competition.\n\nkaggle competitions download -c otto-group-product-classification-challenge -f train.csv && unzip train.csv.zip &&  rm train.csv.zip\nmkdir -p local-data-warehouse/otto_group_product_classification_challenge && mv train.csv local-data-warehouse/otto_group_product_classification_challenge/\n",
+  "academic_reference_bibtex": "@misc{Bossan2015OttoGroupProductClassificationChallenge,\n  author = {Benjamin Bossan and Josef Feigl and Wendy Kan},\n  title  = {Otto Group Product Classification Challenge},\n  year   = {2015},\n  howpublished = {\\url{https://kaggle.com/competitions/otto-group-product-classification-challenge}},\n  note   = {Kaggle competition}\n}\n",
+  "academic_reference_bibtex_key": "Bossan2015OttoGroupProductClassificationChallenge",
+  "license": "Kaggle Competition Rules",
+  "data_tags": [
+    "IID",
+    "Anonymized"
+  ],
+  "curation_comments": "\nWe start with the train.csv from Kaggle.\n\n- The data has been anonymized, so feature meanings are unknown.\n- Features and data is clean. Top Kaggle experts applied no relevant preprocessing.\n- We drop the index column.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

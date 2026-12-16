@@ -1,0 +1,18 @@
+{
+  "unique_name": "qsar_aquatic_toxicity",
+  "dataset_year": "2014",
+  "domain_str": "biology & life sciences",
+  "dataset_source": "UCI",
+  "original_dataset_source_download_link": "https://doi.org/10.24432/C5SG7H",
+  "download_description": "\nWe get the data from UCI.\n\nwget https://archive.ics.uci.edu/static/public/505/qsar+aquatic+toxicity.zip && unzip qsar+aquatic+toxicity.zip && rm qsar+aquatic+toxicity.zip && mkdir -p local-data-warehouse/qsar_aquatic_toxicity && mv qsar_aquatic_toxicity.csv local-data-warehouse/qsar_aquatic_toxicity/\n",
+  "academic_reference_bibtex": "@article{cassotti2014prediction,\n  title={Prediction of acute aquatic toxicity toward daphnia magna by using the ga-k nn method},\n  author={Cassotti, Matteo and Ballabio, Davide and Consonni, Viviana and Mauri, Andrea and Tetko, Igor V and Todeschini, Roberto},\n  journal={Alternatives to Laboratory Animals},\n  volume={42},\n  number={1},\n  pages={31--41},\n  year={2014},\n  publisher={SAGE Publications Sage UK: London, England}\n}\n",
+  "academic_reference_bibtex_key": "cassotti2014prediction",
+  "license": "CC BY 4.0",
+  "data_tags": [
+    "IID"
+  ],
+  "curation_comments": "\nWe start with the data from UCI.\n\n- Note, the dataset has only a subset of features of the original data. The original data was reduced through feature selection with kNN by the authors in the paper above. We only have the 8 descriptors available in the UCI version. This might leak target information into the feature selection (or behave like an expert giving us the best features). Moreover, it biases the datasets and might make it trivial.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

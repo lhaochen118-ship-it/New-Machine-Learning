@@ -1,0 +1,19 @@
+{
+  "unique_name": "sat11_hand_algo_runtime",
+  "dataset_year": "2011",
+  "domain_str": "technology & internet",
+  "dataset_source": "ASlib",
+  "original_dataset_source_download_link": "https://github.com/coseal/aslib_data/tree/master/SAT11-HAND",
+  "download_description": "\nwget https://raw.githubusercontent.com/coseal/aslib_data/refs/heads/master/SAT11-HAND-ALGO/feature_values.arff && wget https://raw.githubusercontent.com/coseal/aslib_data/refs/heads/master/SAT11-HAND-ALGO/algorithm_feature_values.arff && wget https://raw.githubusercontent.com/coseal/aslib_data/refs/heads/master/SAT11-HAND-ALGO/algorithm_runs.arff && mkdir -p local-data-warehouse/sat11_hand_algo_runtime && mv feature_values.arff algorithm_feature_values.arff algorithm_runs.arff local-data-warehouse/sat11_hand_algo_runtime/\n",
+  "academic_reference_bibtex": "@inproceedings{xu-sat12a,\n  author    = {L. Xu and F. Hutter and H. Hoos and K. Leyton-Brown},\n  title     = {Evaluating Component Solver Contributions to Portfolio-Based Algorithm Selectors},\n  pages     = {228-241},\n  crossref  = {sat12}\n}\n@Proceedings{sat12,\n  editor =         {A. Cimatti and R. Sebastiani},\n  title =         {Proceedings of the Fifteenth International Conference on Theory and Applications of Satisfiability Testing (SAT'12)},\n  booktitle = {Proceedings of the Fifteenth International Conference on Theory and Applications of Satisfiability Testing (SAT'12)},\n  publisher =         springer,\n  series =         lncs,\n  volume =         7317,\n  year =         2012\n}\n@article{bischl_aslib_2016,\n\ttitle = {{ASlib}: {A} {Benchmark} {Library} for {Algorithm} {Selection}},\n\tnumber = {237},\n\tjournal = {Artificial Intelligence Journal (AIJ)},\n\tauthor = {Bischl, Bernd and Kerschke, Pascal and Kotthoff, Lars and Lindauer, Marius and Malitsky, Yuri and Fr\u00e9chette, Alexandre and Hoos, Holger H. and Hutter, Frank and Leyton-Brown, Kevin and Tierney, Kevin and Vanschoren, Joaquin},\n\tyear = {2016},\n\tpages = {41--58}\n}\n",
+  "academic_reference_bibtex_key": "xu-sat12a,sat12,bischl_aslib_2016",
+  "license": "GPLv3",
+  "data_tags": [
+    "Non-IID",
+    "Grouped"
+  ],
+  "curation_comments": "\nWe get the data from ASlib and merge them into one file.\n\n- Algorithm selection can be solved with many methods (pairwise classification, hierarchical regression, multi-label, ...). We follow the concept from Pulatov et al. (https://proceedings.mlr.press/v188/pulatov22a.html) and learn one single, unified regression model that goes from (instance_features, algorithm_features) -> runtime.\n- The description says 'If features are \"?\", the instance was solved during feature computation.' but from the status file we can see that no task was presovled. So it is unclear what this is referring to. We believe that in all cases we have nan values for features, it is a case of the feature running into a memout, timeout, or crash as stated by the description.\n- This regression task is special as it contains censored regression values (capped to some max value) and the model needs to learn this.\n- We log scale the target.\n- We drop duplicated columns and remove features that leak the target or are not relevant for the predictive task.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

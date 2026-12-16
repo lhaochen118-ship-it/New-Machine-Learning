@@ -1,0 +1,16 @@
+{
+  "age": "float64",
+  "sex": "category",
+  "cp": "category",
+  "trestbps": "float64",
+  "chol": "float64",
+  "fbs": "category",
+  "restecg": "category",
+  "thalach": "float64",
+  "exang": "category",
+  "oldpeak": "float64",
+  "slope": "category",
+  "ca": "float64",
+  "thal": "category",
+  "heart_disease_diagnosis": "category"
+}

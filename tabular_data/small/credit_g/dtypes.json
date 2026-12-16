@@ -1,0 +1,23 @@
+{
+  "checking_status": "category",
+  "duration_months": "int64",
+  "credit_history": "category",
+  "credit_purpose": "category",
+  "credit_amount": "int64",
+  "savings_status": "category",
+  "employment_since": "category",
+  "installment_rate_percent": "int64",
+  "personal_status_sex": "category",
+  "other_debtors": "category",
+  "residence_since": "int64",
+  "property": "category",
+  "age_years": "int64",
+  "other_installment_plans": "category",
+  "housing": "category",
+  "existing_credits_count": "int64",
+  "job": "category",
+  "people_liable": "int64",
+  "telephone": "category",
+  "foreign_worker": "category",
+  "good_or_bad_customer": "category"
+}

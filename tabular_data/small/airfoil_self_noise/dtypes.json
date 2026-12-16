@@ -1,0 +1,8 @@
+{
+  "frequency": "int64",
+  "attack-angle": "category",
+  "chord-length": "float64",
+  "free-stream-velocity": "float64",
+  "suction-side-displacement-thickness": "float64",
+  "scaled-sound-pressure": "float64"
+}

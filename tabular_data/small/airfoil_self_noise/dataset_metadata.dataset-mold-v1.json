@@ -1,0 +1,18 @@
+{
+  "unique_name": "airfoil_self_noise",
+  "dataset_year": "2014",
+  "domain_str": "physics & astronomy",
+  "dataset_source": "UCI",
+  "original_dataset_source_download_link": "https://doi.org/10.24432/C5VW2C",
+  "download_description": "\nmkdir -p local-data-warehouse/airfoil_self_noise/ && wget -P local-data-warehouse/airfoil_self_noise/ https://archive.ics.uci.edu/static/public/291/airfoil+self+noise.zip && unzip local-data-warehouse/airfoil_self_noise/airfoil+self+noise.zip -d local-data-warehouse/airfoil_self_noise/\n",
+  "academic_reference_bibtex": "@techreport{brooks1989airfoil,\n  title={Airfoil self-noise and prediction},\n  author={Brooks, Thomas F and Pope, D Stuart and Marcolini, Michael A},\n  year={1989}\n}\n",
+  "academic_reference_bibtex_key": "brooks1989airfoil",
+  "license": "CC BY 4.0",
+  "data_tags": [
+    "IID"
+  ],
+  "curation_comments": "N/A",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

@@ -1,0 +1,19 @@
+{
+  "unique_name": "musk",
+  "dataset_year": "1994",
+  "domain_str": "chemistry & material science",
+  "dataset_source": "UCI",
+  "original_dataset_source_download_link": "https://doi.org/10.24432/C51608",
+  "download_description": "\nwget https://archive.ics.uci.edu/static/public/75/musk+version+2.zip && unzip musk+version+2.zip clean2.data.Z && uncompress clean2.data.Z && rm musk+version+2.zip && mkdir -p local-data-warehouse/musk && mv clean2.data local-data-warehouse/musk/\n",
+  "academic_reference_bibtex": "@article{dietterich1993comparison,\n  title={A comparison of dynamic reposing and tangent distance for drug activity prediction},\n  author={Dietterich, Thomas and Jain, Ajay and Lathrop, Richard and Lozano-Perez, Tomas},\n  journal={Advances in neural information processing systems},\n  volume={6},\n  year={1993}\n}\n",
+  "academic_reference_bibtex_key": "dietterich1993comparison",
+  "license": "CC BY 4.0",
+  "data_tags": [
+    "Non-IID",
+    "Grouped"
+  ],
+  "curation_comments": "\n- We rename the molecule IDs to remove the target leakage from the names.\n- We drop the conformation name as it leaks information that the real task should not have (the correlation between specific conformations across samples).\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

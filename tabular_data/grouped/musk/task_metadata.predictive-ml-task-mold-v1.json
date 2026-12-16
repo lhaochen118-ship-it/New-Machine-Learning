@@ -1,0 +1,11 @@
+{
+  "target_column_name": "class",
+  "problem_type": "binary_classification",
+  "objective_metric_name": "roc_auc",
+  "stratify_on": "class",
+  "time_on": null,
+  "group_on": "molecule_name",
+  "group_labels": "per_group",
+  "group_time_on": null,
+  "type_adapter_id": "predictive-ml-task-mold-v1"
+}

@@ -1,0 +1,9 @@
+{
+  "CIC0": "float64",
+  "SM1_Dz(Z)": "float64",
+  "GATS1i": "float64",
+  "NdsCH": "int64",
+  "NdssC": "int64",
+  "MLOGP": "float64",
+  "LC50": "float64"
+}

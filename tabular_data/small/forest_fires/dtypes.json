@@ -1,0 +1,15 @@
+{
+  "X": "int64",
+  "Y": "int64",
+  "month": "category",
+  "day": "category",
+  "FFMC": "float64",
+  "DMC": "float64",
+  "DC": "float64",
+  "ISI": "float64",
+  "temp": "float64",
+  "RH": "int64",
+  "wind": "float64",
+  "rain": "float64",
+  "area": "float64"
+}

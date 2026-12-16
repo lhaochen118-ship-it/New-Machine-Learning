@@ -1,0 +1,18 @@
+{
+  "unique_name": "website_phishing",
+  "dataset_year": "2014",
+  "domain_str": "technology & internet",
+  "dataset_source": "UCI",
+  "original_dataset_source_download_link": "https://doi.org/10.24432/C5B301",
+  "download_description": "\nWe download the data from the UCI repository and unzip it to a predefined folder.\n\nmkdir -p local-data-warehouse/website_phishing/ && wget -P local-data-warehouse/website_phishing/ https://archive.ics.uci.edu/static/public/379/website+phishing.zip && unzip local-data-warehouse/website_phishing/website+phishing.zip && rm local-data-warehouse/website_phishing/website+phishing.zip\n",
+  "academic_reference_bibtex": "@article{abdelhamid2014phishing,\n  title={Phishing detection based associative classification data mining},\n  author={Abdelhamid, Neda and Ayesh, Aladdin and Thabtah, Fadi},\n  journal={Expert Systems with Applications},\n  volume={41},\n  number={13},\n  pages={5948--5959},\n  year={2014},\n  publisher={Elsevier}\n}\n",
+  "academic_reference_bibtex_key": "abdelhamid2014phishing",
+  "license": "CC BY 4.0",
+  "data_tags": [
+    "IID"
+  ],
+  "curation_comments": "\n- We reversed the ordinal encoding of the original data.\n- We renamed the target feature to be more meaningful.\n- Anomaly: the data has many duplicates (~50%).\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

@@ -1,0 +1,23 @@
+{
+  "subject#": "category",
+  "age": "int64",
+  "sex": "category",
+  "test_time": "float64",
+  "total_UPDRS": "float64",
+  "Jitter(%)": "float64",
+  "Jitter(Abs)": "float64",
+  "Jitter:RAP": "float64",
+  "Jitter:PPQ5": "float64",
+  "Jitter:DDP": "float64",
+  "Shimmer": "float64",
+  "Shimmer(dB)": "float64",
+  "Shimmer:APQ3": "float64",
+  "Shimmer:APQ5": "float64",
+  "Shimmer:APQ11": "float64",
+  "Shimmer:DDA": "float64",
+  "NHR": "float64",
+  "HNR": "float64",
+  "RPDE": "float64",
+  "DFA": "float64",
+  "PPE": "float64"
+}

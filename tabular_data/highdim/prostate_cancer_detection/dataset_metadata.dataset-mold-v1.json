@@ -1,0 +1,18 @@
+{
+  "unique_name": "prostate_cancer_detection",
+  "dataset_year": "2002",
+  "domain_str": "medical & healthcare",
+  "dataset_source": "Other",
+  "original_dataset_source_download_link": "https://home.ccr.cancer.gov/ncifdaproteomics/ppatterns.asp",
+  "download_description": "\nWe download the data to a predefined folder.\n\nmkdir -p local-data-warehouse/prostate_cancer_detection && wget -P local-data-warehouse/prostate_cancer_detection https://home.ccr.cancer.gov/ncifdaproteomics/JNCI_Data_7-3-02.zip && unzip local-data-warehouse/prostate_cancer_detection/JNCI_Data_7-3-02.zip -d local-data-warehouse/prostate_cancer_detection/ && rm local-data-warehouse/prostate_cancer_detection/JNCI_Data_7-3-02.zip\n",
+  "academic_reference_bibtex": "@article{petricoin2002serum,\n  title={Serum proteomic patterns for detection of prostate cancer},\n  author={Petricoin III, Emanuel F and Ornstein, David K and Paweletz, Cloud P and Ardekani, Ali and Hackett, Paul S and Hitt, Ben A and Velassco, Alfredo and Trucco, Christian and Wiegand, Laura and Wood, Kamillah and others},\n  journal={Journal of the National Cancer Institute},\n  volume={94},\n  number={20},\n  pages={1576--1578},\n  year={2002},\n  publisher={Oxford University Press}\n}\n",
+  "academic_reference_bibtex_key": "petricoin2002serum",
+  "license": "None",
+  "data_tags": [
+    "IID"
+  ],
+  "curation_comments": "\n- We merge all samples located in the .csv/.CSV files into one DataFrame. We label the samples based on name of the folder they are located in: \"Benign PSA Greater 4\" and \"No Evidence of Disease PSA Less 1\" constitute healthy patient cases while \"Prostate Cancer (..)\" samples point to individuals with a prostate cancer. This distinction is made based on the original reference and the prediction task mentioned in it (tumor vs healthy).\n- Note, we use data that is equivalent to the merged train and test data, as we cannot differentiate what was train/test from the data we got. This should still be a valid task.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

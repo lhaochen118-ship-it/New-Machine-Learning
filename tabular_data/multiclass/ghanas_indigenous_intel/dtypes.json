@@ -1,0 +1,13 @@
+{
+  "user_id": "category",
+  "confidence": "float64",
+  "predicted_intensity": "float64",
+  "community": "category",
+  "district": "category",
+  "prediction_time": "datetime64[ns]",
+  "indicator": "category",
+  "indicator_description": "category",
+  "time_observed": "category",
+  "rainfall": "category",
+  "forecast_length": "int64"
+}

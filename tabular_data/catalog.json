@@ -1,0 +1,542 @@
+[
+ {
+  "group": "temporal",
+  "name": "kick",
+  "rows": 72983,
+  "columns": 33,
+  "problem_type": "binary_classification",
+  "target": "IsBadBuy",
+  "time_on": "PurchDate",
+  "group_on": null
+ },
+ {
+  "group": "temporal",
+  "name": "hotel_booking_demand",
+  "rows": 81418,
+  "columns": 32,
+  "problem_type": "binary_classification",
+  "target": "IsCanceled",
+  "time_on": "arrival_date",
+  "group_on": null
+ },
+ {
+  "group": "temporal",
+  "name": "kickstarter",
+  "rows": 187118,
+  "columns": 16,
+  "problem_type": "binary_classification",
+  "target": "state",
+  "time_on": "created_at",
+  "group_on": null
+ },
+ {
+  "group": "temporal",
+  "name": "california_house_prices_2020",
+  "rows": 41528,
+  "columns": 42,
+  "problem_type": "regression",
+  "target": "Sold Price",
+  "time_on": "time_index",
+  "group_on": null
+ },
+ {
+  "group": "temporal",
+  "name": "sf_permit_time",
+  "rows": 116954,
+  "columns": 38,
+  "problem_type": "regression",
+  "target": "DaysToIssue",
+  "time_on": "Filed Date",
+  "group_on": null
+ },
+ {
+  "group": "temporal",
+  "name": "sberbank_housing_market_forecasting",
+  "rows": 27195,
+  "columns": 387,
+  "problem_type": "regression",
+  "target": "price_doc",
+  "time_on": "timestamp",
+  "group_on": null
+ },
+ {
+  "group": "temporal",
+  "name": "coffee_rating_prediction",
+  "rows": 2369,
+  "columns": 13,
+  "problem_type": "regression",
+  "target": "rating",
+  "time_on": "review_date",
+  "group_on": null
+ },
+ {
+  "group": "temporal",
+  "name": "garments_worker_productivity",
+  "rows": 1197,
+  "columns": 16,
+  "problem_type": "regression",
+  "target": "actual_productivity",
+  "time_on": "date",
+  "group_on": null
+ },
+ {
+  "group": "temporal",
+  "name": "anes_voting_2026",
+  "rows": 48587,
+  "columns": 319,
+  "problem_type": "binary_classification",
+  "target": "VCF0702",
+  "time_on": "VCF0004",
+  "group_on": null
+ },
+ {
+  "group": "temporal",
+  "name": "acquire_valued_shoppers_challenge",
+  "rows": 160057,
+  "columns": 112,
+  "problem_type": "binary_classification",
+  "target": "target",
+  "time_on": "offerdate",
+  "group_on": null
+ },
+ {
+  "group": "grouped",
+  "name": "musk",
+  "rows": 6598,
+  "columns": 168,
+  "problem_type": "binary_classification",
+  "target": "class",
+  "time_on": null,
+  "group_on": "molecule_name"
+ },
+ {
+  "group": "grouped",
+  "name": "video_game_fps_prediction",
+  "rows": 12288,
+  "columns": 40,
+  "problem_type": "regression",
+  "target": "log_fps_ratio",
+  "time_on": null,
+  "group_on": "HardwareConfigId"
+ },
+ {
+  "group": "grouped",
+  "name": "video_transcoding_time_prediction",
+  "rows": 68784,
+  "columns": 20,
+  "problem_type": "regression",
+  "target": "log_transcoding_time",
+  "time_on": null,
+  "group_on": "video_id"
+ },
+ {
+  "group": "grouped",
+  "name": "5g_energy_consumption",
+  "rows": 92629,
+  "columns": 22,
+  "problem_type": "regression",
+  "target": "Energy",
+  "time_on": null,
+  "group_on": "BS"
+ },
+ {
+  "group": "grouped",
+  "name": "sat11_hand_algo_runtime",
+  "rows": 2960,
+  "columns": 171,
+  "problem_type": "regression",
+  "target": "runtime",
+  "time_on": null,
+  "group_on": "instance_id"
+ },
+ {
+  "group": "grouped",
+  "name": "telemonitoring_parkinsons_biomedical_voice_measurements",
+  "rows": 502,
+  "columns": 21,
+  "problem_type": "regression",
+  "target": "total_UPDRS",
+  "time_on": null,
+  "group_on": "subject#"
+ },
+ {
+  "group": "grouped",
+  "name": "early_learning_predictors",
+  "rows": 18874,
+  "columns": 745,
+  "problem_type": "regression",
+  "target": "child_total_elom",
+  "time_on": null,
+  "group_on": "id_facility"
+ },
+ {
+  "group": "multiclass",
+  "name": "otto_group_product_classification_challenge",
+  "rows": 61878,
+  "columns": 94,
+  "problem_type": "multiclass_classification",
+  "target": "target",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "multiclass",
+  "name": "sdss_17",
+  "rows": 78053,
+  "columns": 12,
+  "problem_type": "multiclass_classification",
+  "target": "ObjectType",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "multiclass",
+  "name": "predict_students_dropout_and_academic_success",
+  "rows": 4424,
+  "columns": 37,
+  "problem_type": "multiclass_classification",
+  "target": "AcademicOutcome",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "multiclass",
+  "name": "splice",
+  "rows": 3190,
+  "columns": 61,
+  "problem_type": "multiclass_classification",
+  "target": "SiteType",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "multiclass",
+  "name": "website_phishing",
+  "rows": 1353,
+  "columns": 10,
+  "problem_type": "multiclass_classification",
+  "target": "WebsiteType",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "multiclass",
+  "name": "maternal_health_risk",
+  "rows": 1014,
+  "columns": 7,
+  "problem_type": "multiclass_classification",
+  "target": "RiskLevel",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "multiclass",
+  "name": "mic",
+  "rows": 1699,
+  "columns": 112,
+  "problem_type": "multiclass_classification",
+  "target": "LET_IS",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "multiclass",
+  "name": "ghanas_indigenous_intel",
+  "rows": 10928,
+  "columns": 11,
+  "problem_type": "multiclass_classification",
+  "target": "rainfall",
+  "time_on": "prediction_time",
+  "group_on": null
+ },
+ {
+  "group": "multiclass",
+  "name": "cardiotocography",
+  "rows": 2126,
+  "columns": 24,
+  "problem_type": "multiclass_classification",
+  "target": "NSP",
+  "time_on": null,
+  "group_on": "patient_id"
+ },
+ {
+  "group": "highdim",
+  "name": "hiva_agnostic",
+  "rows": 3845,
+  "columns": 1519,
+  "problem_type": "binary_classification",
+  "target": "CompoundActive",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "highdim",
+  "name": "qsar_tid_11",
+  "rows": 5741,
+  "columns": 1025,
+  "problem_type": "regression",
+  "target": "MEDIAN_PXC50",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "highdim",
+  "name": "santander_transaction_value",
+  "rows": 4447,
+  "columns": 541,
+  "problem_type": "regression",
+  "target": "target",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "highdim",
+  "name": "clock_protein_toxicity",
+  "rows": 171,
+  "columns": 1118,
+  "problem_type": "binary_classification",
+  "target": "Toxic",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "highdim",
+  "name": "prostate_cancer_detection",
+  "rows": 322,
+  "columns": 15155,
+  "problem_type": "binary_classification",
+  "target": "ProstateCancer",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "imbalanced_missing",
+  "name": "kdd_cup_09_appetency",
+  "rows": 50000,
+  "columns": 213,
+  "problem_type": "binary_classification",
+  "target": "Appetency",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "imbalanced_missing",
+  "name": "aps_failure",
+  "rows": 76000,
+  "columns": 171,
+  "problem_type": "binary_classification",
+  "target": "AirPressureSystemFailure",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "imbalanced_missing",
+  "name": "polish_companies_bankruptcy",
+  "rows": 5790,
+  "columns": 65,
+  "problem_type": "binary_classification",
+  "target": "company_bankrupt",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "imbalanced_missing",
+  "name": "taiwanese_bankruptcy_prediction",
+  "rows": 6819,
+  "columns": 93,
+  "problem_type": "binary_classification",
+  "target": "Bankrupt",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "imbalanced_missing",
+  "name": "give_me_some_credit",
+  "rows": 150000,
+  "columns": 11,
+  "problem_type": "binary_classification",
+  "target": "FinancialDistressNextTwoYears",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "imbalanced_missing",
+  "name": "santander_customer_satisfaction",
+  "rows": 71080,
+  "columns": 308,
+  "problem_type": "binary_classification",
+  "target": "TARGET",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "imbalanced_missing",
+  "name": "coil_2000",
+  "rows": 9822,
+  "columns": 86,
+  "problem_type": "binary_classification",
+  "target": "MobileHomePolicy",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "small",
+  "name": "airfoil_self_noise",
+  "rows": 1503,
+  "columns": 6,
+  "problem_type": "regression",
+  "target": "scaled-sound-pressure",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "small",
+  "name": "concrete_compressive_strength",
+  "rows": 1030,
+  "columns": 9,
+  "problem_type": "regression",
+  "target": "ConcreteCompressiveStrength",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "small",
+  "name": "qsar_fish_toxicity",
+  "rows": 908,
+  "columns": 7,
+  "problem_type": "regression",
+  "target": "LC50",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "small",
+  "name": "qsar_aquatic_toxicity",
+  "rows": 546,
+  "columns": 9,
+  "problem_type": "regression",
+  "target": "LC50",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "small",
+  "name": "body_density_prediction",
+  "rows": 252,
+  "columns": 14,
+  "problem_type": "regression",
+  "target": "Density",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "small",
+  "name": "heart_disease_cleveland",
+  "rows": 303,
+  "columns": 14,
+  "problem_type": "binary_classification",
+  "target": "heart_disease_diagnosis",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "small",
+  "name": "blood_transfusion",
+  "rows": 748,
+  "columns": 5,
+  "problem_type": "binary_classification",
+  "target": "DonatedBloodInMarch2007",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "small",
+  "name": "credit_g",
+  "rows": 1000,
+  "columns": 21,
+  "problem_type": "binary_classification",
+  "target": "good_or_bad_customer",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "small",
+  "name": "forest_fires",
+  "rows": 517,
+  "columns": 13,
+  "problem_type": "regression",
+  "target": "area",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "large",
+  "name": "home_credit_default_risk",
+  "rows": 307507,
+  "columns": 505,
+  "problem_type": "binary_classification",
+  "target": "TARGET",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "large",
+  "name": "porto_seguro",
+  "rows": 595206,
+  "columns": 38,
+  "problem_type": "binary_classification",
+  "target": "target",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "large",
+  "name": "ieee_fraud_detection",
+  "rows": 590540,
+  "columns": 436,
+  "problem_type": "binary_classification",
+  "target": "isFraud",
+  "time_on": "Transaction_date",
+  "group_on": null
+ },
+ {
+  "group": "large",
+  "name": "rossmann_store_sales",
+  "rows": 844392,
+  "columns": 16,
+  "problem_type": "regression",
+  "target": "Sales",
+  "time_on": "Date",
+  "group_on": null
+ },
+ {
+  "group": "large",
+  "name": "santander_customer_transaction_prediction",
+  "rows": 200000,
+  "columns": 601,
+  "problem_type": "binary_classification",
+  "target": "target",
+  "time_on": null,
+  "group_on": null
+ },
+ {
+  "group": "large",
+  "name": "covertype",
+  "rows": 512625,
+  "columns": 15,
+  "problem_type": "multiclass_classification",
+  "target": "Cover_Type",
+  "time_on": null,
+  "group_on": "Wilderness_Area"
+ },
+ {
+  "group": "large",
+  "name": "homesite_quote_conversion",
+  "rows": 260753,
+  "columns": 296,
+  "problem_type": "binary_classification",
+  "target": "QuoteConversion_Flag",
+  "time_on": null,
+  "group_on": null
+ }
+]

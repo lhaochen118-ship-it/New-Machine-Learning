@@ -1,0 +1,18 @@
+{
+  "unique_name": "hiva_agnostic",
+  "dataset_year": "2007",
+  "domain_str": "chemistry & material science",
+  "dataset_source": "Other",
+  "original_dataset_source_download_link": "https://www.agnostic.inf.ethz.ch",
+  "download_description": "\nWe download the dataset from the challenge platform into predefined folder:\n    \nmkdir -p local-data-warehouse/hiva_agnostic/ && wget -P local-data-warehouse/hiva_agnostic/ https://www.agnostic.inf.ethz.ch/datasets/DataAgnos/HIVA.zip && wget -P local-data-warehouse/hiva_agnostic/ https://www.agnostic.inf.ethz.ch/datasets/ValidAgnos.zip && unzip local-data-warehouse/hiva_agnostic/HIVA.zip -d local-data-warehouse/hiva_agnostic/ && unzip local-data-warehouse/hiva_agnostic/ValidAgnos.zip -d local-data-warehouse/hiva_agnostic/ && rm local-data-warehouse/hiva_agnostic/HIVA.zip && rm local-data-warehouse/hiva_agnostic/ValidAgnos.zip\n",
+  "academic_reference_bibtex": "@inproceedings{guyon2007agnostic,\n  author={Isabelle Guyon and Amir Saffari and Gideon Dror and Gavin Cawley},\n  booktitle={2007 International Joint Conference on Neural Networks}, \n  title={Agnostic Learning vs. Prior Knowledge Challenge}, \n  year={2007},\n  pages={829-834},\n  doi={10.1109/IJCNN.2007.4371065}\n}\n",
+  "academic_reference_bibtex_key": "guyon2007agnostic",
+  "license": "Public Domain",
+  "data_tags": [
+    "IID"
+  ],
+  "curation_comments": "\n- We take the original data with the original labels with three classes.\n- We only take the training data from the challenge, as the original labels are not available for the validation data.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

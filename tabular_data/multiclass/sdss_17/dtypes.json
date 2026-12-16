@@ -1,0 +1,14 @@
+{
+  "alpha": "float64",
+  "delta": "float64",
+  "u": "float64",
+  "g": "float64",
+  "r": "float64",
+  "i": "float64",
+  "z": "float64",
+  "cam_col": "int64",
+  "ObjectType": "category",
+  "redshift": "float64",
+  "plate": "category",
+  "fiber_ID": "category"
+}

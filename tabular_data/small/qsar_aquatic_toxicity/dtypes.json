@@ -1,0 +1,11 @@
+{
+  "TPSA": "float64",
+  "SAacc": "float64",
+  "H-050": "int64",
+  "MLOGP": "float64",
+  "RDCHI": "float64",
+  "GATS1p": "float64",
+  "nN": "int64",
+  "C-040": "int64",
+  "LC50": "float64"
+}

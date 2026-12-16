@@ -1,0 +1,18 @@
+{
+  "unique_name": "qsar_tid_11",
+  "dataset_year": "2015",
+  "domain_str": "chemistry & material science",
+  "dataset_source": "OpenML",
+  "original_dataset_source_download_link": "https://www.openml.org/d/3050",
+  "download_description": "\nWe download the dataset from OpenML to a predefined folder.\n\nmkdir -p local-data-warehouse/qsar_tid_11/ && wget -P local-data-warehouse/qsar_tid_11/ https://www.openml.org/data/download/1674848/11.arff\n",
+  "academic_reference_bibtex": "@article{olier2018meta,\n  title={Meta-QSAR: a large-scale application of meta-learning to drug design and discovery},\n  author={Olier, Ivan and Sadawi, Noureddin and Bickerton, G Richard and Vanschoren, Joaquin and Grosan, Crina and Soldatova, Larisa and King, Ross D},\n  journal={Machine Learning},\n  volume={107},\n  pages={285--311},\n  year={2018},\n  publisher={Springer}\n}\n",
+  "academic_reference_bibtex_key": "olier2018meta",
+  "license": "Public Domain",
+  "data_tags": [
+    "IID"
+  ],
+  "curation_comments": "\n- We drop the \"MOLECULE_CHEMBL_ID\" column.\n- We shuffle the data as it has an original distribution shift.\n- Only one row has a negative value (-6.24) and is thus extremely out-of-distribution, which is likely results from the target being log scaled in the original domain. We remove this row as it is unclear if this is a scaling or labeling error, but we judge it is in all cases a data artifact.\n- We do not log scale the target (it could make sense for this distribution), as the original label is already log transformed.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

@@ -1,0 +1,18 @@
+{
+  "unique_name": "splice",
+  "dataset_year": "1991",
+  "domain_str": "biology & life sciences",
+  "dataset_source": "UCI",
+  "original_dataset_source_download_link": "https://doi.org/10.24432/C5M888",
+  "download_description": "\nWe download the data from the UCI repository and unzip it to a predefined folder.\n\nmkdir -p local-data-warehouse/splice/ && wget -P local-data-warehouse/splice/ https://archive.ics.uci.edu/static/public/69/molecular+biology+splice+junction+gene+sequences.zip && unzip local-data-warehouse/splice/molecular+biology+splice+junction+gene+sequences.zip -d local-data-warehouse/splice/\n",
+  "academic_reference_bibtex": "@article{towell1994knowledge,\n  title={Knowledge-based artificial neural networks},\n  author={Towell, Geoffrey G and Shavlik, Jude W},\n  journal={Artificial intelligence},\n  volume={70},\n  number={1-2},\n  pages={119--165},\n  year={1994},\n  publisher={Elsevier}\n}\n",
+  "academic_reference_bibtex_key": "towell1994knowledge",
+  "license": "CC BY 4.0",
+  "data_tags": [
+    "IID"
+  ],
+  "curation_comments": "\n- We tabularized the fixed-size DNA sequences from the original dataset based on the nucleotide position.\n- We removed the instance ID.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

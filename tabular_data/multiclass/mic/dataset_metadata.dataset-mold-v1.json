@@ -1,0 +1,18 @@
+{
+  "unique_name": "mic",
+  "dataset_year": "2020",
+  "domain_str": "medical & healthcare",
+  "dataset_source": "UCI",
+  "original_dataset_source_download_link": "https://archive.ics.uci.edu/dataset/579/myocardial+infarction+complications",
+  "download_description": "\nWe download the data from the UCI repository and uzip it to a predefined folder.\n\nmkdir -p local-data-warehouse/mic/ && wget -P local-data-warehouse/mic/ https://archive.ics.uci.edu/static/public/579/myocardial+infarction+complications.zip && unzip local-data-warehouse/mic/myocardial+infarction+complications.zip -d local-data-warehouse/mic/ && rm local-data-warehouse/mic/myocardial+infarction+complications.zip\n",
+  "academic_reference_bibtex": "@article{golovenkin2020trajectories,\n  title={Trajectories, bifurcations, and pseudo-time in large clinical datasets: applications to myocardial infarction and diabetes data},\n  author={Golovenkin, Sergey E and Bac, Jonathan and Chervov, Alexander and Mirkes, Evgeny M and Orlova, Yuliya V and Barillot, Emmanuel and Gorban, Alexander N and Zinovyev, Andrei},\n  journal={GigaScience},\n  volume={9},\n  number={11},\n  pages={giaa128},\n  year={2020},\n  publisher={Oxford University Press}\n}\n",
+  "academic_reference_bibtex_key": "golovenkin2020trajectories",
+  "license": "CC BY 4.0",
+  "data_tags": [
+    "IID"
+  ],
+  "curation_comments": "\n- There are 12 possible targets and four possible time moments to predict the targets for this dataset. We use the categorical target as it summarizes the other possible targets. Furthermore, we use the last possible time point for prediction to utilize all available data.\n- We treat \"?\" as missing values.\n- We dropped the \"id\" column.\n- We reversed the ordinal encoding of the target feature.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}
