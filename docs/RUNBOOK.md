@@ -66,7 +66,7 @@ python experiments/r2sl/refit_eval.py results/r2sl/refit/fresh.jsonl 3
 
 Mỗi chunk chỉ chạy ở một nơi tại một thời điểm, vì hai nơi cùng ghi một file sẽ làm hỏng file.
 
-**Trạng thái (16/12/2026, 15:00 UTC):** mọi chunk đã xong trừ `ref-r11-1` (81/330), `ref-r11-2` (30/330) và
+**Trạng thái (16/12/2026, 15:00 UTC):** mọi chunk đã xong (kể cả `r10-ablation`, 19:00 UTC) trừ `ref-r11-1` (81/330), `ref-r11-2` (30/330) và
 `r10-gpboost` (3/6, dừng ở giới hạn 4 giờ của kế hoạch). Kết quả và đánh giá: `docs/batch_20261216_results.md`.
 Chạy `git pull`, rồi `python -m benchmark.jobs list` để xem phần đã xong.
 

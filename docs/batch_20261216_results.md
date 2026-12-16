@@ -20,7 +20,7 @@ Không có job nào ở trạng thái lỗi.
 | `r10-confirm-lgbm/loogeo/bf/xgbfix` | 60/60 mỗi chunk | Kaggle |
 | `r10-rs100` | 100/100 | Kaggle |
 | `r10-gpboost` | 3/6 | dừng ở giới hạn 4 giờ của kế hoạch (cpu_act, elevators, wine_quality) |
-| `r10-ablation` | xem `python -m benchmark.jobs list` | Kaggle |
+| `r10-ablation` | 180/180 | Kaggle (8,1 giờ) |
 
 Chưa chạy ở lượt này: `ref-r11-1` (81/330) và `ref-r11-2` (30/330), vẫn thuộc máy cũ.
 
@@ -61,6 +61,10 @@ So với CatBoost trên 38 bộ mới, chỉ số 1−AUC / 1−R², seed 0–2,
 - 0a: CatBoost tìm ngẫu nhiên 100 cấu hình tốt hơn CatBoost 8 cấu hình −0,89% (14/0/6, p = 0,027). GRAFT so với
   CatBoost_RS100: −0,22%, 10/0/10 ⇒ tiêu chí 0a **không đạt**: lợi thế của GRAFT so với CatBoost trên 20 bộ EXTRA
   không còn rõ khi CatBoost được tinh chỉnh kỹ hơn (thời gian tinh chỉnh RS100 = 59× CatBoost, GRAFT = 19×).
+- 0d (nhân rừng của GRAFT so với nhân RBF / Laplace ARD, 20 bộ × seed 0–2): GRAFT so với GRAFT_RBF −0,70% (8/3/9),
+  so với GRAFT_LAPARD −0,25% (7/3/10); Holm p = 1,0 cho cả hai ⇒ **không đạt**: chưa có bằng chứng nhân rừng tốt hơn
+  nhân thông thường.
+- 0e: STACK_GP tốt hơn GRAFT trên 17/20 bộ (GRAFT +5,23% trung bình), khớp kết quả một phần trước đó.
 - 0c (mô tả, 3/6 bộ trong 4 giờ): GPBoost tệ hơn GRAFT +87% trung bình (cpu_act +207%, elevators +59%,
   wine_quality −4%).
 

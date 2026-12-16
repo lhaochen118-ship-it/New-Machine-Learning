@@ -15,9 +15,11 @@
    per dataset: cpu_act +207.20  elevators +47.59  wine_quality -4.24
 0c GPBoost vs LightGBM (6 x seed 0, descriptive): n=3 seeds=[0] W/T/L 1/0/2  mean +33.47%  median +22.18%  CI [-8.14,+86.38]  p<0.6250  max +86.38%
    per dataset: cpu_act +86.38  elevators +22.18  wine_quality -8.14
-0d GRAFT vs GRAFT_RBF (20 x 3): n=1 seeds=[0, 1, 2] W/T/L 0/0/1  mean +0.22%  median +0.22%  CI [+nan,+nan]  p<1.0000  max +0.22%
-   per dataset: Diabetes130US +0.22
-0d GRAFT vs GRAFT_LAPARD (20 x 3): no complete data
+0d GRAFT vs GRAFT_RBF (20 x 3): n=20 seeds=[0, 1, 2] W/T/L 8/3/9  mean -0.70%  median +0.00%  CI [-2.42,+0.39]  p<0.5732  max +2.33%
+   per dataset: Diabetes130US +0.22  Higgs +0.70  MiniBooNE +1.41  bank-marketing +0.00  covertype -1.01  default-of-cre -0.33  heloc +0.00  jannis +2.33  Brazilian_hous -1.99  MiamiHousing20 -0.05  abalone +1.55  delays_zurich_ -0.09  house_16H_reg +0.02  house_sales -1.30  medical_charge +0.27  nyc-taxi-green -15.33  pol_reg -0.49  sulfur +0.04  superconduct +0.00  yprop_4_1 +0.17
+0d GRAFT vs GRAFT_LAPARD (20 x 3): n=20 seeds=[0, 1, 2] W/T/L 7/3/10  mean -0.25%  median +0.01%  CI [-1.61,+0.68]  p<0.8783  max +3.47%
+   per dataset: Diabetes130US -0.02  Higgs +0.44  MiniBooNE +0.72  bank-marketing +0.00  covertype +1.58  default-of-cre -0.09  heloc +0.00  jannis +3.47  Brazilian_hous -0.06  MiamiHousing20 -0.04  abalone +1.76  delays_zurich_ +0.05  house_16H_reg +0.01  house_sales -1.32  medical_charge +0.02  nyc-taxi-green -11.25  pol_reg -0.87  sulfur +0.53  superconduct +0.00  yprop_4_1 +0.09
+   0d Holm: [np.float64(1.0), np.float64(1.0)] FAIL
 0e GRAFT vs STACK_GP (20 x 3): n=20 seeds=[0, 1, 2] W/T/L 3/0/17  mean +5.23%  median +1.73%  CI [+1.43,+11.66]  p<0.9998  max +58.66%
    per dataset: Diabetes130US +1.07  Higgs +1.73  MiniBooNE +1.16  bank-marketing +0.46  covertype +11.92  default-of-cre -0.50  heloc +0.52  jannis +4.06  Brazilian_hous +58.66  MiamiHousing20 +7.93  abalone +3.57  delays_zurich_ +0.27  house_16H_reg +1.91  house_sales +6.76  medical_charge +2.65  nyc-taxi-green +2.10  pol_reg -2.15  sulfur -0.07  superconduct +1.73  yprop_4_1 +0.86
    0e FAIL (or incomplete)
