@@ -34,3 +34,19 @@ seed), kiểm định Wilcoxon một phía, Holm trên 2 biến thể. Bậc đ�
 
 Mọi biến thể đều được báo cáo. Đây là 19 bộ đã dùng để phát triển, nên kết quả tốt nhất chỉ đủ để đưa sang bước
 xác nhận trên bộ dữ liệu chưa chạm tới, không đủ để tuyên bố thành công.
+
+## Kết quả (chạy sau khi khoá kế hoạch ở trên)
+
+19 bộ × 5 seed, 0 job lỗi. Sai số tương đối theo MSE so với CB_FULL (`results/r2sl/refit/summary.txt`):
+
+| Mô hình | Thắng/Hoà/Thua | Trung bình | p (Holm) | Bậc |
+|:--|:--|:--|:--|:--|
+| R2SL_E v1.0 (tham chiếu) | 1/0/18 | +13,62% | — | — |
+| R2SL_REFIT | 8/10/1 | −0,40% | 0,0547 | Hứa hẹn |
+| R2SL_REFIT_CV | 8/10/1 | −0,44% | 0,0547 | Hứa hẹn |
+
+Đổi backbone sang toàn bộ train xoá hết mức thua +13,6% của v1.0: kết quả âm của Wave 1 đến từ cách đặt thí nghiệm,
+không phải từ cơ chế hiệu chỉnh. Mức lợi nhỏ (lớn nhất ở elevators −3,9%, abalone −2,7%, cpu_act −1,0 đến −1,5%) và
+rất an toàn: γ = 0 ở khoảng 70% số lần fit nên mô hình trùng CatBoost; lần thua duy nhất là Brazilian_houses +0,2%.
+Đây vẫn là dữ liệu phát triển, nên bước tiếp theo là xác nhận trên bộ hồi quy chưa chạm tới (các bộ Hugging Face Long
+sẽ gửi).

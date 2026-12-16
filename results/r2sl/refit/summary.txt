@@ -1,0 +1,8 @@
+R2SL_E vs CB_FULL: n=19 W/T/L 1/0/18 mean +13.62% median +6.84% p 1.0000
+    Ailerons +5.62  Bike_Sharing +4.32  Brazilian_ho +45.42  MiamiHousing +14.89  abalone -0.96  cpu_act +24.84  delays_zuric +0.31  diamonds +2.46  elevators +14.15  house_16H_re +0.08  house_sales +6.46  houses +8.32  medical_char +1.60  nyc-taxi-gre +12.75  pol_reg +36.17  sulfur +56.52  superconduct +18.74  wine_quality +6.84  yprop_4_1 +0.20
+R2SL_REFIT vs CB_FULL: n=19 W/T/L 8/10/1 mean -0.40% median +0.00% p 0.0273 Holm 0.0547  gamma>0 in 26% of fits
+    Ailerons -0.02  Bike_Sharing +0.00  Brazilian_ho +0.19  MiamiHousing +0.00  abalone -2.69  cpu_act -1.02  delays_zuric +0.00  diamonds -0.14  elevators -3.88  house_16H_re +0.00  house_sales +0.00  houses -0.01  medical_char -0.08  nyc-taxi-gre +0.00  pol_reg +0.00  sulfur -0.01  superconduct +0.00  wine_quality +0.00  yprop_4_1 +0.00
+    tier: Promising
+R2SL_REFIT_CV vs CB_FULL: n=19 W/T/L 8/10/1 mean -0.44% median +0.00% p 0.0273 Holm 0.0547  gamma>0 in 32% of fits
+    Ailerons -0.01  Bike_Sharing +0.00  Brazilian_ho +0.23  MiamiHousing +0.00  abalone -2.69  cpu_act -1.49  delays_zuric +0.00  diamonds -0.14  elevators -3.95  house_16H_re +0.00  house_sales +0.00  houses -0.04  medical_char -0.20  nyc-taxi-gre +0.00  pol_reg +0.00  sulfur -0.02  superconduct +0.00  wine_quality +0.00  yprop_4_1 +0.00
+    tier: Promising
