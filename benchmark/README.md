@@ -30,7 +30,7 @@ Báo cáo thực nghiệm: [`REPORT.md`](REPORT.md). File Excel: `results/ML_Ben
 pip install -r requirements.txt scikit-learn xgboost lightgbm catboost openpyxl pandas
 # dữ liệu: 14 tệp CSV vào data/grinsztajn/{clf_num,reg_num}/ (thư mục data/ không đưa lên git)
 #   nguồn: huggingface.co/datasets/inria-soda/tabular-benchmark (clf_num, reg_num),
-#   hoặc bản nén trong repo QuantizeMath, nhánh claude/elegant-sagan-r990hq, thư mục data/
+#   hoặc bản nén trong datasets/grinsztajn_num/ của repo này (trước đây ở repo QuantizeMath)
 #   hoặc đặt biến môi trường BENCH_DATA trỏ tới thư mục chứa clf_num/ và reg_num/
 python -m benchmark.audit          # kiểm tra 14 bộ, so SHA-256
 ```

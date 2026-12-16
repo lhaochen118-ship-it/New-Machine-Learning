@@ -1,16 +1,18 @@
 #!/bin/bash
 # Prepare every dataset the benchmark uses (docs/RUNBOOK.md). Run from anywhere; needs git, unzip and GitHub access
-# to lhaochen118-ship-it/QuantizeMath and to this repository. Nothing secret is stored here.
+# to this repository. Nothing secret is stored here.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# 1. Grinsztajn numeric benchmark (14 dev + 21 extra datasets): zips in QuantizeMath, branch claude/elegant-sagan-r990hq
+# 1. Grinsztajn numeric benchmark (14 dev + 21 extra datasets): zips stored in this repository, datasets/grinsztajn_num/
+#    (moved here from the QuantizeMath repository on 2026-12-16). clf_num.zip is split into parts (<100 MB each).
 if [ ! -d data/grinsztajn/clf_num ] || [ ! -d data/grinsztajn/reg_num ]; then
   mkdir -p data/grinsztajn
-  rm -rf data/_quantizemath
-  git clone --depth 1 --branch claude/elegant-sagan-r990hq \
-    https://github.com/lhaochen118-ship-it/QuantizeMath.git data/_quantizemath
-  for z in data/_quantizemath/data/*.zip; do unzip -oq "$z" -d data/grinsztajn; done
+  (cd datasets/grinsztajn_num && sha256sum -c --quiet SHA256SUMS)
+  cat datasets/grinsztajn_num/clf_num.zip.part* > data/clf_num.zip
+  echo "6ffcbb2c5cbb00f82f8db729845450db99837bbea9dbf975d1b0de63f7fedf50  data/clf_num.zip" | sha256sum -c --quiet
+  unzip -oq data/clf_num.zip -d data/grinsztajn && rm data/clf_num.zip
+  unzip -oq datasets/grinsztajn_num/reg_num.zip -d data/grinsztajn
 fi
 
 # 2. BeyondArena + Grinsztajn categorical (round 11, multiclass): tabular_data/ on the main branch of this repository

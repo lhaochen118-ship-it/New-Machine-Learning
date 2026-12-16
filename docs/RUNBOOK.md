@@ -16,8 +16,8 @@ python -m pytest -q tests         # 83 bài kiểm thử, khoảng 15 phút
 
 `setup_data.sh` làm ba việc:
 
-- Tải 35 bộ Grinsztajn dạng số (14 bộ phát triển và 21 bộ bổ sung) từ repo QuantizeMath, nhánh
-  `claude/elegant-sagan-r990hq`, thư mục `data/`, rồi giải nén vào `data/grinsztajn/`.
+- Giải nén 35 bộ Grinsztajn dạng số (14 bộ phát triển và 21 bộ bổ sung) từ `datasets/grinsztajn_num/` của repo này
+  (chuyển từ repo QuantizeMath ngày 16/12/2026), kiểm SHA-256, vào `data/grinsztajn/`.
 - Lấy `tabular_data/` từ nhánh `main` qua `git worktree` vào `../nml-main`. Thư mục này chứa các bộ BeyondArena và
   Grinsztajn dạng phân loại.
 - Cài `requirements.txt` và kiểm SHA-256.
