@@ -154,3 +154,19 @@ Biến thể dự kiến (lý do ở `docs/round10_results.md`):
 * `GRAFT_LAPLACE2`: Wave 0 cho thấy mode Laplace gần như trùng một bước IRLS (cổng mở hay đóng giống GRAFT ở 20/21 job), nên
   đổi chỗ có thể tạo khác biệt: độ lớn prior. Nhân prior Kf với s ∈ {0.25, 0.5, 1, 2, 4}, chọn s bằng log-evidence
   Laplace (Rasmussen & Williams 2006, công thức 3.32) trên tập train, rồi cổng LOO như hướng 5.
+
+### Bổ sung 16/12/2026 06:40 — hướng S (sau kết quả 0e), viết trước khi chạy
+
+Kết quả 0e: baseline STACK_GP (ghép tuyến tính CatBoost ngoài mẫu với GP nhân rừng trên y, dự báo LOO) tốt hơn GRAFT
+trên 17/20 bộ EXTRA (trung bình +5,23% sai số của GRAFT so với STACK_GP). Hệ số ghép của STACK_GP cho GP trọng số
+lớn (trung vị 1,48), trong khi cổng γ của GRAFT bị chặn ở [0, 1]. Hai giả thuyết, hai biến thể:
+
+- **GRAFT_G3**: GRAFT với cổng LOO cho phép γ ∈ [0, 3] (cùng rủi ro LOO, chỉ nới khoảng). Kiểm tra giả thuyết "chặn
+  γ ≤ 1 là nguyên nhân". Với γ ≤ 1 dự báo trùng GRAFT.
+- **STACK_GP3**: ghép bốn số hạng: hằng số, CatBoost ngoài mẫu, GP trên y (LOO) và hiệu chỉnh GP trên phần dư của
+  GRAFT (LOO, chưa nhân γ); hệ số bằng bình phương tối thiểu (hồi quy) hoặc hợp lý logistic (phân loại).
+
+Wave 0: 14 bộ phát triển × seed 0–2, so với tham chiếu (GRAFT_G3 so với GRAFT; STACK_GP3 so với STACK_GP; STACK_GP so
+với GRAFT và CatBoost để mô tả). Cổng nới (luật 05:40): qua sang xác nhận nếu trung bình ≤ 0 và tệ nhất ≤ +5%.
+Xác nhận chính: các bộ Hugging Face chưa chạm tới khi Long gửi, so với CatBoost, Holm trên các biến thể còn lại, bậc như
+luật 05:40. 20 bộ EXTRA đã được xem cho STACK_GP nên chỉ dùng làm phụ cho các biến thể mới và ghi rõ như vậy.

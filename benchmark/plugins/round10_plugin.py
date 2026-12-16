@@ -48,6 +48,11 @@ GRAFT_LAPLACE2 = _alg("GRAFT_LAPLACE2", "GRAFT (vòng 10)", "Phân loại: mode 
                       tasks=("clf",), laplace=True, laplace_scales=(0.25, 0.5, 1.0, 2.0, 4.0))
 
 
+# amendment 2026-12-16 06:40, direction S (after 0e): stacking and the gate cap
+GRAFT_G3 = _alg("GRAFT_G3", "GRAFT (vòng 10)", "GRAFT với cổng LOO cho phép γ trong [0, 3].", gamma_max=3.0)
+STACK_GP3 = _alg("STACK_GP3", "Stacking (vòng 10)", "Ghép CatBoost, GP trên y và hiệu chỉnh GP trên phần dư (LOO).",
+                 mode="stack3")
+
 # ------------------------------------------------------------------ CatBoost with more borders
 class _CB(BaseEstimator):
     def __init__(self, task="reg", seed=0, cfg=None, border_count=254):

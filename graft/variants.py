@@ -290,12 +290,12 @@ def mean_offdiag_corr(gp, U, seed, m=500):
 class GRAFTX(BaseEstimator):
     def __init__(self, task="reg", seed=0, cfg=None, base="catboost", kernel="forest", residuals="own", m_fit=1000,
                  geometry="ml2", backfit=0, laplace=False, mode="graft", approx="exact", nystrom_m=2000,
-                 nystrom_threshold=0.5, n_folds=N_FOLDS, laplace_scales=None):
+                 nystrom_threshold=0.5, n_folds=N_FOLDS, laplace_scales=None, gamma_max=1.0):
         self.task, self.seed, self.cfg, self.base, self.kernel = task, seed, cfg, base, kernel
         self.residuals, self.m_fit, self.geometry, self.backfit, self.laplace, self.mode = (
             residuals, m_fit, geometry, backfit, laplace, mode)
         self.approx, self.nystrom_m, self.nystrom_threshold = approx, nystrom_m, nystrom_threshold
-        self.n_folds, self.laplace_scales = n_folds, laplace_scales
+        self.n_folds, self.laplace_scales, self.gamma_max = n_folds, laplace_scales, gamma_max
 
     # ---------------------------------------------------------------- setup: once per training set and variant
     def _setup(self, X, y):
@@ -324,7 +324,7 @@ class GRAFTX(BaseEstimator):
             S["nys"] = nystrom_factor(gp, U, self.nystrom_m, self.seed)  # (Z, Q, P)
         else:
             S["K"] = gp.kernel(U, U)
-        if self.mode == "stack":
+        if self.mode in ("stack", "stack3"):
             # GP regression of the standardised response itself (the round-8 ROF-GP), closed-form LOO predictions
             L = cho_factor(S["K"] + gp.tau2_ml_ * np.eye(len(t)), lower=True)
             e, a = loo_residuals(L, t)
@@ -349,6 +349,8 @@ class GRAFTX(BaseEstimator):
         if self.mode == "stack":
             return self._fit_stack(y, oof)
         self._fit_correction(y, oof, S, cache_ok=not self.backfit)
+        if self.mode == "stack3":
+            return self._fit_stack(y, oof, extra=self._mu_loo)
         if self.backfit:
             self._backfit(X, y, S)
         return self
@@ -372,9 +374,16 @@ class GRAFTX(BaseEstimator):
         key = "reg" if self.task == "reg" else ("ref" if self.residuals == "ref" and cache_ok else None)
         sm = self._smoother(S, dv, key).fit(z / sc)
         self.gamma_, self.loo_gain_ = sm.gamma, sm.loo_gain
-        self._set_coef(S, self.gamma_ * sc * sm.a)
+        if self.gamma_max != 1.0:  # round 10, direction S: gate allowed above 1 (same LOO risk, wider interval)
+            zz, mu = z / sc, z / sc - sm.a / sm.diag_inv
+            a_, b_ = float(np.sum(zz * mu / sm.dvar)), float(np.sum(mu * mu / sm.dvar))
+            self.gamma_ = float(np.clip(a_ / b_, 0.0, self.gamma_max)) if b_ > 0 else 0.0
+            self.loo_gain_ = float(1 - np.sum((zz - self.gamma_ * mu) ** 2 / sm.dvar) / np.sum(zz ** 2 / sm.dvar))
+        self._set_coef(S, sc * sm.a)
+        self._raw_coef = self.coef_
+        self.coef_ = self.gamma_ * self._raw_coef
         self._mu_loo = sc * (z / sc - sm.a / sm.diag_inv)
-        self._loo_risk = float(np.sum((z / sc - sm.gamma * (z / sc - sm.a / sm.diag_inv)) ** 2 / sm.dvar))
+        self._loo_risk = float(np.sum((z / sc - self.gamma_ * (z / sc - sm.a / sm.diag_inv)) ** 2 / sm.dvar))
         if key is None:
             sm.release()
 
@@ -424,18 +433,19 @@ class GRAFTX(BaseEstimator):
         else:
             self._loo_risk, self.coef_, self.gamma_, self.loo_gain_, self.model_ = first
 
-    def _fit_stack(self, y, oof):
+    def _fit_stack(self, y, oof, extra=None):
         """Stacking baseline (Breiman 1996): y ~ beta0 + beta1 b + beta2 s, b = out-of-fold base output, s = the
         leave-one-out GP prediction of the standardised response; least squares (reg) or logistic likelihood (clf)."""
         s = self.S_["stack_loo"]
         yf = np.asarray(y, float)
+        F = np.c_[np.ones(len(s)), oof, s] if extra is None else np.c_[np.ones(len(s)), oof, s, extra]
         if self.task == "reg":
-            beta = np.linalg.lstsq(np.c_[np.ones(len(s)), oof, s], yf, rcond=None)[0]
+            beta = np.linalg.lstsq(F, yf, rcond=None)[0]
         else:
             def nll(bt):
-                m = bt[0] + bt[1] * oof + bt[2] * s
+                m = F @ bt
                 return float(np.sum(np.logaddexp(0, m) - yf * m))
-            beta = minimize(nll, np.array([0.0, 1.0, 0.0]), method="L-BFGS-B").x
+            beta = minimize(nll, np.r_[0.0, 1.0, np.zeros(F.shape[1] - 2)], method="L-BFGS-B").x
         self.stack_beta_ = beta
         self.gamma_, self.loo_gain_ = float(beta[2]), float("nan")
         return self
@@ -449,9 +459,12 @@ class GRAFTX(BaseEstimator):
     def margin(self, X):
         X = np.asarray(X, float)
         b = raw_base(self.base, self.model_, X)
-        if self.mode == "stack":
-            bt = self.stack_beta_
-            return bt[0] + bt[1] * b + bt[2] * (self._krow(X) @ self.S_["stack_alpha"])
+        if self.mode in ("stack", "stack3"):
+            bt, kr = self.stack_beta_, self._krow(X)
+            out = bt[0] + bt[1] * b + bt[2] * (kr @ self.S_["stack_alpha"])
+            if self.mode == "stack3":
+                out = out + bt[3] * (kr @ self._raw_coef)
+            return out
         if self.gamma_ == 0.0:
             return b
         return b + self._krow(X) @ self.coef_
@@ -468,6 +481,6 @@ class GRAFTX(BaseEstimator):
         out = {"gamma": float(self.gamma_), "loo_gain": float(self.loo_gain_), "lam": float(self.S_["gp"].lam_)}
         for k, v in self.info_.items():
             out[k] = float(v) if isinstance(v, (np.floating, float, np.integer)) and not isinstance(v, bool) else v
-        if self.mode == "stack":
+        if self.mode in ("stack", "stack3"):
             out["stack_beta"] = [float(v) for v in self.stack_beta_]
         return out
