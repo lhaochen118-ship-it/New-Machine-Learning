@@ -50,3 +50,9 @@ không phải từ cơ chế hiệu chỉnh. Mức lợi nhỏ (lớn nhất ở
 rất an toàn: γ = 0 ở khoảng 70% số lần fit nên mô hình trùng CatBoost; lần thua duy nhất là Brazilian_houses +0,2%.
 Đây vẫn là dữ liệu phát triển, nên bước tiếp theo là xác nhận trên bộ hồi quy chưa chạm tới (các bộ Hugging Face Long
 sẽ gửi).
+
+## Xác nhận trên bộ dữ liệu mới (viết trước khi chạy)
+
+Theo kế hoạch vòng 11 (`docs/round11_plan.md` trên nhánh graft): 18 bộ hồi quy chưa dùng trong `tabular_data/`
+(12 BeyondArena, 6 Grinsztajn có biến phân loại), seed 0–2, cùng cách chia và tiền xử lý (`benchmark/beyond.py`),
+so với CB_FULL, Holm trên 2 biến thể, cùng các bậc ở trên. Kết quả ghi vào `results/r2sl/refit/fresh.jsonl`.
