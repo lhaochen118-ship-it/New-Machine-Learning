@@ -57,3 +57,21 @@ STACK_GP so với CatBoost, GRAFT so với CatBoost, STACK_GP so với GRAFT. B�
 Báo cáo thêm (mô tả, không kiểm định): kết quả theo nhóm (thời gian, theo nhóm, nhiều chiều, mất cân bằng, nhỏ, lớn,
 Grinsztajn), so với baseline mạnh nhất của từng bộ, thời gian chạy. Job lỗi được ghi lại, không điền thay; một bộ chỉ
 vào kiểm định khi đủ cả 3 seed cho cả hai mô hình được so.
+
+## Bổ sung 16/12/2026 08:20 (trước khi có kết quả STACK_GP/GRAFT trên các bộ có hơn 64 đặc trưng)
+
+Lượt chạy đầu bị hệ điều hành dừng vì hết RAM. Nguyên nhân: phần đạo hàm ML-II của nhân rừng giữ hai mảng
+d × 1000 × 1000 (khoảng 7 GB với d = 435). Hai thay đổi, ghi trước khi xem kết quả của các bộ này:
+
+1. Sửa bộ nhớ (`graft/core.py`): tính lại z_j và |u_j − v_j| cho từng đặc trưng trong vòng đạo hàm. Kết quả giống
+   hệt (đã so trên dữ liệu thử: cùng nll và gradient đến từng chữ số).
+2. Giới hạn số chiều của GP: nhân rừng và ML-II tốn O(d·n²); với d từ 100 đến 1518 mỗi job mất từ một đến vài giờ
+   (đo: một lần tính nll với d = 435 mất 25 giây, cần khoảng 70 lần). Vòng 11 vì vậy dùng `STACK_GP_C64` và
+   `GRAFT_C64`: khi d > 64, GP chỉ nhìn 64 đặc trưng quan trọng nhất của CatBoost cấu hình 0 (fit trên phần train
+   nội bộ, không dùng validation hay test); CatBoost vẫn dùng mọi đặc trưng. Khi d ≤ 64 hai thuật toán này trùng
+   hẳn với STACK_GP và GRAFT (đã kiểm: cùng kết quả đến từng chữ số trên qsar_aquatic_toxicity seed 0). Ngưỡng 64
+   chọn để mọi bộ cũ trừ Bioresponse (419) và superconduct (79) không đổi. Kiểm định chính dùng hai tên mới; 7 dòng
+   STACK_GP đã chạy (kick, hotel_booking_demand, california seed 0) được giữ trong `primary.jsonl` làm đối chứng,
+   không vào kiểm định.
+
+Đây là một giới hạn thật của phương pháp (chi phí theo số chiều) và sẽ được ghi trong báo cáo.

@@ -95,7 +95,9 @@ class InfiniteForestGP:
         n = len(z)
         alpha, s2, tau2 = self.unpack(th)
         c = self._coef(s2)
-        E, Z, D = _esp(U, U, alpha, self.R_, keep=True)
+        # Memory: keeping z_j and |u_j - v_j| for every feature costs 2 d n^2 floats (about 7 GB for d = 435,
+        # n = 1000), so they are recomputed per feature in the gradient loop below; the numbers are the same.
+        E = _esp(U, U, alpha, self.R_)
         K0 = np.tensordot(c, E, 1)
         K = K0 + np.diag(tau2 * dv)
         try:
@@ -109,14 +111,16 @@ class InfiniteForestGP:
         for r in range(self.R_ + 1):
             g[self.d + r] = 0.5 * np.sum(W * E[r]) * c[r]
         for j in range(self.d):
+            Dj = np.abs(U[:, j, None] - U[None, :, j])
+            Zj = np.exp(-alpha[j] * Dj)
             Gj = np.zeros((n, n))
             prev = np.ones((n, n))
             Gj += c[1] * prev
             for q in range(1, self.R_):
-                cur = E[q] - Z[j] * prev
+                cur = E[q] - Zj * prev
                 Gj += c[q + 1] * cur
                 prev = cur
-            g[j] = 0.5 * np.sum(W * (Gj * Z[j] * (-alpha[j] * D[j])))
+            g[j] = 0.5 * np.sum(W * (Gj * Zj * (-alpha[j] * Dj)))
         g[-1] = 0.5 * np.sum(np.diag(W) * dv) * tau2
         return nll, g
 

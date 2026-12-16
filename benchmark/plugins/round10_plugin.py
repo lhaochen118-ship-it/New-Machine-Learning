@@ -148,3 +148,11 @@ GPBoost = Algorithm(name="GPBoost", family="Baseline (boosting + GP)", grid=LGBM
                     description="GPBoost 1.8: cây + GP Matérn-1/2 đẳng hướng trên không gian hạng, xấp xỉ Vecchia.",
                     fixed_params={"cov_function": "matern (isotropic)", "shape": 0.5, "gp_approx": "vecchia",
                                   "num_neighbors": 20, "early_stopping": ES_PATIENCE, "es_split": ES_FRAC})
+
+
+# amendment 2026-12-16 08:20 (round 11, docs/round11_plan.md): the GP sees at most 64 features, the base model's
+# 64 most important ones when d > 64; identical to STACK_GP / GRAFT when d <= 64.
+STACK_GP_C64 = _alg("STACK_GP_C64", "Baseline (stacking)", "STACK_GP; GP chỉ dùng 64 đặc trưng quan trọng nhất khi d > 64.",
+                    mode="stack", gp_max_features=64)
+GRAFT_C64 = _alg("GRAFT_C64", "GRAFT", "GRAFT; GP chỉ dùng 64 đặc trưng quan trọng nhất khi d > 64.",
+                 gp_max_features=64)

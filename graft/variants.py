@@ -286,27 +286,42 @@ def mean_offdiag_corr(gp, U, seed, m=500):
     return float((C.sum() - np.trace(C)) / (n * (n - 1)))
 
 
+def gp_columns(base, X, y, task, seed, k):
+    """Columns the GP sees. All of them unless k is set and d > k; then the k most important features of the base
+    model (configuration 0, fitted on the inner split of the training rows only), in their original order. The forest
+    kernel and its type-II ML cost O(d n^2) time, so round 11 caps d at 64 (docs/round11_plan.md, 2026-12-16 08:20)."""
+    d = X.shape[1]
+    if k is None or d <= k:
+        return np.arange(d)
+    Xf, Xe, yf, ye = inner_split(X, y, task, seed)
+    m = fit_base(base, task, seed, GRIDS[base][0], Xf, yf, Xe, ye)
+    imp = np.asarray(m.get_feature_importance() if base == "catboost" else m.feature_importances_, float)
+    return np.sort(np.argsort(-imp, kind="stable")[:k])
+
+
 # ---------------------------------------------------------------- the estimator
 class GRAFTX(BaseEstimator):
     def __init__(self, task="reg", seed=0, cfg=None, base="catboost", kernel="forest", residuals="own", m_fit=1000,
                  geometry="ml2", backfit=0, laplace=False, mode="graft", approx="exact", nystrom_m=2000,
-                 nystrom_threshold=0.5, n_folds=N_FOLDS, laplace_scales=None, gamma_max=1.0):
+                 nystrom_threshold=0.5, n_folds=N_FOLDS, laplace_scales=None, gamma_max=1.0, gp_max_features=None):
         self.task, self.seed, self.cfg, self.base, self.kernel = task, seed, cfg, base, kernel
         self.residuals, self.m_fit, self.geometry, self.backfit, self.laplace, self.mode = (
             residuals, m_fit, geometry, backfit, laplace, mode)
         self.approx, self.nystrom_m, self.nystrom_threshold = approx, nystrom_m, nystrom_threshold
         self.n_folds, self.laplace_scales, self.gamma_max = n_folds, laplace_scales, gamma_max
+        self.gp_max_features = gp_max_features
 
     # ---------------------------------------------------------------- setup: once per training set and variant
     def _setup(self, X, y):
         _clear_if_new(fingerprint(X, y, extra=f"{self.task}|{self.seed}"))
         key = ("setup", self.base, self.kernel, self.m_fit, self.geometry, self.mode, self.approx, self.nystrom_m,
-               self.nystrom_threshold, self.n_folds)
+               self.nystrom_threshold, self.n_folds, self.gp_max_features)
         if key in _CACHE:
             return _CACHE[key], True
         t0 = time.perf_counter()
         rm = RankMap().fit(X)
-        U = rm.transform(X)
+        cols = gp_columns(self.base, X, y, self.task, self.seed, self.gp_max_features)
+        U = rm.transform(X)[:, cols]
         t = 2.0 * np.asarray(y, float) - 1.0 if self.task == "clf" else np.asarray(y, float)
         t = (t - t.mean()) / (t.std() or 1.0)
         if self.kernel == "forest":
@@ -319,7 +334,7 @@ class GRAFTX(BaseEstimator):
         d0 = d0 / np.mean(d0)
         gp.select_ratio(U, z0 / scale, d0)
         geo = loo_geometry(gp, U, z0 / scale, d0, self.seed) if self.geometry == "loo" else None
-        S = dict(rm=rm, U=U, gp=gp, scale=scale, geo=geo, sm={}, nys=None)
+        S = dict(rm=rm, cols=cols, U=U, gp=gp, scale=scale, geo=geo, sm={}, nys=None)
         if self.approx == "auto" and len(U) > self.nystrom_m and mean_offdiag_corr(gp, U, self.seed) >= self.nystrom_threshold:
             S["nys"] = nystrom_factor(gp, U, self.nystrom_m, self.seed)  # (Z, Q, P)
         else:
@@ -452,7 +467,7 @@ class GRAFTX(BaseEstimator):
 
     # ---------------------------------------------------------------- prediction
     def _krow(self, X):
-        V = self.S_["rm"].transform(X)
+        V = self.S_["rm"].transform(X)[:, self.S_["cols"]]
         ref = self.S_["U"] if self.S_["nys"] is None else self.S_["nys"][0]
         return self.S_["gp"].kernel(V, ref)
 
