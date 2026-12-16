@@ -191,3 +191,60 @@ if cs:
     h = holm([c["p"] for c in cs.values()])
     for (a, c), hp in zip(cs.items(), h):
         print(f"   {a}: Holm p {hp:.4f} ->", "PASS" if len(c["keep"]) == 20 and hp < 0.05 and c["rel"].mean() <= -0.01 else "FAIL (or incomplete)")
+
+# ---------------------------------------------------------------- amendment 2026-12-16 05:40 (Long's rule)
+print("=" * 30, "Relaxed rule (amendment 05:40)", "=" * 30)
+
+
+def relaxed_wave0(name, ds, ref="GRAFT", time_cap=None):
+    c = compare(name, ref, ds, S3)
+    if not c["keep"]:
+        print(f"Relaxed Wave 0 {name}: no complete data")
+        return None
+    show(f"Relaxed Wave 0 {name} vs {ref}", c, S3)
+    print("   per dataset:", per_ds(c))
+    ok = len(c["keep"]) == len(ds) and c["rel"].mean() <= 0 and c["rel"].max() <= 0.05
+    if time_cap is not None:
+        tr, tg = time_ratio(name, ds, S3), time_ratio("GRAFT", ds, S3)
+        print(f"   time ratio vs CatBoost {tr:.1f} (GRAFT {tg:.1f})")
+        ok = len(c["keep"]) == len(ds) and c["rel"].mean() <= 0.005 and c["rel"].max() <= 0.05 and tr <= time_cap * tg
+    print(f"   Relaxed Wave 0 {name}:", "PASS -> confirmation" if ok else "not passed")
+    return ok
+
+
+def tier(c, hp, full):
+    m = c["rel"].mean()
+    if not full:
+        return "incomplete"
+    if hp < 0.05 and m < 0:
+        return "Strong Success"
+    if m < 0 and (hp < 0.10 or c["w"] > c["l"]):
+        return "Promising"
+    if abs(m) <= 0.005:
+        return "Inconclusive"
+    if m > 0.01 and c["l"] > c["w"]:
+        return "Failed"
+    return "mildly negative -> try more variants"
+
+
+for a in ["GRAFT_LOOGEO", "GRAFT_BF"]:
+    relaxed_wave0(a, WAVE0)
+relaxed_wave0("GRAFT_LGBM", WAVE0, ref="LightGBM")
+relaxed_wave0("GRAFT_XGB_FIX", WAVE0, ref="XGBoost")
+relaxed_wave0("GRAFT_FAST", WAVE0, time_cap=0.5)
+relaxed_wave0("GRAFT_FAST2", WAVE0, time_cap=0.5)
+relaxed_wave0("GRAFT_LAPLACE", CLF14)
+relaxed_wave0("GRAFT_LAPLACE2", CLF14)
+fam = {}
+for a, b in [("GRAFT_LOOGEO", "GRAFT"), ("GRAFT_BF", "GRAFT"), ("GRAFT_LGBM", "LightGBM"), ("GRAFT_XGB_FIX", "XGBoost"),
+             ("GRAFT_FAST2", "GRAFT"), ("GRAFT_LAPLACE2", "GRAFT")]:
+    ds = EXTRA_CLF[1:] if "LAPLACE" in a else EXTRA20
+    c = compare(a, b, ds, S3)
+    if c["keep"]:
+        fam[a] = (b, c, len(c["keep"]) == len(ds))
+if fam:
+    h = holm([v[1]["p"] for v in fam.values()])
+    for (a, (b, c, full)), hp in zip(fam.items(), h):
+        show(f"Relaxed confirm {a} vs {b}", c, S3)
+        print("   per dataset:", per_ds(c))
+        print(f"   Holm p {hp:.4f} -> {tier(c, hp, full)}")
