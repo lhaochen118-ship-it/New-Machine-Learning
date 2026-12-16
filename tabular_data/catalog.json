@@ -7,7 +7,8 @@
   "problem_type": "binary_classification",
   "target": "IsBadBuy",
   "time_on": "PurchDate",
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "temporal",
@@ -17,7 +18,8 @@
   "problem_type": "binary_classification",
   "target": "IsCanceled",
   "time_on": "arrival_date",
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "temporal",
@@ -27,7 +29,9 @@
   "problem_type": "binary_classification",
   "target": "state",
   "time_on": "created_at",
-  "group_on": null
+  "group_on": null,
+  "status": "caution",
+  "note": "dữ liệu crawl (webrobots), phiên bản do BeyondArena tự xây"
  },
  {
   "group": "temporal",
@@ -37,7 +41,8 @@
   "problem_type": "regression",
   "target": "Sold Price",
   "time_on": "time_index",
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "temporal",
@@ -47,7 +52,9 @@
   "problem_type": "regression",
   "target": "DaysToIssue",
   "time_on": "Filed Date",
-  "group_on": null
+  "group_on": null,
+  "status": "caution",
+  "note": "dữ liệu chính phủ, bài toán do BeyondArena tạo mới (2026)"
  },
  {
   "group": "temporal",
@@ -57,17 +64,8 @@
   "problem_type": "regression",
   "target": "price_doc",
   "time_on": "timestamp",
-  "group_on": null
- },
- {
-  "group": "temporal",
-  "name": "coffee_rating_prediction",
-  "rows": 2369,
-  "columns": 13,
-  "problem_type": "regression",
-  "target": "rating",
-  "time_on": "review_date",
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "temporal",
@@ -77,7 +75,9 @@
   "problem_type": "regression",
   "target": "actual_productivity",
   "time_on": "date",
-  "group_on": null
+  "group_on": null,
+  "status": "caution",
+  "note": "n=1.197, nhiệm vụ do BeyondArena tự định nghĩa lại, ít trích dẫn"
  },
  {
   "group": "temporal",
@@ -87,7 +87,9 @@
   "problem_type": "binary_classification",
   "target": "VCF0702",
   "time_on": "VCF0004",
-  "group_on": null
+  "group_on": null,
+  "status": "caution",
+  "note": "nguồn ANES rất uy tín, nhưng bài toán ML do BeyondArena tạo mới (2026), chưa có kết quả đối chứng"
  },
  {
   "group": "temporal",
@@ -97,7 +99,8 @@
   "problem_type": "binary_classification",
   "target": "target",
   "time_on": "offerdate",
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "grouped",
@@ -107,7 +110,8 @@
   "problem_type": "binary_classification",
   "target": "class",
   "time_on": null,
-  "group_on": "molecule_name"
+  "group_on": "molecule_name",
+  "status": "core"
  },
  {
   "group": "grouped",
@@ -117,7 +121,8 @@
   "problem_type": "regression",
   "target": "log_fps_ratio",
   "time_on": null,
-  "group_on": "HardwareConfigId"
+  "group_on": "HardwareConfigId",
+  "status": "core"
  },
  {
   "group": "grouped",
@@ -127,7 +132,8 @@
   "problem_type": "regression",
   "target": "log_transcoding_time",
   "time_on": null,
-  "group_on": "video_id"
+  "group_on": "video_id",
+  "status": "core"
  },
  {
   "group": "grouped",
@@ -137,7 +143,8 @@
   "problem_type": "regression",
   "target": "Energy",
   "time_on": null,
-  "group_on": "BS"
+  "group_on": "BS",
+  "status": "core"
  },
  {
   "group": "grouped",
@@ -147,7 +154,8 @@
   "problem_type": "regression",
   "target": "runtime",
   "time_on": null,
-  "group_on": "instance_id"
+  "group_on": "instance_id",
+  "status": "core"
  },
  {
   "group": "grouped",
@@ -157,7 +165,9 @@
   "problem_type": "regression",
   "target": "total_UPDRS",
   "time_on": null,
-  "group_on": "subject#"
+  "group_on": "subject#",
+  "status": "caution",
+  "note": "n=502 nhưng chỉ ~42 bệnh nhân (split theo nhóm): rất ít nhóm"
  },
  {
   "group": "grouped",
@@ -167,7 +177,9 @@
   "problem_type": "regression",
   "target": "child_total_elom",
   "time_on": null,
-  "group_on": "id_facility"
+  "group_on": "id_facility",
+  "status": "caution",
+  "note": "bộ mới (2023), gần như chưa được dùng trong benchmark ML trước BeyondArena"
  },
  {
   "group": "multiclass",
@@ -177,7 +189,8 @@
   "problem_type": "multiclass_classification",
   "target": "target",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "multiclass",
@@ -187,7 +200,8 @@
   "problem_type": "multiclass_classification",
   "target": "ObjectType",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "multiclass",
@@ -197,7 +211,8 @@
   "problem_type": "multiclass_classification",
   "target": "AcademicOutcome",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "multiclass",
@@ -207,27 +222,8 @@
   "problem_type": "multiclass_classification",
   "target": "SiteType",
   "time_on": null,
-  "group_on": null
- },
- {
-  "group": "multiclass",
-  "name": "website_phishing",
-  "rows": 1353,
-  "columns": 10,
-  "problem_type": "multiclass_classification",
-  "target": "WebsiteType",
-  "time_on": null,
-  "group_on": null
- },
- {
-  "group": "multiclass",
-  "name": "maternal_health_risk",
-  "rows": 1014,
-  "columns": 7,
-  "problem_type": "multiclass_classification",
-  "target": "RiskLevel",
-  "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "multiclass",
@@ -237,17 +233,9 @@
   "problem_type": "multiclass_classification",
   "target": "LET_IS",
   "time_on": null,
-  "group_on": null
- },
- {
-  "group": "multiclass",
-  "name": "ghanas_indigenous_intel",
-  "rows": 10928,
-  "columns": 11,
-  "problem_type": "multiclass_classification",
-  "target": "rainfall",
-  "time_on": "prediction_time",
-  "group_on": null
+  "group_on": null,
+  "status": "caution",
+  "note": "lớp nhỏ nhất chỉ 12 mẫu (0.7%): metric đa lớp mỗi fold rất dao động"
  },
  {
   "group": "multiclass",
@@ -257,7 +245,8 @@
   "problem_type": "multiclass_classification",
   "target": "NSP",
   "time_on": null,
-  "group_on": "patient_id"
+  "group_on": "patient_id",
+  "status": "core"
  },
  {
   "group": "highdim",
@@ -267,7 +256,8 @@
   "problem_type": "binary_classification",
   "target": "CompoundActive",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "highdim",
@@ -277,7 +267,9 @@
   "problem_type": "regression",
   "target": "MEDIAN_PXC50",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "caution",
+  "note": "8.4% dòng X trùng với 296 nhóm nhãn mâu thuẫn"
  },
  {
   "group": "highdim",
@@ -287,17 +279,8 @@
   "problem_type": "regression",
   "target": "target",
   "time_on": null,
-  "group_on": null
- },
- {
-  "group": "highdim",
-  "name": "clock_protein_toxicity",
-  "rows": 171,
-  "columns": 1118,
-  "problem_type": "binary_classification",
-  "target": "Toxic",
-  "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "highdim",
@@ -307,7 +290,9 @@
   "problem_type": "binary_classification",
   "target": "ProstateCancer",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "caution",
+  "note": "n=322, p=15.154; Baggerly et al. (2004) chỉ ra mẫu phổ có thể do hiệu ứng lô (batch), không phải sinh học"
  },
  {
   "group": "imbalanced_missing",
@@ -317,7 +302,8 @@
   "problem_type": "binary_classification",
   "target": "Appetency",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "imbalanced_missing",
@@ -327,7 +313,8 @@
   "problem_type": "binary_classification",
   "target": "AirPressureSystemFailure",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "imbalanced_missing",
@@ -337,7 +324,8 @@
   "problem_type": "binary_classification",
   "target": "company_bankrupt",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "imbalanced_missing",
@@ -347,7 +335,8 @@
   "problem_type": "binary_classification",
   "target": "Bankrupt",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "imbalanced_missing",
@@ -357,7 +346,8 @@
   "problem_type": "binary_classification",
   "target": "FinancialDistressNextTwoYears",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "imbalanced_missing",
@@ -367,7 +357,8 @@
   "problem_type": "binary_classification",
   "target": "TARGET",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "imbalanced_missing",
@@ -377,7 +368,9 @@
   "problem_type": "binary_classification",
   "target": "MobileHomePolicy",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "caution",
+  "note": "15.9% dòng X trùng: nên khử trùng lặp trước khi chia"
  },
  {
   "group": "small",
@@ -387,7 +380,8 @@
   "problem_type": "regression",
   "target": "scaled-sound-pressure",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "small",
@@ -397,7 +391,8 @@
   "problem_type": "regression",
   "target": "ConcreteCompressiveStrength",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "small",
@@ -407,7 +402,9 @@
   "problem_type": "regression",
   "target": "LC50",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "caution",
+  "note": "14.6% dòng X trùng: nên khử trùng lặp trước khi chia"
  },
  {
   "group": "small",
@@ -417,7 +414,8 @@
   "problem_type": "regression",
   "target": "LC50",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "small",
@@ -427,7 +425,9 @@
   "problem_type": "regression",
   "target": "Density",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "caution",
+  "note": "n=252: phương sai đánh giá rất lớn"
  },
  {
   "group": "small",
@@ -437,7 +437,8 @@
   "problem_type": "binary_classification",
   "target": "heart_disease_diagnosis",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "small",
@@ -447,7 +448,9 @@
   "problem_type": "binary_classification",
   "target": "DonatedBloodInMarch2007",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "caution",
+  "note": "33% dòng X trùng, có nhãn mâu thuẫn, chỉ 4 đặc trưng: tín hiệu yếu, chênh lệch giữa mô hình chủ yếu là nhiễu"
  },
  {
   "group": "small",
@@ -457,7 +460,8 @@
   "problem_type": "binary_classification",
   "target": "good_or_bad_customer",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "small",
@@ -467,7 +471,8 @@
   "problem_type": "regression",
   "target": "area",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "large",
@@ -477,7 +482,8 @@
   "problem_type": "binary_classification",
   "target": "TARGET",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "large",
@@ -487,7 +493,8 @@
   "problem_type": "binary_classification",
   "target": "target",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "large",
@@ -497,7 +504,8 @@
   "problem_type": "binary_classification",
   "target": "isFraud",
   "time_on": "Transaction_date",
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "large",
@@ -507,7 +515,8 @@
   "problem_type": "regression",
   "target": "Sales",
   "time_on": "Date",
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "large",
@@ -517,7 +526,8 @@
   "problem_type": "binary_classification",
   "target": "target",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
  },
  {
   "group": "large",
@@ -527,7 +537,8 @@
   "problem_type": "multiclass_classification",
   "target": "Cover_Type",
   "time_on": null,
-  "group_on": "Wilderness_Area"
+  "group_on": "Wilderness_Area",
+  "status": "core"
  },
  {
   "group": "large",
@@ -537,6 +548,132 @@
   "problem_type": "binary_classification",
   "target": "QuoteConversion_Flag",
   "time_on": null,
-  "group_on": null
+  "group_on": null,
+  "status": "core"
+ },
+ {
+  "group": "categorical",
+  "name": "clf_cat/albert",
+  "status": "core"
+ },
+ {
+  "group": "categorical",
+  "name": "clf_cat/compas-two-years",
+  "status": "caution",
+  "note": "56% dòng X trùng, 529 nhóm nhãn mâu thuẫn; dữ liệu còn gây tranh cãi về đạo đức"
+ },
+ {
+  "group": "categorical",
+  "name": "clf_cat/covertype",
+  "status": "core"
+ },
+ {
+  "group": "categorical",
+  "name": "clf_cat/default-of-credit-card-clients",
+  "status": "core"
+ },
+ {
+  "group": "categorical",
+  "name": "clf_cat/electricity",
+  "status": "core"
+ },
+ {
+  "group": "categorical",
+  "name": "clf_cat/eye_movements",
+  "status": "core"
+ },
+ {
+  "group": "categorical",
+  "name": "clf_cat/road-safety",
+  "status": "core"
+ },
+ {
+  "group": "categorical",
+  "name": "reg_cat/Airlines_DepDelay_1M",
+  "status": "core"
+ },
+ {
+  "group": "categorical",
+  "name": "reg_cat/Allstate_Claims_Severity",
+  "status": "core"
+ },
+ {
+  "group": "categorical",
+  "name": "reg_cat/Bike_Sharing_Demand",
+  "status": "core"
+ },
+ {
+  "group": "categorical",
+  "name": "reg_cat/Brazilian_houses",
+  "status": "core"
+ },
+ {
+  "group": "categorical",
+  "name": "reg_cat/Mercedes_Benz_Greener_Manufacturing",
+  "status": "caution",
+  "note": "21.9% dòng X trùng, 364 nhóm nhãn mâu thuẫn"
+ },
+ {
+  "group": "categorical",
+  "name": "reg_cat/SGEMM_GPU_kernel_performance",
+  "status": "core"
+ },
+ {
+  "group": "categorical",
+  "name": "reg_cat/abalone",
+  "status": "core"
+ },
+ {
+  "group": "categorical",
+  "name": "reg_cat/analcatdata_supreme",
+  "status": "caution",
+  "note": "86% dòng X trùng: như trên"
+ },
+ {
+  "group": "categorical",
+  "name": "reg_cat/delays_zurich_transport",
+  "status": "caution",
+  "note": "99.6% dòng X trùng: gần như chỉ đo nhiễu không giảm được; nên khử trùng lặp hoặc chia theo nhóm X"
+ },
+ {
+  "group": "categorical",
+  "name": "reg_cat/diamonds",
+  "status": "core"
+ },
+ {
+  "group": "categorical",
+  "name": "reg_cat/house_sales",
+  "status": "core"
+ },
+ {
+  "group": "categorical",
+  "name": "reg_cat/medical_charges",
+  "status": "core"
+ },
+ {
+  "group": "categorical",
+  "name": "reg_cat/nyc-taxi-green-dec-2016",
+  "status": "core"
+ },
+ {
+  "group": "categorical",
+  "name": "reg_cat/particulate-matter-ukair-2017",
+  "status": "core"
+ },
+ {
+  "group": "categorical",
+  "name": "reg_cat/seattlecrime6",
+  "status": "caution",
+  "note": "99.2% dòng X trùng (4 đặc trưng): như trên"
+ },
+ {
+  "group": "categorical",
+  "name": "reg_cat/topo_2_1",
+  "status": "core"
+ },
+ {
+  "group": "categorical",
+  "name": "reg_cat/visualizing_soil",
+  "status": "core"
  }
 ]

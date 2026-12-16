@@ -1,4 +1,6 @@
-# Datasets mở rộng (54 BeyondArena + Grinsztajn categorical)
+# Datasets mở rộng (49 BeyondArena + 24 Grinsztajn categorical)
+
+**Xem `AUDIT.md`**: đã loại 5 bộ kém tin cậy; mỗi bộ có `status` là `core` (dùng để ra quyết định) hoặc `caution` (chỉ để tham khảo).
 
 Nguồn: [TabArena/BeyondArena](https://huggingface.co/datasets/TabArena/BeyondArena) và hai thư mục `clf_cat`, `reg_cat` của
 [inria-soda/tabular-benchmark](https://huggingface.co/datasets/inria-soda/tabular-benchmark), tải ngày 2026-12-16.
@@ -20,94 +22,91 @@ Vì GitHub chặn file trên 100 MB nên có 3 thay đổi so với bản gốc:
 
 ## 1. Dịch theo thời gian (`temporal/`)
 
-| tên | dòng | cột | bài toán | nhãn | time_on | group_on |
-|---|---:|---:|---|---|---|---|
-| kick | 72,983 | 33 | binary_classification | `IsBadBuy` | PurchDate |  |
-| hotel_booking_demand | 81,418 | 32 | binary_classification | `IsCanceled` | arrival_date |  |
-| kickstarter | 187,118 | 16 | binary_classification | `state` | created_at |  |
-| california_house_prices_2020 | 41,528 | 42 | regression | `Sold Price` | time_index |  |
-| sf_permit_time | 116,954 | 38 | regression | `DaysToIssue` | Filed Date |  |
-| sberbank_housing_market_forecasting | 27,195 | 387 | regression | `price_doc` | timestamp |  |
-| coffee_rating_prediction | 2,369 | 13 | regression | `rating` | review_date |  |
-| garments_worker_productivity | 1,197 | 16 | regression | `actual_productivity` | date |  |
-| anes_voting_2026 | 48,587 | 319 | binary_classification | `VCF0702` | VCF0004 |  |
-| acquire_valued_shoppers_challenge | 160,057 | 112 | binary_classification | `target` | offerdate |  |
+| tên | status | dòng | cột | bài toán | nhãn | time_on | group_on |
+|---|---|---:|---:|---|---|---|---|
+| kick | core | 72,983 | 33 | binary_classification | `IsBadBuy` | PurchDate |  |
+| hotel_booking_demand | core | 81,418 | 32 | binary_classification | `IsCanceled` | arrival_date |  |
+| kickstarter | caution | 187,118 | 16 | binary_classification | `state` | created_at |  |
+| california_house_prices_2020 | core | 41,528 | 42 | regression | `Sold Price` | time_index |  |
+| sf_permit_time | caution | 116,954 | 38 | regression | `DaysToIssue` | Filed Date |  |
+| sberbank_housing_market_forecasting | core | 27,195 | 387 | regression | `price_doc` | timestamp |  |
+| garments_worker_productivity | caution | 1,197 | 16 | regression | `actual_productivity` | date |  |
+| anes_voting_2026 | caution | 48,587 | 319 | binary_classification | `VCF0702` | VCF0004 |  |
+| acquire_valued_shoppers_challenge | core | 160,057 | 112 | binary_classification | `target` | offerdate |  |
 
 ## 2. Dòng theo nhóm (`grouped/`)
 
-| tên | dòng | cột | bài toán | nhãn | time_on | group_on |
-|---|---:|---:|---|---|---|---|
-| musk | 6,598 | 168 | binary_classification | `class` |  | molecule_name |
-| video_game_fps_prediction | 12,288 | 40 | regression | `log_fps_ratio` |  | HardwareConfigId |
-| video_transcoding_time_prediction | 68,784 | 20 | regression | `log_transcoding_time` |  | video_id |
-| 5g_energy_consumption | 92,629 | 22 | regression | `Energy` |  | BS |
-| sat11_hand_algo_runtime | 2,960 | 171 | regression | `runtime` |  | instance_id |
-| telemonitoring_parkinsons_biomedical_voice_measurements | 502 | 21 | regression | `total_UPDRS` |  | subject# |
-| early_learning_predictors | 18,874 | 745 | regression | `child_total_elom` |  | id_facility |
+| tên | status | dòng | cột | bài toán | nhãn | time_on | group_on |
+|---|---|---:|---:|---|---|---|---|
+| musk | core | 6,598 | 168 | binary_classification | `class` |  | molecule_name |
+| video_game_fps_prediction | core | 12,288 | 40 | regression | `log_fps_ratio` |  | HardwareConfigId |
+| video_transcoding_time_prediction | core | 68,784 | 20 | regression | `log_transcoding_time` |  | video_id |
+| 5g_energy_consumption | core | 92,629 | 22 | regression | `Energy` |  | BS |
+| sat11_hand_algo_runtime | core | 2,960 | 171 | regression | `runtime` |  | instance_id |
+| telemonitoring_parkinsons_biomedical_voice_measurements | caution | 502 | 21 | regression | `total_UPDRS` |  | subject# |
+| early_learning_predictors | caution | 18,874 | 745 | regression | `child_total_elom` |  | id_facility |
 
 ## 3. Nhiều lớp (`multiclass/`)
 
-| tên | dòng | cột | bài toán | nhãn | time_on | group_on |
-|---|---:|---:|---|---|---|---|
-| otto_group_product_classification_challenge | 61,878 | 94 | multiclass_classification | `target` |  |  |
-| sdss_17 | 78,053 | 12 | multiclass_classification | `ObjectType` |  |  |
-| predict_students_dropout_and_academic_success | 4,424 | 37 | multiclass_classification | `AcademicOutcome` |  |  |
-| splice | 3,190 | 61 | multiclass_classification | `SiteType` |  |  |
-| website_phishing | 1,353 | 10 | multiclass_classification | `WebsiteType` |  |  |
-| maternal_health_risk | 1,014 | 7 | multiclass_classification | `RiskLevel` |  |  |
-| mic | 1,699 | 112 | multiclass_classification | `LET_IS` |  |  |
-| ghanas_indigenous_intel | 10,928 | 11 | multiclass_classification | `rainfall` | prediction_time |  |
-| cardiotocography | 2,126 | 24 | multiclass_classification | `NSP` |  | patient_id |
+| tên | status | dòng | cột | bài toán | nhãn | time_on | group_on |
+|---|---|---:|---:|---|---|---|---|
+| otto_group_product_classification_challenge | core | 61,878 | 94 | multiclass_classification | `target` |  |  |
+| sdss_17 | core | 78,053 | 12 | multiclass_classification | `ObjectType` |  |  |
+| predict_students_dropout_and_academic_success | core | 4,424 | 37 | multiclass_classification | `AcademicOutcome` |  |  |
+| splice | core | 3,190 | 61 | multiclass_classification | `SiteType` |  |  |
+| mic | caution | 1,699 | 112 | multiclass_classification | `LET_IS` |  |  |
+| cardiotocography | core | 2,126 | 24 | multiclass_classification | `NSP` |  | patient_id |
 
 ## 4. Nhiều chiều (`highdim/`)
 
-| tên | dòng | cột | bài toán | nhãn | time_on | group_on |
-|---|---:|---:|---|---|---|---|
-| hiva_agnostic | 3,845 | 1519 | binary_classification | `CompoundActive` |  |  |
-| qsar_tid_11 | 5,741 | 1025 | regression | `MEDIAN_PXC50` |  |  |
-| santander_transaction_value | 4,447 | 541 | regression | `target` |  |  |
-| clock_protein_toxicity | 171 | 1118 | binary_classification | `Toxic` |  |  |
-| prostate_cancer_detection | 322 | 15155 | binary_classification | `ProstateCancer` |  |  |
+| tên | status | dòng | cột | bài toán | nhãn | time_on | group_on |
+|---|---|---:|---:|---|---|---|---|
+| hiva_agnostic | core | 3,845 | 1519 | binary_classification | `CompoundActive` |  |  |
+| qsar_tid_11 | caution | 5,741 | 1025 | regression | `MEDIAN_PXC50` |  |  |
+| santander_transaction_value | core | 4,447 | 541 | regression | `target` |  |  |
+| prostate_cancer_detection | caution | 322 | 15155 | binary_classification | `ProstateCancer` |  |  |
 
 ## 5. Mất cân bằng lớp, nhiều ô trống (`imbalanced_missing/`)
 
-| tên | dòng | cột | bài toán | nhãn | time_on | group_on |
-|---|---:|---:|---|---|---|---|
-| kdd_cup_09_appetency | 50,000 | 213 | binary_classification | `Appetency` |  |  |
-| aps_failure | 76,000 | 171 | binary_classification | `AirPressureSystemFailure` |  |  |
-| polish_companies_bankruptcy | 5,790 | 65 | binary_classification | `company_bankrupt` |  |  |
-| taiwanese_bankruptcy_prediction | 6,819 | 93 | binary_classification | `Bankrupt` |  |  |
-| give_me_some_credit | 150,000 | 11 | binary_classification | `FinancialDistressNextTwoYears` |  |  |
-| santander_customer_satisfaction | 71,080 | 308 | binary_classification | `TARGET` |  |  |
-| coil_2000 | 9,822 | 86 | binary_classification | `MobileHomePolicy` |  |  |
+| tên | status | dòng | cột | bài toán | nhãn | time_on | group_on |
+|---|---|---:|---:|---|---|---|---|
+| kdd_cup_09_appetency | core | 50,000 | 213 | binary_classification | `Appetency` |  |  |
+| aps_failure | core | 76,000 | 171 | binary_classification | `AirPressureSystemFailure` |  |  |
+| polish_companies_bankruptcy | core | 5,790 | 65 | binary_classification | `company_bankrupt` |  |  |
+| taiwanese_bankruptcy_prediction | core | 6,819 | 93 | binary_classification | `Bankrupt` |  |  |
+| give_me_some_credit | core | 150,000 | 11 | binary_classification | `FinancialDistressNextTwoYears` |  |  |
+| santander_customer_satisfaction | core | 71,080 | 308 | binary_classification | `TARGET` |  |  |
+| coil_2000 | caution | 9,822 | 86 | binary_classification | `MobileHomePolicy` |  |  |
 
 ## 6. Rất nhỏ (`small/`)
 
-| tên | dòng | cột | bài toán | nhãn | time_on | group_on |
-|---|---:|---:|---|---|---|---|
-| airfoil_self_noise | 1,503 | 6 | regression | `scaled-sound-pressure` |  |  |
-| concrete_compressive_strength | 1,030 | 9 | regression | `ConcreteCompressiveStrength` |  |  |
-| qsar_fish_toxicity | 908 | 7 | regression | `LC50` |  |  |
-| qsar_aquatic_toxicity | 546 | 9 | regression | `LC50` |  |  |
-| body_density_prediction | 252 | 14 | regression | `Density` |  |  |
-| heart_disease_cleveland | 303 | 14 | binary_classification | `heart_disease_diagnosis` |  |  |
-| blood_transfusion | 748 | 5 | binary_classification | `DonatedBloodInMarch2007` |  |  |
-| credit_g | 1,000 | 21 | binary_classification | `good_or_bad_customer` |  |  |
-| forest_fires | 517 | 13 | regression | `area` |  |  |
+| tên | status | dòng | cột | bài toán | nhãn | time_on | group_on |
+|---|---|---:|---:|---|---|---|---|
+| airfoil_self_noise | core | 1,503 | 6 | regression | `scaled-sound-pressure` |  |  |
+| concrete_compressive_strength | core | 1,030 | 9 | regression | `ConcreteCompressiveStrength` |  |  |
+| qsar_fish_toxicity | caution | 908 | 7 | regression | `LC50` |  |  |
+| qsar_aquatic_toxicity | core | 546 | 9 | regression | `LC50` |  |  |
+| body_density_prediction | caution | 252 | 14 | regression | `Density` |  |  |
+| heart_disease_cleveland | core | 303 | 14 | binary_classification | `heart_disease_diagnosis` |  |  |
+| blood_transfusion | caution | 748 | 5 | binary_classification | `DonatedBloodInMarch2007` |  |  |
+| credit_g | core | 1,000 | 21 | binary_classification | `good_or_bad_customer` |  |  |
+| forest_fires | core | 517 | 13 | regression | `area` |  |  |
 
 ## 7. Rất lớn (`large/`)
 
-| tên | dòng | cột | bài toán | nhãn | time_on | group_on |
-|---|---:|---:|---|---|---|---|
-| home_credit_default_risk | 307,507 | 505 | binary_classification | `TARGET` |  |  |
-| porto_seguro | 595,206 | 38 | binary_classification | `target` |  |  |
-| ieee_fraud_detection | 590,540 | 436 | binary_classification | `isFraud` | Transaction_date |  |
-| rossmann_store_sales | 844,392 | 16 | regression | `Sales` | Date |  |
-| santander_customer_transaction_prediction | 200,000 | 601 | binary_classification | `target` |  |  |
-| covertype | 512,625 | 15 | multiclass_classification | `Cover_Type` |  | Wilderness_Area |
-| homesite_quote_conversion | 260,753 | 296 | binary_classification | `QuoteConversion_Flag` |  |  |
+| tên | status | dòng | cột | bài toán | nhãn | time_on | group_on |
+|---|---|---:|---:|---|---|---|---|
+| home_credit_default_risk | core | 307,507 | 505 | binary_classification | `TARGET` |  |  |
+| porto_seguro | core | 595,206 | 38 | binary_classification | `target` |  |  |
+| ieee_fraud_detection | core | 590,540 | 436 | binary_classification | `isFraud` | Transaction_date |  |
+| rossmann_store_sales | core | 844,392 | 16 | regression | `Sales` | Date |  |
+| santander_customer_transaction_prediction | core | 200,000 | 601 | binary_classification | `target` |  |  |
+| covertype | core | 512,625 | 15 | multiclass_classification | `Cover_Type` |  | Wilderness_Area |
+| homesite_quote_conversion | core | 260,753 | 296 | binary_classification | `QuoteConversion_Flag` |  |  |
 
 ## 8. Đặc trưng dạng nhãn (`categorical/`)
 
-- `clf_cat` (7 bộ): albert, compas-two-years, covertype, default-of-credit-card-clients, electricity, eye_movements, road-safety
-- `reg_cat` (17 bộ): Airlines_DepDelay_1M, Allstate_Claims_Severity, Bike_Sharing_Demand, Brazilian_houses, Mercedes_Benz_Greener_Manufacturing, SGEMM_GPU_kernel_performance, abalone, analcatdata_supreme, delays_zurich_transport, diamonds, house_sales, medical_charges, nyc-taxi-green-dec-2016, particulate-matter-ukair-2017, seattlecrime6, topo_2_1, visualizing_soil
+Cột cuối là nhãn. Bộ đánh dấu * có `status: caution`.
+
+- `clf_cat` (7 bộ): albert, compas-two-years*, covertype, default-of-credit-card-clients, electricity, eye_movements, road-safety
+- `reg_cat` (17 bộ): Airlines_DepDelay_1M, Allstate_Claims_Severity, Bike_Sharing_Demand, Brazilian_houses, Mercedes_Benz_Greener_Manufacturing*, SGEMM_GPU_kernel_performance, abalone, analcatdata_supreme*, delays_zurich_transport*, diamonds, house_sales, medical_charges, nyc-taxi-green-dec-2016, particulate-matter-ukair-2017, seattlecrime6*, topo_2_1, visualizing_soil

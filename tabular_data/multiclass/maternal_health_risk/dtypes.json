@@ -1,9 +1,0 @@
-{
-  "Age": "int64",
-  "SystolicBP": "int64",
-  "DiastolicBP": "int64",
-  "BS": "float64",
-  "BodyTemp": "float64",
-  "HeartRate": "int64",
-  "RiskLevel": "category"
-}

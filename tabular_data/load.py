@@ -17,14 +17,10 @@ import pandas as pd
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 
-def list_datasets(group=None):
-    cat = json.load(open(os.path.join(ROOT, "catalog.json")))
-    out = [r for r in cat if group is None or r["group"] == group]
-    if group in (None, "categorical"):
-        for f in sorted(glob.glob(os.path.join(ROOT, "categorical", "*", "*.csv.gz"))):
-            sub = os.path.basename(os.path.dirname(f))
-            out.append({"group": "categorical", "name": f"{sub}/{os.path.basename(f)[:-7]}"})
-    return out
+def list_datasets(group=None, status=None):
+    """Rows of catalog.json. status: "core" (đáng tin), "caution" (dùng được nhưng có điểm yếu, xem AUDIT.md) or None (all)."""
+    cat = json.load(open(os.path.join(ROOT, "catalog.json"), encoding="utf-8"))
+    return [r for r in cat if (group is None or r["group"] == group) and (status is None or r["status"] == status)]
 
 
 def _dir(name):
