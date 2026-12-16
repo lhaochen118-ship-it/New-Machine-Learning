@@ -1,0 +1,18 @@
+{
+  "Store": "category",
+  "DayOfWeek": "category",
+  "Date": "datetime64[ns]",
+  "Sales": "int64",
+  "Promo": "int64",
+  "StateHoliday": "category",
+  "SchoolHoliday": "int64",
+  "StoreType": "category",
+  "Assortment": "category",
+  "CompetitionDistance": "float64",
+  "CompetitionOpenSinceMonth": "float64",
+  "CompetitionOpenSinceYear": "float64",
+  "Promo2": "int64",
+  "Promo2SinceWeek": "float64",
+  "Promo2SinceYear": "float64",
+  "PromoInterval": "category"
+}

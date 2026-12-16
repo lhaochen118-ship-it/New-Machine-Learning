@@ -1,0 +1,18 @@
+{
+  "unique_name": "home_credit_default_risk",
+  "dataset_year": "2018",
+  "domain_str": "finance",
+  "dataset_source": "Kaggle",
+  "original_dataset_source_download_link": "https://www.kaggle.com/c/home-credit-default-risk",
+  "download_description": "\nWe download the files from the Kaggle data. This dataset starts as a SQL database with multiple tables, so it has multiple files.\n\nkaggle competitions download -c home-credit-default-risk && unzip home-credit-default-risk.zip -d data_files && rm home-credit-default-risk.zip\nmkdir -p local-data-warehouse/home_credit_default_risk && mv data_files local-data-warehouse/home_credit_default_risk/\n",
+  "academic_reference_bibtex": "@misc{Montoya2018HomeCreditDefaultRisk,\n  author = {Anna Montoya and inversion and Kirill Odintsov and Martin Kotek},\n  title  = {Home Credit Default Risk},\n  year   = {2018},\n  howpublished = {\\url{https://kaggle.com/competitions/home-credit-default-risk}},\n  note   = {Kaggle competition}\n}\n",
+  "academic_reference_bibtex_key": "Montoya2018HomeCreditDefaultRisk",
+  "license": "Kaggle Competition Rules",
+  "data_tags": [
+    "IID"
+  ],
+  "curation_comments": "\nWe start with the SQL tables from Kaggle. We then merge these tables into a single file following the top Kaggle solutions.\nWe start from this file.\n\n- The top solutions start with various features from public notebooks/kernels. When selecting the kernel to use as our starting point, we looked among the most popular and best performance on the leaderboard. We found https://www.kaggle.com/code/jsaguiar/lightgbm-with-simple-features?scriptVersionId=6025993 and its follow-up https://www.kaggle.com/code/ogrellier/lighgbm-with-selected-features. We use the later one, because it performance better and comes with a reduced set of features from the initial raw merges. Note, this may introduce a slight bias, as the feature selection was done for LGBM.\n- We do not follow the script exactly. We do not ordinal encode binary features. Moreover, we do not apply one-hot encoding to all categorical columns. Instead, we do it only when need for aggregations and otherwise keep the categorical column with the original semantics. Moreover, we fix some bugs in the original script that cause it to crash when run out of the box.\n- We drop a duplicated column after preprocessing.\n- We replace values that became inf after aggregation with NaN. This occurred across several aggregated columns.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

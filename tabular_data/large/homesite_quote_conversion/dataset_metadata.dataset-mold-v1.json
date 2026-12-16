@@ -1,0 +1,19 @@
+{
+  "unique_name": "homesite_quote_conversion",
+  "dataset_year": "2015",
+  "domain_str": "insurance",
+  "dataset_source": "Kaggle",
+  "original_dataset_source_download_link": "https://www.kaggle.com/competitions/homesite-quote-conversion",
+  "download_description": "\nWe use the train.csv from the Kaggle competition.\n\nkaggle competitions download -c homesite-quote-conversion -f train.csv.zip && unzip train.csv.zip &&  rm train.csv.zip\nmkdir -p local-data-warehouse/homesite_quote_conversion && mv train.csv local-data-warehouse/homesite_quote_conversion/\n",
+  "academic_reference_bibtex": "@misc{Darrel2015HomesiteQuoteConversion,\n  author = {Darrel and Stephen D. Stayton and Will Cukierski},\n  title  = {Homesite Quote Conversion},\n  year   = {2015},\n  howpublished = {\\url{https://kaggle.com/competitions/homesite-quote-conversion}},\n  note   = {Kaggle competition}\n}\n",
+  "academic_reference_bibtex_key": "Darrel2015HomesiteQuoteConversion",
+  "license": "Kaggle Competition Rules",
+  "data_tags": [
+    "IID",
+    "Anonymized"
+  ],
+  "curation_comments": "\nWe start with the train.csv from Kaggle.\n\n- The data has been anonymized, so feature meanings are unknown.\n- The data contains decoded spatial information.\n- We fix the Field10 column to be integer instead of string with ',' characters.\n- We convert the Original_Quote_Date to datetime.\n- IMPORTANT NOTE: this dataset was used as a non-IID task by TabRed. We keep it as an IID task, because: (A) the Kaggle discussions regarding validation converged on doing IID cross-validation, (B) based on our understanding of the prediction task IID seems most appropriate, and (C) the official test data on Kaggle contains timestamps from the same period as the train. Concluding from this, we think that treating the data as IID is appropriate and that potential temporal leakage is insignificant (due to A and B) or intended (due to C).\n- We drop the ID number and constant columns.\n- We replace -1 with NaN (https://www.kaggle.com/competitions/homesite-quote-conversion/discussion/17417) and keep ordinals as numeric features following TabRed's preprocessing.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

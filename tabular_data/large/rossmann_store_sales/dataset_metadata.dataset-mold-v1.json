@@ -1,0 +1,19 @@
+{
+  "unique_name": "rossmann_store_sales",
+  "dataset_year": "2015",
+  "domain_str": "business & marketing",
+  "dataset_source": "Kaggle",
+  "original_dataset_source_download_link": "https://www.kaggle.com/competitions/rossmann-store-sales/overview",
+  "download_description": "\nkaggle competitions download -c rossmann-store-sales \\\n&& mkdir -p local-data-warehouse/rossmann_store_sales \\\n&& mv rossmann-store-sales.zip local-data-warehouse/rossmann_store_sales \\\n&& unzip local-data-warehouse/rossmann_store_sales/rossmann-store-sales.zip -d local-data-warehouse/rossmann_store_sales \\\n&& rm local-data-warehouse/rossmann_store_sales/rossmann-store-sales.zip\n",
+  "academic_reference_bibtex": "@misc{kaggle_rossmann_store_sales,\n    title        = {Rossmann Store Sales},\n    author       = {{Kaggle}},\n    howpublished = {\\url{https://www.kaggle.com/competitions/rossmann-store-sales/overview}},\n    note         = {Kaggle competition page. Accessed: 2026-03-19},\n    year         = {2015}\n}\n",
+  "academic_reference_bibtex_key": "kaggle_rossmann_store_sales",
+  "license": "Kaggle License",
+  "data_tags": [
+    "Non-IID",
+    "Temporal"
+  ],
+  "curation_comments": "\n- We merge the store data with the train data.\n- The data is from a Kaggle competition with a temporal split, so the test data cannot be used for unsupervised approachs.\n- The winning solution is public: https://storage.googleapis.com/kaggle-forum-message-attachments/102102/3454/Rossmann_nr1_doc.pdf.\n- The competition used 48 days for testing. The description says \"Rossmann store managers are tasked with predicting their daily sales for up to six weeks in advance\". Therefore, we define the same horizon for defining our test splits and add one day between train/test as a planning gap.\n- We transform the date column to datetime format.\n- We exclude days when the store is closed since they all have zero sales and are trivial to predict. We drop the Open column.\n- We assign categorical data type to the Store column and the DayOfWeek column.\n- For the train data, the # of customers per day is given, which is not available at the prediction point for the test data. The 1st-place solution says that one model variation computed recent-history features on the number of customers instead of sales, and also used store-level aggregates such as average sales per customer. However this would mean that we have to define split-specific splits. Since many high performing solutions did not utilize customer information, we drop the column.\n- The StateHoliday column has two encodings for the entry 0, one as number and one as object. We combine them into one category.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

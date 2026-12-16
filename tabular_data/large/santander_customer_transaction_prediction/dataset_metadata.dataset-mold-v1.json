@@ -1,0 +1,19 @@
+{
+  "unique_name": "santander_customer_transaction_prediction",
+  "dataset_year": "2019",
+  "domain_str": "finance",
+  "dataset_source": "Kaggle",
+  "original_dataset_source_download_link": "https://www.kaggle.com/c/santander-customer-transaction-prediction",
+  "download_description": "\nWe use the train.csv from the Kaggle competition.\n\nkaggle competitions download -c santander-customer-transaction-prediction -f train.csv && unzip train.csv.zip &&  rm train.csv.zip\nmkdir -p local-data-warehouse/santander_customer_transaction_prediction && mv train.csv local-data-warehouse/santander_customer_transaction_prediction/\n",
+  "academic_reference_bibtex": "@misc{Piedra2019SantanderCustomerTransactionPrediction,\n  author = {Mercedes Piedra and Sohier Dane and Soraya Jimenez},\n  title  = {Santander Customer Transaction Prediction},\n  year   = {2019},\n  howpublished = {\\url{https://kaggle.com/competitions/santander-customer-transaction-prediction}},\n  note   = {Kaggle competition}\n}\n",
+  "academic_reference_bibtex_key": "Piedra2019SantanderCustomerTransactionPrediction",
+  "license": "Kaggle Competition Rules",
+  "data_tags": [
+    "IID",
+    "Anonymized"
+  ],
+  "curation_comments": "\nWe start with the train.csv from Kaggle.\n\n- The data has been anonymized, so feature meanings are unknown.\n- The data seems to be generated or created for the competition. Most features are perfectly normally distributed.\n- Kaggle experts found various uniqueness-based features and had to filter fake samples from the test data. We apply the uniqueness-based features.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

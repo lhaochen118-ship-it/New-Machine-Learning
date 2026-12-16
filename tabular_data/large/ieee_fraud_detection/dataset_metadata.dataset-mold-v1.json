@@ -1,0 +1,19 @@
+{
+  "unique_name": "ieee_fraud_detection",
+  "dataset_year": "2019",
+  "domain_str": "finance",
+  "dataset_source": "Kaggle",
+  "original_dataset_source_download_link": "https://www.kaggle.com/competitions/ieee-fraud-detection/overview",
+  "download_description": "\nkaggle competitions download -c ieee-fraud-detection -p local-data-warehouse/ieee_fraud_detection \\\n&& unzip local-data-warehouse/ieee_fraud_detection/ieee-fraud-detection.zip -d local-data-warehouse/ieee_fraud_detection/ \\\n&& rm local-data-warehouse/ieee_fraud_detection/ieee-fraud-detection.zip\n",
+  "academic_reference_bibtex": "@misc{ieee-fraud-detection,\n    author = {Addison Howard and Bernadette Bouchon-Meunier and IEEE CIS and inversion and John Lei and Lynn@Vesta and Marcus2010 and Prof. Hussein Abbass},\n    title = {IEEE-CIS Fraud Detection},\n    year = {2019},\n    howpublished = {\\url{https://kaggle.com/competitions/ieee-fraud-detection}},\n    note = {Kaggle}\n}\n",
+  "academic_reference_bibtex_key": "ieee-fraud-detection",
+  "license": "non-commercial purposes only, including academic research",
+  "data_tags": [
+    "Non-IID",
+    "Temporal"
+  ],
+  "curation_comments": "\n- We use insights of the first place solution on Kaggle for conceptualizing the task: https://www.kaggle.com/competitions/ieee-fraud-detection/discussion/111284\n- The data is given as transactions, but the task is to predict fraudulent clients. Once a transaction is detected as fraud, the entire account is considered fraudulent.\n- The competition host commented on the labeling logic: \"The logic of our labeling is define reported chargeback on the card as fraud transaction (isFraud=1) and transactions posterior to it with either user account, email address or billing address directly linked to these attributes as fraud too\" (https://www.kaggle.com/c/ieee-fraud-detection/discussion/101203#589276)\n- We load train_transaction.csv and train_identity.csv and merge them on TransactionID.\n- We derive Transaction_date from TransactionDT using the competition reference start date 2017-11-30.\n- The Kaggle competition also provides test_transaction.csv and test_identity.csv, but they are unlabeled and are therefore excluded from df for curation checks.\n- We normalize the D-columns, since they correspond to days since a certain event, we can normalize them by the transaction date to get the actual day of the event. This is also what the first place solution on Kaggle did.\n- We add a uid feature used by the first place solution on Kaggle to identify unique users. Note that this feature is not perfect and just an approximation by the Kaggle users. Moreover, due to missing values, for ~15% of the samples no uid could be reconstructed.\n- Following the first place Kaggle solution, which used month-based cross-validation, we create splits using forecasting horizons of 1 month.\n- The competition test data left a planning window of one month, so do we.\n- Anomaly: Missing values.\n- Anomaly: Several features might allow to approximate to the uid and can lead to overfitting.\n- Anomaly: Grouped data with members of a group often sharing the same label, depending on whether fraud occurred previously or not.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

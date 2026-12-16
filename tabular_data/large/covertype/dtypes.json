@@ -1,0 +1,17 @@
+{
+  "Elevation": "int64",
+  "Aspect": "int64",
+  "Slope": "int64",
+  "Horizontal_Distance_To_Hydrology": "int64",
+  "Vertical_Distance_To_Hydrology": "int64",
+  "Horizontal_Distance_To_Roadways": "int64",
+  "Hillshade_9am": "int64",
+  "Hillshade_Noon": "int64",
+  "Hillshade_3pm": "int64",
+  "Horizontal_Distance_To_Fire_Points": "int64",
+  "Cover_Type": "category",
+  "Wilderness_Area": "category",
+  "Soil_Type": "category",
+  "Soil_ClimaticZone": "category",
+  "Soil_GeologicZone": "category"
+}

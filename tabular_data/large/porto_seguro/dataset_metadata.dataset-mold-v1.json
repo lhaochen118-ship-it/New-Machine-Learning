@@ -1,0 +1,19 @@
+{
+  "unique_name": "porto_seguro",
+  "dataset_year": "2017",
+  "domain_str": "insurance",
+  "dataset_source": "Kaggle",
+  "original_dataset_source_download_link": "https://www.kaggle.com/c/porto-seguro-safe-driver-prediction",
+  "download_description": "\nWe use the train.csv from the Kaggle competition.\n\nkaggle competitions download -c porto-seguro-safe-driver-prediction -f train.csv && unzip train.csv.zip &&  rm train.csv.zip\nmkdir -p local-data-warehouse/porto_seguro && mv train.csv local-data-warehouse/porto_seguro/\n",
+  "academic_reference_bibtex": "@misc{Howard2017PortoSegurosSafeDriverPrediction,\n  author = {Addison Howard and Adriano Moala and Walter Reade},\n  title  = {Porto Seguro\u2019s Safe Driver Prediction},\n  year   = {2017},\n  howpublished = {\\url{https://kaggle.com/competitions/porto-seguro-safe-driver-prediction}},\n  note   = {Kaggle competition}\n}\n",
+  "academic_reference_bibtex_key": "Howard2017PortoSegurosSafeDriverPrediction",
+  "license": "Kaggle Competition Rules",
+  "data_tags": [
+    "IID",
+    "Anonymized"
+  ],
+  "curation_comments": "\nWe start with the train.csv from Kaggle.\n\n- The data has been anonymized, so feature meanings are unknown.\n- Following the expert solutions on Kaggle, we drop *calc features.\n- In general, the 2nd and 3rd place did a lot of interesting feature engineering for interactions. We do not copy these as the data is clean as it is.\n- We drop the index as it seems to be uninformative for this dataset.\n- There exist only 6 duplicates in the training data. We drop them as the portion is too small to be meaningful.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}

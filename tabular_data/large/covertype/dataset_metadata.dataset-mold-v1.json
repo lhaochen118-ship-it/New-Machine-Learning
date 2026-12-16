@@ -1,0 +1,20 @@
+{
+  "unique_name": "covertype",
+  "dataset_year": "1998",
+  "domain_str": "environmental science & climate",
+  "dataset_source": "UCI",
+  "original_dataset_source_download_link": "https://doi.org/10.24432/C50K5N",
+  "download_description": "\nWe download the data from UCI.\n\nwget https://archive.ics.uci.edu/static/public/31/covertype.zip && unzip covertype.zip && rm old_covtype.info covtype.info covertype.zip  && gunzip covtype.data.gz\nmkdir -p local-data-warehouse/covertype && mv covtype.data local-data-warehouse/covertype/\n",
+  "academic_reference_bibtex": "@article{blackard1999comparative,\n  title={Comparative accuracies of artificial neural networks and discriminant analysis in predicting forest cover types from cartographic variables},\n  author={Blackard, Jock A and Dean, Denis J},\n  journal={Computers and electronics in agriculture},\n  volume={24},\n  number={3},\n  pages={131--151},\n  year={1999},\n  publisher={Elsevier}\n}\n",
+  "academic_reference_bibtex_key": "blackard1999comparative",
+  "license": "CC BY 4.0",
+  "data_tags": [
+    "Non-IID",
+    "Grouped",
+    "Spatial"
+  ],
+  "curation_comments": "\nWe start with the data from UCI.\n\nWe create a special version of the dataset to avoid leakage. This version consists only of three 3 classes and 3 (spatial) wilderness areas. The investigation of Covertype shows that the dataset comprises multiple wilderness areas (Rawah, Comanche Peak, Neota, Cache la Poudre) that can be treated as subgroups but are not strictly IID, with wilderness area and soil type encoded as one-hot categorical features. Although TabRed argues for a time split to reflect a real task, the dataset lacks both explicit time and precise spatial (e.g., GNSS) features, leaving only area identifiers, which implicitly encode collection time and location; consequently, IID splits would introduce temporal or spatial leakage. Additional issues include transformed features in the OpenML/TALENT version that leak test distribution, incorrect column order in the UCI release, and evidence from EDA that class distributions differ across areas, confirming the dataset\u2019s grouped nature where cover type characteristics strongly depend on area. The only robust strategy is a spatially motivated grouped split by area; however, because some classes appear only in specific areas, the dataset is restricted to classes present in the three largest areas and evaluated using leave-one-area-out grouped splits.\n\nOther steps:\n- We add the column names in the correct way.\n- We reverse the one-hot encoding of the Wilderness_Area and Soil_Type features, and add human-readable descriptions for these features. Moreover, we add the climatic and geologic zones categorical features for each soil type based on the codes.\n- We reverse the ordinal encoding of the class name.\n",
+  "version_from_unique_name": null,
+  "version_comment": null,
+  "type_adapter_id": "dataset-mold-v1"
+}
