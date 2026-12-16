@@ -68,7 +68,7 @@ def tier(c, hp):
     return t + ("" if full else f" (only {len(c['keep'])}/{len(DS)} datasets complete)")
 
 
-prim = [("STACK_GP", "CatBoost"), ("GRAFT", "CatBoost"), ("STACK_GP", "GRAFT")]
+prim = [("STACK_GP_C64", "CatBoost"), ("GRAFT_C64", "CatBoost"), ("STACK_GP_C64", "GRAFT_C64")]
 cs = [compare(a, b) for a, b in prim]
 h = holm([c["p"] for c in cs]) if all(c["keep"] for c in cs) else [np.nan] * 3
 print("=" * 25, "Primary (Holm over 3)", "=" * 25)
@@ -83,7 +83,7 @@ for g in sorted({group(d) for d in DS}):
     for a, b in prim[:2]:
         show(f"[{g}] {a} vs {b}", compare(a, b, ds))
 print("=" * 25, "Against every baseline (descriptive)", "=" * 25)
-for a in ["STACK_GP", "GRAFT"]:
+for a in ["STACK_GP_C64", "GRAFT_C64"]:
     for b in ["LightGBM", "XGBoost", "RandomForest", "ExtraTrees"]:
         show(f"{a} vs {b}", compare(a, b))
 best = {}
@@ -91,12 +91,12 @@ for d in DS:
     cand = [b for b in ["CatBoost", "LightGBM", "XGBoost", "RandomForest", "ExtraTrees"] if all((d, s) in E[b] for s in S3)]
     if cand:
         best[d] = min(cand, key=lambda b: np.mean([E[b][(d, s)] for s in S3]))
-for a in ["STACK_GP", "GRAFT"]:
+for a in ["STACK_GP_C64", "GRAFT_C64"]:
     rel = [np.mean([(E[a][(d, s)] - E[b][(d, s)]) / abs(E[b][(d, s)]) for s in S3]) for d, b in best.items()
            if all((d, s) in E[a] for s in S3)]
     if rel:
         print(f"{a} vs best baseline per dataset: n={len(rel)} mean {np.mean(rel)*100:+.2f}% wins {sum(r < 0 for r in rel)}")
-for a in ["GRAFT", "STACK_GP"]:
+for a in ["GRAFT_C64", "STACK_GP_C64"]:
     r = [T[a][k] / T["CatBoost"][k] for k in T[a] if k in T["CatBoost"]]
     if r:
         print(f"time {a} / CatBoost: median {np.median(r):.1f}")
