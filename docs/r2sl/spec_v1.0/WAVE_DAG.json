@@ -1,0 +1,739 @@
+{
+  "version": "1.0",
+  "policy": "All required dependencies PASS before execution; no dependency >=70% pending job may execute; branch extension gates do not block core unless explicit dependency.",
+  "nodes": [
+    {
+      "id": "U01",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": []
+    },
+    {
+      "id": "U02",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U01"
+      ]
+    },
+    {
+      "id": "U03",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U02"
+      ]
+    },
+    {
+      "id": "U04",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U02"
+      ]
+    },
+    {
+      "id": "U05",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U04"
+      ]
+    },
+    {
+      "id": "U06",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U04"
+      ]
+    },
+    {
+      "id": "U07",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U01"
+      ]
+    },
+    {
+      "id": "U08",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U07"
+      ]
+    },
+    {
+      "id": "U09",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U08"
+      ]
+    },
+    {
+      "id": "U10",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U08"
+      ]
+    },
+    {
+      "id": "U11",
+      "wave": 0,
+      "branch": "HG",
+      "required_dependencies": [
+        "U08"
+      ]
+    },
+    {
+      "id": "U12",
+      "wave": 0,
+      "branch": "SG",
+      "required_dependencies": [
+        "U03"
+      ]
+    },
+    {
+      "id": "U13",
+      "wave": 0,
+      "branch": "ORL",
+      "required_dependencies": [
+        "U01"
+      ]
+    },
+    {
+      "id": "U14",
+      "wave": 0,
+      "branch": "CROP",
+      "required_dependencies": [
+        "U02"
+      ]
+    },
+    {
+      "id": "U15",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U09"
+      ]
+    },
+    {
+      "id": "U16",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U15"
+      ]
+    },
+    {
+      "id": "U17",
+      "wave": 0,
+      "branch": "CROP",
+      "required_dependencies": [
+        "U14"
+      ]
+    },
+    {
+      "id": "S01",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U04",
+        "U08",
+        "U15"
+      ]
+    },
+    {
+      "id": "S02",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U02",
+        "U04"
+      ]
+    },
+    {
+      "id": "S03",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U02",
+        "U04"
+      ]
+    },
+    {
+      "id": "S04",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U02",
+        "U04"
+      ]
+    },
+    {
+      "id": "S05",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U02",
+        "U04"
+      ]
+    },
+    {
+      "id": "S06",
+      "wave": 0,
+      "branch": "HG",
+      "required_dependencies": [
+        "U11"
+      ]
+    },
+    {
+      "id": "S07",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U06",
+        "U08"
+      ]
+    },
+    {
+      "id": "S08",
+      "wave": 0,
+      "branch": "ORL",
+      "required_dependencies": [
+        "U13",
+        "U15"
+      ]
+    },
+    {
+      "id": "S09",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U05",
+        "U06"
+      ]
+    },
+    {
+      "id": "S10",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U06"
+      ]
+    },
+    {
+      "id": "S11",
+      "wave": 0,
+      "branch": "SG",
+      "required_dependencies": [
+        "U12"
+      ]
+    },
+    {
+      "id": "S12",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U06",
+        "U08"
+      ]
+    },
+    {
+      "id": "L01",
+      "wave": 0,
+      "branch": "core",
+      "required_dependencies": [
+        "U16",
+        "S10"
+      ]
+    },
+    {
+      "id": "L02",
+      "wave": 0,
+      "branch": "SG",
+      "required_dependencies": [
+        "U12",
+        "S11"
+      ]
+    },
+    {
+      "id": "L03",
+      "wave": 0,
+      "branch": "integration",
+      "required_dependencies": [
+        "U15",
+        "U16"
+      ]
+    },
+    {
+      "id": "B01",
+      "wave": 1,
+      "branch": "core",
+      "required_dependencies": [
+        "U01",
+        "U02",
+        "U03",
+        "U04",
+        "U05",
+        "U06",
+        "U07",
+        "U08",
+        "U09",
+        "U10",
+        "U15",
+        "U16",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S07",
+        "S09",
+        "S10",
+        "S12",
+        "L01",
+        "L03"
+      ]
+    },
+    {
+      "id": "B02",
+      "wave": 2,
+      "branch": "core",
+      "required_dependencies": [
+        "B01"
+      ]
+    },
+    {
+      "id": "B03",
+      "wave": 3,
+      "branch": "core",
+      "required_dependencies": [
+        "B02"
+      ]
+    },
+    {
+      "id": "X_CG",
+      "wave": 1,
+      "branch": "CG",
+      "required_dependencies": [
+        "L03",
+        "U08",
+        "U15"
+      ]
+    },
+    {
+      "id": "X_HG",
+      "wave": 1,
+      "branch": "HG",
+      "required_dependencies": [
+        "L03",
+        "U11",
+        "S06"
+      ]
+    },
+    {
+      "id": "X_SG",
+      "wave": 1,
+      "branch": "SG",
+      "required_dependencies": [
+        "L03",
+        "U12",
+        "S11",
+        "L02"
+      ]
+    },
+    {
+      "id": "X_ORL",
+      "wave": 1,
+      "branch": "ORL",
+      "required_dependencies": [
+        "L03",
+        "U13",
+        "S08"
+      ]
+    },
+    {
+      "id": "X_CROP",
+      "wave": 1,
+      "branch": "CROP",
+      "required_dependencies": [
+        "L03",
+        "U14",
+        "U17"
+      ]
+    },
+    {
+      "id": "X_DSD",
+      "wave": 1,
+      "branch": "DSD",
+      "required_dependencies": [
+        "L03",
+        "U11",
+        "U14",
+        "S06"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "U01",
+      "to": "U02"
+    },
+    {
+      "from": "U02",
+      "to": "U03"
+    },
+    {
+      "from": "U02",
+      "to": "U04"
+    },
+    {
+      "from": "U04",
+      "to": "U05"
+    },
+    {
+      "from": "U04",
+      "to": "U06"
+    },
+    {
+      "from": "U01",
+      "to": "U07"
+    },
+    {
+      "from": "U07",
+      "to": "U08"
+    },
+    {
+      "from": "U08",
+      "to": "U09"
+    },
+    {
+      "from": "U08",
+      "to": "U10"
+    },
+    {
+      "from": "U08",
+      "to": "U11"
+    },
+    {
+      "from": "U03",
+      "to": "U12"
+    },
+    {
+      "from": "U01",
+      "to": "U13"
+    },
+    {
+      "from": "U02",
+      "to": "U14"
+    },
+    {
+      "from": "U09",
+      "to": "U15"
+    },
+    {
+      "from": "U15",
+      "to": "U16"
+    },
+    {
+      "from": "U14",
+      "to": "U17"
+    },
+    {
+      "from": "U04",
+      "to": "S01"
+    },
+    {
+      "from": "U08",
+      "to": "S01"
+    },
+    {
+      "from": "U15",
+      "to": "S01"
+    },
+    {
+      "from": "U02",
+      "to": "S02"
+    },
+    {
+      "from": "U04",
+      "to": "S02"
+    },
+    {
+      "from": "U02",
+      "to": "S03"
+    },
+    {
+      "from": "U04",
+      "to": "S03"
+    },
+    {
+      "from": "U02",
+      "to": "S04"
+    },
+    {
+      "from": "U04",
+      "to": "S04"
+    },
+    {
+      "from": "U02",
+      "to": "S05"
+    },
+    {
+      "from": "U04",
+      "to": "S05"
+    },
+    {
+      "from": "U11",
+      "to": "S06"
+    },
+    {
+      "from": "U06",
+      "to": "S07"
+    },
+    {
+      "from": "U08",
+      "to": "S07"
+    },
+    {
+      "from": "U13",
+      "to": "S08"
+    },
+    {
+      "from": "U15",
+      "to": "S08"
+    },
+    {
+      "from": "U05",
+      "to": "S09"
+    },
+    {
+      "from": "U06",
+      "to": "S09"
+    },
+    {
+      "from": "U06",
+      "to": "S10"
+    },
+    {
+      "from": "U12",
+      "to": "S11"
+    },
+    {
+      "from": "U06",
+      "to": "S12"
+    },
+    {
+      "from": "U08",
+      "to": "S12"
+    },
+    {
+      "from": "U16",
+      "to": "L01"
+    },
+    {
+      "from": "S10",
+      "to": "L01"
+    },
+    {
+      "from": "U12",
+      "to": "L02"
+    },
+    {
+      "from": "S11",
+      "to": "L02"
+    },
+    {
+      "from": "U15",
+      "to": "L03"
+    },
+    {
+      "from": "U16",
+      "to": "L03"
+    },
+    {
+      "from": "U01",
+      "to": "B01"
+    },
+    {
+      "from": "U02",
+      "to": "B01"
+    },
+    {
+      "from": "U03",
+      "to": "B01"
+    },
+    {
+      "from": "U04",
+      "to": "B01"
+    },
+    {
+      "from": "U05",
+      "to": "B01"
+    },
+    {
+      "from": "U06",
+      "to": "B01"
+    },
+    {
+      "from": "U07",
+      "to": "B01"
+    },
+    {
+      "from": "U08",
+      "to": "B01"
+    },
+    {
+      "from": "U09",
+      "to": "B01"
+    },
+    {
+      "from": "U10",
+      "to": "B01"
+    },
+    {
+      "from": "U15",
+      "to": "B01"
+    },
+    {
+      "from": "U16",
+      "to": "B01"
+    },
+    {
+      "from": "S01",
+      "to": "B01"
+    },
+    {
+      "from": "S02",
+      "to": "B01"
+    },
+    {
+      "from": "S03",
+      "to": "B01"
+    },
+    {
+      "from": "S04",
+      "to": "B01"
+    },
+    {
+      "from": "S05",
+      "to": "B01"
+    },
+    {
+      "from": "S07",
+      "to": "B01"
+    },
+    {
+      "from": "S09",
+      "to": "B01"
+    },
+    {
+      "from": "S10",
+      "to": "B01"
+    },
+    {
+      "from": "S12",
+      "to": "B01"
+    },
+    {
+      "from": "L01",
+      "to": "B01"
+    },
+    {
+      "from": "L03",
+      "to": "B01"
+    },
+    {
+      "from": "B01",
+      "to": "B02"
+    },
+    {
+      "from": "B02",
+      "to": "B03"
+    },
+    {
+      "from": "L03",
+      "to": "X_CG"
+    },
+    {
+      "from": "U08",
+      "to": "X_CG"
+    },
+    {
+      "from": "U15",
+      "to": "X_CG"
+    },
+    {
+      "from": "L03",
+      "to": "X_HG"
+    },
+    {
+      "from": "U11",
+      "to": "X_HG"
+    },
+    {
+      "from": "S06",
+      "to": "X_HG"
+    },
+    {
+      "from": "L03",
+      "to": "X_SG"
+    },
+    {
+      "from": "U12",
+      "to": "X_SG"
+    },
+    {
+      "from": "S11",
+      "to": "X_SG"
+    },
+    {
+      "from": "L02",
+      "to": "X_SG"
+    },
+    {
+      "from": "L03",
+      "to": "X_ORL"
+    },
+    {
+      "from": "U13",
+      "to": "X_ORL"
+    },
+    {
+      "from": "S08",
+      "to": "X_ORL"
+    },
+    {
+      "from": "L03",
+      "to": "X_CROP"
+    },
+    {
+      "from": "U14",
+      "to": "X_CROP"
+    },
+    {
+      "from": "U17",
+      "to": "X_CROP"
+    },
+    {
+      "from": "L03",
+      "to": "X_DSD"
+    },
+    {
+      "from": "U11",
+      "to": "X_DSD"
+    },
+    {
+      "from": "U14",
+      "to": "X_DSD"
+    },
+    {
+      "from": "S06",
+      "to": "X_DSD"
+    }
+  ]
+}

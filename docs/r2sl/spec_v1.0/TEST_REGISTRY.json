@@ -1,0 +1,674 @@
+{
+  "version": "1.0",
+  "default_synthetic": "See section 6; fixed oracle backbone and deterministic independent generated test",
+  "tests": [
+    {
+      "id": "U01",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [],
+      "setup": "rng0; N=10000; y=f+eps, compare analytic risk decomposition using f and arbitrary b,h; exact empirical conditional version with eps=0",
+      "metric": "absolute identity discrepancy",
+      "pass_if": "<=1e-10",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T01"
+      ]
+    },
+    {
+      "id": "U02",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U01"
+      ],
+      "setup": "rng1; p=8 SPD Sigma and random m; solve population projection; compare quadratic gain and direct optimum",
+      "metric": "max absolute difference",
+      "pass_if": "<=1e-10; optimum >= 100 random coefficient vectors",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T02"
+      ]
+    },
+    {
+      "id": "U03",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U02"
+      ],
+      "setup": "rng2; p=8 with duplicate columns; ridge lambda .1, pseudo-inverse projection; compare ridge identity",
+      "metric": "max identity error",
+      "pass_if": "<=1e-10; finite coefficients; nonnegative gain",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T02"
+      ]
+    },
+    {
+      "id": "U04",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U02"
+      ],
+      "setup": "rng3; dim=5; Gaussian vectors Z~N(m,I), m=.2*ones; nA=nB=100; 5000 reps; W fixed diagonal",
+      "metric": "Monte Carlo mean vs exact expected cross energy",
+      "pass_if": "abs discrepancy <=4 Monte Carlo SE",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T03"
+      ]
+    },
+    {
+      "id": "U05",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U04"
+      ],
+      "setup": "same as U04 with m=0; pooled single norm and cross product; exact covariance bias trace",
+      "metric": "mean cross and mean single bias",
+      "pass_if": "cross abs <=4 SE; single bias abs <=4 SE",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T03"
+      ]
+    },
+    {
+      "id": "U06",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U04"
+      ],
+      "setup": "rng6; m nonzero, CA diag(0.02..0.06), CB diag(0.03..0.07), W SPD; sample 20000 independent normal a,b pairs",
+      "metric": "empirical variance / analytic T04",
+      "pass_if": "in [0.90,1.10]",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T04"
+      ]
+    },
+    {
+      "id": "U07",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U01"
+      ],
+      "setup": "A_L=-.1,0,.4,2; B_U=.8 and B_U=0; compare grid 10001 points",
+      "metric": "gate and quadratic optimum",
+      "pass_if": "matches known outputs 0,0,.5,1,0; optimum discrepancy <=1e-8",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T05"
+      ]
+    },
+    {
+      "id": "U08",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U07"
+      ],
+      "setup": "nC=4000; y=0, baseline=4, perfect correction=0, harmful pred=8; compare Bernstein formula manually",
+      "metric": "LCB and gate",
+      "pass_if": "perfect accepted; harmful & exact tie rejected; LCB match <=1e-12",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T06"
+      ]
+    },
+    {
+      "id": "U09",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U08"
+      ],
+      "setup": "nC=1000; 4 candidates fixed; shuffle order; test equal gain ties, duplicate candidate IDs reject in production, cap extreme inputs",
+      "metric": "selection and radius",
+      "pass_if": "tie lexicographic, invariant order, bounded loss <=16; delta/M matches M; invalid inputs rejected",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T06"
+      ]
+    },
+    {
+      "id": "U10",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U08"
+      ],
+      "setup": "construct finite arrays trueG=[.1,.2,-.1], estimates differing by <=r=.05; exhaust deviations +/-r and fallback",
+      "metric": "oracle regret inequality",
+      "pass_if": "selected trueG>=max(0,max trueG-2r)-1e-12 for all feasible arrays",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T07"
+      ]
+    },
+    {
+      "id": "U11",
+      "wave": 0,
+      "branch": "HG",
+      "dependencies": [
+        "U08"
+      ],
+      "setup": "fixed 3-region partition; known distributions and gains; region counts 29,30,100; no fit on C",
+      "metric": "conditional weighting and minimum support",
+      "pass_if": "sum weighted gains matches global <=1e-10; n=29 fallback; multiple testing count correct",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T08"
+      ]
+    },
+    {
+      "id": "U12",
+      "wave": 0,
+      "branch": "SG",
+      "dependencies": [
+        "U03"
+      ],
+      "setup": "d=2, n=20 fixed rank rows, r mixture weights .2,.3,.5, alpha=2, T from bound eps=.1 delta=.05, seeds 0..99",
+      "metric": "maximum normalized entrywise kernel difference",
+      "pass_if": "binomial test for violation <=.05 not rejected at .05; approximate ridge resolvent bound valid",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T09"
+      ]
+    },
+    {
+      "id": "U13",
+      "wave": 0,
+      "branch": "ORL",
+      "dependencies": [
+        "U01"
+      ],
+      "setup": "X independent Rademacher (X1,X2); b=X1; g=2X1+3X2; enumerate all 4 pairs exactly",
+      "metric": "Pythagorean and conditional orthogonality",
+      "pass_if": "norm\u00b2=13, components=4 and 9; E[phi_tilde|b]=0",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T10"
+      ]
+    },
+    {
+      "id": "U14",
+      "wave": 0,
+      "branch": "CROP",
+      "dependencies": [
+        "U02"
+      ],
+      "setup": "g=(3,4), h=(1,0), signed oracle step=3; two steps using h=(0,1); compare population exact updates",
+      "metric": "gain and convergence",
+      "pass_if": "first gain 9, final norm 0; correct clipping counterexample",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T11"
+      ]
+    },
+    {
+      "id": "U15",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U09"
+      ],
+      "setup": "n=500,d=5 synthetic; mutate C labels by +5; mutate outer test labels separately; verify split hashes, candidate parameter hashes and scores",
+      "metric": "leakage firewall",
+      "pass_if": "candidate list, features, W, weights, base predictions unchanged; only selection may change; no post-C refit calls",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T06",
+        "T14"
+      ]
+    },
+    {
+      "id": "U16",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U15"
+      ],
+      "setup": "n=300 constant target; nonfinite and too-small input; duplicate feature and d=1; rerun same seed; rank ties 0,1,1,3",
+      "metric": "fallback/input/determinism",
+      "pass_if": "zero gamma exact baseline, invalid input raises, repeat values deterministic, ranks [.125,.5,.5,.875], empty pair skipped",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T02",
+        "T06"
+      ]
+    },
+    {
+      "id": "U17",
+      "wave": 0,
+      "branch": "CROP",
+      "dependencies": [
+        "U14"
+      ],
+      "setup": "counterexample budget 2, operators costs (2,1,1), gains (3,2,2), no interaction; and redundant operators; alpha spending 3 rounds",
+      "metric": "budget validity and counterexample",
+      "pass_if": "cost never > budget; document greedy caveat (choose 3 vs 4), sum delta_t<=.05",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T16"
+      ]
+    },
+    {
+      "id": "S01",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U04",
+        "U08",
+        "U15"
+      ],
+      "setup": "default synthetic; g=0; 200 reps, noise .2; strict; population capped gain approximate via independent 200000 rows for diagnostics",
+      "metric": "Number of strict nonbaseline acceptances under Gaussian null (population capped and raw expected risks minimized by b); 200 independent reps",
+      "pass_if": "scipy.stats.binomtest(count,200,.05,alternative='greater').pvalue >= .05; report exact 95% CI; no leakage",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T01",
+        "T06"
+      ]
+    },
+    {
+      "id": "S02",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U02",
+        "U04"
+      ],
+      "setup": "40 reps default; g=.8*x3; oracle b; compare full vs fixed linear and NS",
+      "metric": "top-K oracle energy / max bank energy; E raw gain",
+      "pass_if": "median ratio>=.8, median gain>0",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T02",
+        "T12"
+      ]
+    },
+    {
+      "id": "S03",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U02",
+        "U04"
+      ],
+      "setup": "40 reps; g=.8*sin(3*pi*x2)+.4*cos(pi*x4)",
+      "metric": "same selection ratio and gain",
+      "pass_if": "median ratio>=.8, median gain>0",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T12"
+      ]
+    },
+    {
+      "id": "S04",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U02",
+        "U04"
+      ],
+      "setup": "40 reps; g=.8*(x3>0)-.4; compare hinge bank and partition extension separately",
+      "metric": "same selection ratio and gain",
+      "pass_if": "median ratio>=.8, median gain>0; record bank approximation error",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T12"
+      ]
+    },
+    {
+      "id": "S05",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U02",
+        "U04"
+      ],
+      "setup": "40 reps; g=1.2*x4*x5; x independent; track pair candidate",
+      "metric": "same selection ratio and gain",
+      "pass_if": "median ratio>=.8, median gain>0; report how often pair selected",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T12"
+      ]
+    },
+    {
+      "id": "S06",
+      "wave": 0,
+      "branch": "HG",
+      "dependencies": [
+        "U11"
+      ],
+      "setup": "40 reps; g=1{x0>0}*.8*x3; candidate local partition learned on A+B only",
+      "metric": "raw MSE difference local vs global E; region coverage",
+      "pass_if": "local median gain>global median gain; strict regional no-harm event conforms T08",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T08"
+      ]
+    },
+    {
+      "id": "S07",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U06",
+        "U08"
+      ],
+      "setup": "40 reps null and nonnull g=.5*x4; noise std=.1+abs(x0); use same fixed b",
+      "metric": "cross score vs oracle and validity",
+      "pass_if": "no nonfinite; null signed score mean within 4 MCSE of 0; nonnull median E gain>0; report power",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T04",
+        "T15"
+      ]
+    },
+    {
+      "id": "S08",
+      "wave": 0,
+      "branch": "ORL",
+      "dependencies": [
+        "U13",
+        "U15"
+      ],
+      "setup": "40 reps x2=.95*x0+.1*normal clipped to [-1,1], g=.2*b+.8*x4; compare ORL/standard and approximate W",
+      "metric": "calibration-only vs ORL; orthogonality diagnostic",
+      "pass_if": "ORL median gain>=calibration only; finite stable coefficients; report correlation and covariance conditioning",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T10",
+        "T13",
+        "T14"
+      ]
+    },
+    {
+      "id": "S09",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U05",
+        "U06"
+      ],
+      "setup": "200 reps n=800, d=100, pure noise plus half with g=.2*x2; pool bank groups; compare S vs NS scores as predictor of true regularized energy on generated independent X distribution",
+      "metric": "Mean squared score error vs m_oracle^T W_B0 m_oracle; rank inversion fraction per section 6, nonnull reps; signed null score",
+      "pass_if": "replicated score mean squared error smaller than NS AND lower mean ranking error on nonnull reps; null mean signed score within 4 MCSE",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T03",
+        "T04",
+        "T12"
+      ]
+    },
+    {
+      "id": "S10",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U06"
+      ],
+      "setup": "40 reps per d=12,100,500; n=4000; g=.5*x3+.4*x5*x7; log ridge effective dimension and score gap",
+      "metric": "finite, bounded group width and median E gain",
+      "pass_if": "all finite, p<=128; positive median E gain on d=12,100; d=500 diagnostic no required win",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T12",
+        "T13",
+        "T15"
+      ]
+    },
+    {
+      "id": "S11",
+      "wave": 0,
+      "branch": "SG",
+      "dependencies": [
+        "U12"
+      ],
+      "setup": "40 reps n=2000; g=.5*sin(3*x2)+.6*(x3>0); exact GP and sparse partitions T=64,128,256; equal rows",
+      "metric": "relative sparse vs dense raw MSE, runtime, RSS",
+      "pass_if": "at T=256 median MSE <=1.05*dense MSE; RSS and time reported; no dense allocation in sparse branch",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T09",
+        "T16"
+      ]
+    },
+    {
+      "id": "S12",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U06",
+        "U08"
+      ],
+      "setup": "40 reps for amplitudes 0,.025,.05,.1,.25,.5,1; g=a*x3, noise=.2; report detection curve and abstention",
+      "metric": "strict accept rate, raw E improvement, no-harm violations with MC uncertainty",
+      "pass_if": "strong-signal E median gain>0; no significant violation of cap null <=.05 in 200-rep S01; report all low-signal misses, never relax gate",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T06",
+        "T12",
+        "T15"
+      ]
+    },
+    {
+      "id": "L01",
+      "wave": 0,
+      "branch": "core",
+      "dependencies": [
+        "U16",
+        "S10"
+      ],
+      "setup": "X numeric n=100000,d=20 (seed0), Ridge reference, 1 BLAS thread, monitor peak RSS in subprocess; also n=1000,5000,20000",
+      "metric": "RSS, time, no n\u00b2",
+      "pass_if": "<=2 GiB RSS and no n x n matrix (instrument allocation); all finite",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T13"
+      ]
+    },
+    {
+      "id": "L02",
+      "wave": 0,
+      "branch": "SG",
+      "dependencies": [
+        "U12",
+        "S11"
+      ],
+      "setup": "n=5000,20000,100000,d=20, T=256; sparse solver maxiter1000, tol1e-6; CPU single thread",
+      "metric": "fit success, RSS, prediction latency",
+      "pass_if": "converged or disclosed FAIL; subquadratic storage; <=2 GiB RSS",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T09",
+        "T16"
+      ]
+    },
+    {
+      "id": "L03",
+      "wave": 0,
+      "branch": "integration",
+      "dependencies": [
+        "U15",
+        "U16"
+      ],
+      "setup": "repo plugin regression 3 datasets, seeds 0,1, fixed cfg, verify protocol hash, predict and diagnostics; one failure injection",
+      "metric": "schema, repeatability, errors",
+      "pass_if": "all completed eligible jobs valid; split/data identical; injected failure logged not filled",
+      "on_fail": "Stop affected branch; save failing seed and diagnostic; no external confirmation.",
+      "theorems": [
+        "T06"
+      ]
+    },
+    {
+      "id": "B01",
+      "wave": 1,
+      "branch": "core",
+      "dependencies": [
+        "U01",
+        "U02",
+        "U03",
+        "U04",
+        "U05",
+        "U06",
+        "U07",
+        "U08",
+        "U09",
+        "U10",
+        "U15",
+        "U16",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S07",
+        "S09",
+        "S10",
+        "S12",
+        "L01",
+        "L03"
+      ],
+      "setup": "35 dev datasets, regression primary, seeds 0..4; matched budgets and mandatory baselines, section 6",
+      "metric": "preregistered Wave 1 gates",
+      "pass_if": "all section 6 Wave 1 gates PASS",
+      "on_fail": "Stop; diagnose dev only",
+      "theorems": [
+        "T12",
+        "T13"
+      ]
+    },
+    {
+      "id": "B02",
+      "wave": 2,
+      "branch": "core",
+      "dependencies": [
+        "B01"
+      ],
+      "setup": "frozen ablations and time-matched controls on dev data, section 6",
+      "metric": "selection effect, Holm p, Pareto",
+      "pass_if": "all Wave 2 gates PASS",
+      "on_fail": "Stop; new version proposal",
+      "theorems": [
+        "T12",
+        "T13"
+      ]
+    },
+    {
+      "id": "B03",
+      "wave": 3,
+      "branch": "core",
+      "dependencies": [
+        "B02"
+      ],
+      "setup": "freeze external dataset manifest >=50, code/config, 5 seeds; run independent confirmation",
+      "metric": "raw MSE, Holm, wins, compute",
+      "pass_if": "section 6 Wave 3 acceptance/strong gates",
+      "on_fail": "Report Promising/Inconclusive/Failed per specification",
+      "theorems": [
+        "T13",
+        "T16"
+      ]
+    },
+    {
+      "id": "X_CG",
+      "wave": 1,
+      "branch": "CG",
+      "dependencies": [
+        "L03",
+        "U08",
+        "U15"
+      ],
+      "setup": "35 dev datasets (eligible regression), 5 seeds; extension contract section 5; matched gate and baseline",
+      "metric": "mechanism, paired raw MSE, timing, failure tails",
+      "pass_if": "positive mean improvement vs matched control, median >0 and no >10% degradation on >5% datasets; report uncertainty",
+      "on_fail": "Do not integrate extension if FAIL; retain separate results",
+      "theorems": []
+    },
+    {
+      "id": "X_HG",
+      "wave": 1,
+      "branch": "HG",
+      "dependencies": [
+        "L03",
+        "U11",
+        "S06"
+      ],
+      "setup": "35 dev datasets (eligible regression), 5 seeds; extension contract section 5; matched gate and baseline",
+      "metric": "mechanism, paired raw MSE, timing, failure tails",
+      "pass_if": "positive mean improvement vs matched control, median >0 and no >10% degradation on >5% datasets; report uncertainty",
+      "on_fail": "Do not integrate extension if FAIL; retain separate results",
+      "theorems": []
+    },
+    {
+      "id": "X_SG",
+      "wave": 1,
+      "branch": "SG",
+      "dependencies": [
+        "L03",
+        "U12",
+        "S11",
+        "L02"
+      ],
+      "setup": "35 dev datasets (eligible regression), 5 seeds; extension contract section 5; matched gate and baseline",
+      "metric": "mechanism, paired raw MSE, timing, failure tails",
+      "pass_if": "positive mean improvement vs matched control, median >0 and no >10% degradation on >5% datasets; report uncertainty",
+      "on_fail": "Do not integrate extension if FAIL; retain separate results",
+      "theorems": []
+    },
+    {
+      "id": "X_ORL",
+      "wave": 1,
+      "branch": "ORL",
+      "dependencies": [
+        "L03",
+        "U13",
+        "S08"
+      ],
+      "setup": "35 dev datasets (eligible regression), 5 seeds; extension contract section 5; matched gate and baseline",
+      "metric": "mechanism, paired raw MSE, timing, failure tails",
+      "pass_if": "positive mean improvement vs matched control, median >0 and no >10% degradation on >5% datasets; report uncertainty",
+      "on_fail": "Do not integrate extension if FAIL; retain separate results",
+      "theorems": []
+    },
+    {
+      "id": "X_CROP",
+      "wave": 1,
+      "branch": "CROP",
+      "dependencies": [
+        "L03",
+        "U14",
+        "U17"
+      ],
+      "setup": "35 dev datasets (eligible regression), 5 seeds; extension contract section 5; matched gate and baseline",
+      "metric": "mechanism, paired raw MSE, timing, failure tails",
+      "pass_if": "positive mean improvement vs matched control, median >0 and no >10% degradation on >5% datasets; report uncertainty",
+      "on_fail": "Do not integrate extension if FAIL; retain separate results",
+      "theorems": []
+    },
+    {
+      "id": "X_DSD",
+      "wave": 1,
+      "branch": "DSD",
+      "dependencies": [
+        "L03",
+        "U11",
+        "U14",
+        "S06"
+      ],
+      "setup": "35 dev datasets (eligible regression), 5 seeds; extension contract section 5; matched gate and baseline",
+      "metric": "mechanism, paired raw MSE, timing, failure tails",
+      "pass_if": "positive mean improvement vs matched control, median >0 and no >10% degradation on >5% datasets; report uncertainty",
+      "on_fail": "Do not integrate extension if FAIL; retain separate results",
+      "theorems": []
+    }
+  ]
+}

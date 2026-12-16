@@ -249,3 +249,22 @@ export BENCH_DATA=/path/to/data
 python -m benchmark.run --algos benchmark.plugins.graft_plugin:GRAFT --datasets elevators --seeds 0 --out /tmp/graft.jsonl
 python experiments/round9_confirm.py benchmark/results/round9/confirm21_graft.jsonl GRAFT
 ```
+
+## Round 10: R2SL v1.0 (`r2sl/`, branch `r2sl`), rated Failed
+
+R2SL (Replicated Residual Subspace Learning) was executed from the supplied research package
+(`docs/r2sl/spec_v1.0/`, all 11 SHA-256 sums verified). A CatBoost backbone is fitted on 55% of the training rows
+(B0); six label-free feature groups are scored by the replicated cross-moment a'Wb between two disjoint folds A and B;
+the top-3 groups are fitted on A+B and frozen; the fourth fold C either certifies a candidate (strict mode, empirical
+Bernstein with Bonferroni, capped loss) or picks the best raw gain (exploratory mode).
+
+- The production package matches the normative reference exactly (39 tests in `tests/test_r2sl.py`).
+- **Wave 0** (synthetic, oracle backbone): 27 registry tests PASS, 5 extension tests SKIPPED, 0 FAIL; the mechanism
+  gate passes (oracle-energy recovery 1.0 on S02-S05, 0/200 false certifications, replicated score beats the pooled
+  score in S09, 445 MB peak RSS at n = 100 000). The strict certificate never accepted a correction: its fixed
+  term 14L log(2M/delta)/(3(n_C-1)) exceeds the largest possible standardized gain at these sample sizes.
+- **Wave 1** (19 regression datasets x 5 seeds, CatBoost config 0): R2SL-E is +14.7% MSE vs CatBoost on the full
+  training split (wins 2/19); it improves on its own 55%-data backbone by 1.6% (19/19 wins), which recovers about a
+  tenth of the data lost to the split. Strict coverage 0%. Gate failed; Waves 2-3 not run.
+
+Details: `docs/r2sl/results_round10.md`, `docs/r2sl/theorem_registry.md`, `results/r2sl/`.

@@ -1,0 +1,114 @@
+{
+ "r2sl_version": "1.0",
+ "wave": 0,
+ "git_sha": "6a7805b71f3cb9cce7147ad745ccee8b0c21cc9f",
+ "config": {
+  "version": "1.0",
+  "lam": 0.1,
+  "cap": 16.0,
+  "delta": 0.05,
+  "gammas": [
+   0.25,
+   0.5,
+   0.75,
+   1.0
+  ],
+  "top_k": 3,
+  "max_columns": 128,
+  "clip": 5.0,
+  "hinges": [
+   0.25,
+   0.5,
+   0.75
+  ],
+  "rff": 128,
+  "split": {
+   "B0": 0.55,
+   "A": 0.125,
+   "B": 0.125
+  },
+  "split_seed_offset": 104729,
+  "min_n": 200,
+  "min_c": 30,
+  "group_seed_offset": 1009,
+  "groups": [
+   "intercept",
+   "rank_linear",
+   "hinge",
+   "pair",
+   "rff",
+   "raw_linear"
+  ],
+  "certificate": "empirical_bernstein_bonferroni"
+ },
+ "config_hash": "7a39a1b0f7f92fde",
+ "spec_files_sha256": {
+  "AGENT_EXECUTION_PROMPT.md": "5504975024c81ae33f0cf121f460ce028d465f872c01a6eae9282e8e0a317af0",
+  "CONFIG.json": "4a664624b1db5e84d6f26a98bd190b8ad302178601158fd9d5930ff941484d3c",
+  "README.md": "211c3e7d2909db1c30daf88ee0c86060b97786e713709308af6ad51347823a0a",
+  "REFERENCE_VALIDATION.txt": "a08a2fc2fb292ddb20d714c809072f7c7500fabe5302c7bf10de438e80bd7246",
+  "RESEARCH_EXECUTION_SPECIFICATION.md": "de305a3fc6eb2af4f87df7622d45073e238ae1a1ad710fee59ecbd4a6d154fb8",
+  "SHA256SUMS.txt": "fe34286d44da4982e9c6090214114fb7cc8846a6eb79d2daf62c7f77e194dff9",
+  "SMOKE_TEST_MATRIX.csv": "274ef70e6869c5e2eaea3dbc0e7bc361bcc8fc3a4ee77307a5ddf788cf4612a9",
+  "TEST_REGISTRY.json": "b9f8f04539dbda3ee6d248900932058a3fb741c9e3444300f4002353c01bb848",
+  "WAVE_DAG.json": "37bc9dbee2980fea7cc471d717dd0800dc51e0fc1a17e6f8b0f2feb9e36fe6ba"
+ },
+ "hardware": {
+  "cpus": 4,
+  "machine": "x86_64",
+  "system": "Linux"
+ },
+ "packages": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "sklearn": "1.10.0",
+  "catboost": "1.2.10",
+  "pandas": "3.0.5"
+ },
+ "threads": {
+  "OMP_NUM_THREADS": 1
+ },
+ "source_anchor": "graft@6a7805b",
+ "constraints": [
+  "CPU only",
+  "Wave 3 not run (needs >=50 external datasets and approval)",
+  "extensions HG/SG/ORL/CROP not implemented; their simulation tests SKIPPED"
+ ],
+ "tests": 32,
+ "statuses": {
+  "U01": "PASS",
+  "U02": "PASS",
+  "U03": "PASS",
+  "U04": "PASS",
+  "U05": "PASS",
+  "U06": "PASS",
+  "U07": "PASS",
+  "U08": "PASS",
+  "U09": "PASS",
+  "U10": "PASS",
+  "U11": "PASS",
+  "U13": "PASS",
+  "U14": "PASS",
+  "U15": "PASS",
+  "U16": "PASS",
+  "U17": "PASS",
+  "U12": "SKIPPED",
+  "S01": "PASS",
+  "L03": "PASS",
+  "S02": "PASS",
+  "S03": "PASS",
+  "S04": "PASS",
+  "S05": "PASS",
+  "S07": "PASS",
+  "S12": "PASS",
+  "S06": "SKIPPED",
+  "S08": "SKIPPED",
+  "S11": "SKIPPED",
+  "L02": "SKIPPED",
+  "S10": "PASS",
+  "L01": "PASS",
+  "S09": "PASS"
+ },
+ "gate_pass": true
+}

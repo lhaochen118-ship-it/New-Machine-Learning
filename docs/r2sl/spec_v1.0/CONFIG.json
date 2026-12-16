@@ -1,0 +1,10 @@
+{
+ "version":"1.0","task":"numeric_regression","outer_seeds":[0,1,2,3,4],
+ "split":{"B0":0.55,"A":0.125,"B":0.125,"C":"remainder","rng":"PCG64","seed_offset":104729,"min_n":200},
+ "feature":{"groups":["00_intercept","01_rank_linear","02_hinge","03_pair","04_rff","05_raw_linear"],"max_columns":128,"std_floor":1e-8,"clip":5,"hinges":[0.25,0.5,0.75],"rff_count":128,"seed_offset":1009},
+ "ridge_lambda":0.1,"top_k":3,"amplitudes":[0.25,0.5,0.75,1.0],
+ "certificate":{"mode":"empirical_bernstein_bonferroni","loss":"capped_squared","cap":16,"delta":0.05,"min_C":30,"strict_positive":true},
+ "variants":["full","single","random","no_select","fixed_rff","fixed_linear"],
+ "modes":["strict","explore"],"bootstrap":{"resamples":10000,"seed":0},
+ "default_backbone_repo":"CATBOOST_GRID[0]","default_backbone_reference":"Ridge(1.0)"
+}

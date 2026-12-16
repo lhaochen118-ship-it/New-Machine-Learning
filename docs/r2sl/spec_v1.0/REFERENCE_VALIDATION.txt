@@ -1,0 +1,16 @@
+test_C_label_mutation (test_reference.ReferenceTests.test_C_label_mutation) ... ok
+test_bank (test_reference.ReferenceTests.test_bank) ... ok
+test_capped_and_certificate (test_reference.ReferenceTests.test_capped_and_certificate) ... ok
+test_end_to_end_modes (test_reference.ReferenceTests.test_end_to_end_modes) ... ok
+test_fallback_predict (test_reference.ReferenceTests.test_fallback_predict) ... ok
+test_gate (test_reference.ReferenceTests.test_gate) ... ok
+test_rank_and_pair (test_reference.ReferenceTests.test_rank_and_pair) ... ok
+test_ridge_energy (test_reference.ReferenceTests.test_ridge_energy) ... ok
+test_split (test_reference.ReferenceTests.test_split) ... ok
+test_tie_and_order (test_reference.ReferenceTests.test_tie_and_order) ... ok
+test_variance (test_reference.ReferenceTests.test_variance) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.121s
+
+OK
