@@ -1,0 +1,38 @@
+========================= Primary (Holm over 3) =========================
+STACK_GP_C64 vs CatBoost: n=38 W/T/L 25/0/13 mean -5.07% median -0.39% CI [-12.26,+0.60] p<0.1982 max +24.57%
+   per dataset: kick +0.18  hotel_booking_ -6.58  california_hou -3.68  sberbank_housi -0.70  acquire_valued -0.43  musk -5.27  video_game_fps -95.23  video_transcod +24.57  5g_energy_cons -0.34  sat11_hand_alg +18.30  hiva_agnostic +4.74  santander_tran -1.43  kdd_cup_09_app -3.35  aps_failure -1.89  polish_compani -1.14  taiwanese_bank +0.26  give_me_some_c -0.14  santander_cust -0.30  airfoil_self_n -18.35  concrete_compr -7.35  qsar_aquatic_t -5.48  heart_disease_ +9.84  credit_g +7.27  forest_fires +3.08  home_credit_de +1.41  porto_seguro +1.53  ieee_fraud_det +4.08  rossmann_store -25.61  santander_cust +4.56  homesite_quote -0.30  clf_cat/albert -0.20  clf_cat/road-s -0.55  reg_cat/Airlin +0.07  reg_cat/Allsta -2.27  reg_cat/SGEMM_ -17.65  reg_cat/partic -1.28  reg_cat/topo_2 -0.31  reg_cat/visual -72.83
+   Holm p 0.3965 -> Promising
+GRAFT_C64 vs CatBoost: n=38 W/T/L 22/7/9 mean -0.65% median -0.04% CI [-1.49,+0.15] p<0.0110 max +6.74%
+   per dataset: kick +0.42  hotel_booking_ -1.22  california_hou -0.48  sberbank_housi -0.35  acquire_valued -0.21  musk -5.53  video_game_fps +0.00  video_transcod +0.11  5g_energy_cons +0.00  sat11_hand_alg +0.00  hiva_agnostic -8.29  santander_tran +0.00  kdd_cup_09_app -2.79  aps_failure +1.82  polish_compani -6.65  taiwanese_bank -6.08  give_me_some_c +0.01  santander_cust -0.77  airfoil_self_n +0.00  concrete_compr -0.21  qsar_aquatic_t -0.06  heart_disease_ +2.46  credit_g -2.08  forest_fires +0.00  home_credit_de -0.15  porto_seguro -0.00  ieee_fraud_det +3.31  rossmann_store -1.74  santander_cust +6.74  homesite_quote -2.31  clf_cat/albert -0.36  clf_cat/road-s -0.03  reg_cat/Airlin -0.00  reg_cat/Allsta -0.11  reg_cat/SGEMM_ +0.04  reg_cat/partic +0.00  reg_cat/topo_2 +0.06  reg_cat/visual -0.21
+   Holm p 0.0331 -> Strong Success
+STACK_GP_C64 vs GRAFT_C64: n=38 W/T/L 22/0/16 mean -4.34% median -0.29% CI [-11.63,+1.34] p<0.4149 max +24.43%
+   per dataset: kick -0.24  hotel_booking_ -5.44  california_hou -3.22  sberbank_housi -0.34  acquire_valued -0.22  musk +0.79  video_game_fps -95.23  video_transcod +24.43  5g_energy_cons -0.34  sat11_hand_alg +18.30  hiva_agnostic +14.06  santander_tran -1.43  kdd_cup_09_app -0.63  aps_failure -2.95  polish_compani +5.88  taiwanese_bank +6.65  give_me_some_c -0.16  santander_cust +0.48  airfoil_self_n -18.35  concrete_compr -7.14  qsar_aquatic_t -5.42  heart_disease_ +7.42  credit_g +9.68  forest_fires +3.08  home_credit_de +1.58  porto_seguro +1.53  ieee_fraud_det +1.07  rossmann_store -24.22  santander_cust -1.99  homesite_quote +2.06  clf_cat/albert +0.16  clf_cat/road-s -0.53  reg_cat/Airlin +0.08  reg_cat/Allsta -2.16  reg_cat/SGEMM_ -17.68  reg_cat/partic -1.28  reg_cat/topo_2 -0.37  reg_cat/visual -72.77
+   Holm p 0.4149 -> Promising
+========================= By group (descriptive) =========================
+[grinsztajn_cat] STACK_GP_C64 vs CatBoost: n=8 W/T/L 7/0/1 mean -11.88% median -0.91% CI [-29.99,-0.55] p<0.0273 max +0.07%
+[grinsztajn_cat] GRAFT_C64 vs CatBoost: n=8 W/T/L 5/1/2 mean -0.08% median -0.01% CI [-0.18,+0.01] p<0.1484 max +0.06%
+[grouped] STACK_GP_C64 vs CatBoost: n=5 W/T/L 3/0/2 mean -11.59% median -0.34% CI [-54.53,+17.35] p<0.5938 max +24.57%
+[grouped] GRAFT_C64 vs CatBoost: n=5 W/T/L 1/3/1 mean -1.08% median +0.00% CI [-3.32,+0.07] p<0.5000 max +0.11%
+[highdim] STACK_GP_C64 vs CatBoost: n=2 W/T/L 1/0/1 mean +1.65% median +1.65% CI [+nan,+nan] p<0.7500 max +4.74%
+[highdim] GRAFT_C64 vs CatBoost: n=2 W/T/L 1/1/0 mean -4.15% median -4.15% CI [+nan,+nan] p<1.0000 max +0.00%
+[imbalanced] STACK_GP_C64 vs CatBoost: n=6 W/T/L 5/0/1 mean -1.09% median -0.72% CI [-2.12,-0.19] p<0.1094 max +0.26%
+[imbalanced] GRAFT_C64 vs CatBoost: n=6 W/T/L 4/0/2 mean -2.41% median -1.78% CI [-4.93,+0.02] p<0.0781 max +1.82%
+[large] STACK_GP_C64 vs CatBoost: n=6 W/T/L 2/0/4 mean -2.39% median +1.47% CI [-11.94,+3.37] p<0.7812 max +4.56%
+[large] GRAFT_C64 vs CatBoost: n=6 W/T/L 4/0/2 mean +0.98% median -0.08% CI [-1.31,+3.73] p<0.5000 max +6.74%
+[small] STACK_GP_C64 vs CatBoost: n=6 W/T/L 3/0/3 mean -1.83% median -1.20% CI [-9.98,+5.69] p<0.6562 max +9.84%
+[small] GRAFT_C64 vs CatBoost: n=6 W/T/L 3/2/1 mean +0.02% median -0.03% CI [-1.06,+1.20] p<0.3125 max +2.46%
+[temporal] STACK_GP_C64 vs CatBoost: n=5 W/T/L 4/0/1 mean -2.24% median -0.70% CI [-4.77,-0.24] p<0.0625 max +0.18%
+[temporal] GRAFT_C64 vs CatBoost: n=5 W/T/L 4/0/1 mean -0.37% median -0.35% CI [-0.87,+0.11] p<0.1562 max +0.42%
+========================= Against every baseline (descriptive) =========================
+STACK_GP_C64 vs LightGBM: n=18 W/T/L 15/0/3 mean -7.95% median -2.24% CI [-16.73,-1.72] p<0.0152 max +5.37%
+STACK_GP_C64 vs XGBoost: n=18 W/T/L 11/0/7 mean -8.75% median -2.76% CI [-18.72,-1.34] p<0.0982 max +4.67%
+STACK_GP_C64 vs RandomForest: n=38 W/T/L 26/0/12 mean -6.97% median -4.26% CI [-14.62,-0.29] p<0.0084 max +32.72%
+STACK_GP_C64 vs ExtraTrees: n=18 W/T/L 12/0/6 mean +2.09% median -1.36% CI [-2.18,+7.78] p<0.0907 max +39.99%
+GRAFT_C64 vs LightGBM: n=18 W/T/L 12/0/6 mean -1.41% median -1.59% CI [-5.43,+3.22] p<0.0216 max +28.29%
+GRAFT_C64 vs XGBoost: n=18 W/T/L 12/0/6 mean -3.63% median -2.04% CI [-7.17,-0.77] p<0.0269 max +5.09%
+GRAFT_C64 vs RandomForest: n=38 W/T/L 25/0/13 mean -0.54% median -3.56% CI [-11.91,+14.79] p<0.0023 max +228.38%
+GRAFT_C64 vs ExtraTrees: n=18 W/T/L 13/0/5 mean +26.56% median -2.42% CI [-2.31,+77.68] p<0.0494 max +431.90%
+STACK_GP_C64 vs best baseline per dataset: n=38 mean +1.66% wins 18
+GRAFT_C64 vs best baseline per dataset: n=38 mean +14.79% wins 16
+time GRAFT_C64 / CatBoost: median 96.6
+time STACK_GP_C64 / CatBoost: median 102.9
