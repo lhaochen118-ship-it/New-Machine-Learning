@@ -66,9 +66,25 @@ python experiments/r2sl/refit_eval.py results/r2sl/refit/fresh.jsonl 3
 
 Mỗi chunk chỉ chạy ở một nơi tại một thời điểm, vì hai nơi cùng ghi một file sẽ làm hỏng file.
 
-**Trạng thái lúc đẩy (16/12/2026, 09:10 UTC):** máy của khung chat cũ đang chạy cả 4 chunk `ref-r11-*` và ghi vào
-`benchmark/results/round11/baselines.jsonl`. Kết quả sẽ được đẩy lên khi xong. Nơi khác nên bắt đầu từ
-`ref-extra21-1` và để `ref-r11-*` lại. Chạy `git pull`, rồi `python -m benchmark.jobs list` để xem phần đã xong.
+**Trạng thái (16/12/2026, 15:00 UTC):** mọi chunk đã xong trừ `ref-r11-1` (81/330), `ref-r11-2` (30/330) và
+`r10-gpboost` (3/6, dừng ở giới hạn 4 giờ của kế hoạch). Kết quả và đánh giá: `docs/batch_20261216_results.md`.
+Chạy `git pull`, rồi `python -m benchmark.jobs list` để xem phần đã xong.
+
+**Chạy trên Kaggle:** `benchmark/kaggle_batch.py` sinh một kernel CPU cho mỗi phần việc (chunk, hoặc chunk × seed).
+Kernel lấy repo công khai ở một commit cố định, cài đúng phiên bản thư viện, chạy job canary rồi chạy phần việc.
+Mỗi tài khoản Kaggle chạy tối đa 5 phiên CPU cùng lúc. Chọn tài khoản bằng `KAGGLE_API_TOKEN`. Tên tài khoản và
+token không được ghi vào repo.
+
+```bash
+python -m benchmark.kaggle_batch units
+python -m benchmark.kaggle_batch build OUT <tài khoản> $(git rev-parse HEAD) r11-main-1-s0
+KAGGLE_API_TOKEN=... kaggle kernels push -p OUT/nml-r11-main-1-s0
+KAGGLE_API_TOKEN=... kaggle kernels output <tài khoản>/nml-r11-main-1-s0 -p DL/r11-main-1-s0   # sau khi kernel dừng
+python -m benchmark.kaggle_batch merge DL/*
+```
+
+Thời gian đo được trên Kaggle (4 lõi): `ref-extra21-*` 0,5–0,9 giờ; `ref-mc6` 0,2 giờ mỗi seed; `ref-r11-3/4`
+0,4–1,2 giờ mỗi seed; `r11-main-*` 1,3–2,8 giờ mỗi seed; `r10-confirm-*` 2,6–4 giờ; `r10-rs100` 3,5–4,5 giờ.
 
 Cách chia gợi ý khi có nhiều máy:
 

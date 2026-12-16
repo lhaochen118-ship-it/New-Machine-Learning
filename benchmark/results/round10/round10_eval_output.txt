@@ -1,0 +1,125 @@
+============================== Direction 0 ==============================
+0a GRAFT vs CatBoost_RS100 (20 x 5): n=20 seeds=[0, 1, 2, 3, 4] W/T/L 10/0/10  mean -0.22%  median +0.10%  CI [-1.98,+1.33]  p<0.3238  max +7.16%
+   per dataset: Diabetes130US -0.31  Higgs -0.01  MiniBooNE -1.67  bank-marketing -0.02  covertype +0.99  default-of-cre +0.35  heloc -0.38  jannis +1.30  Brazilian_hous +7.16  MiamiHousing20 +0.46  abalone -1.10  delays_zurich_ -0.21  house_16H_reg +0.20  house_sales -2.43  medical_charge +0.44  nyc-taxi-green -12.79  pol_reg +5.22  sulfur -3.66  superconduct +1.14  yprop_4_1 +0.93
+   0a FAIL (or incomplete)
+   (info) CatBoost_RS100 vs CatBoost: n=20 seeds=[0, 1, 2, 3, 4] W/T/L 14/0/6  mean -0.89%  median -0.51%  CI [-1.89,+0.04]  p<0.0266  max +4.35%
+   (info) RS100 tuning time / CatBoost: 59.3  GRAFT: 19.2
+0b nyc-taxi-green-dec-2016: CatBoost 0.52453  CatBoost_B1024 0.52386  CatBoost_B4096 0.52386  GRAFT 0.44731
+0b MiniBooNE: CatBoost 0.07264  CatBoost_B1024 0.07112  CatBoost_B4096 0.07324  GRAFT 0.06976
+0b elevators: CatBoost 0.11092  CatBoost_B1024 0.11053  CatBoost_B4096 0.11068  GRAFT 0.10226
+0b house_sales: CatBoost 0.12119  CatBoost_B1024 0.12127  CatBoost_B4096 0.12108  GRAFT 0.11871
+   0b nyc-taxi: share of GRAFT's gain recovered by more borders = 1% -> resolution does not explain most of it
+0c GPBoost vs GRAFT (6 x seed 0, descriptive): n=3 seeds=[0] W/T/L 1/0/2  mean +87.25%  median +58.77%  CI [-4.24,+207.20]  p<0.8750  max +207.20%
+   per dataset: cpu_act +207.20  elevators +58.77  wine_quality -4.24
+0c GPBoost vs CatBoost (6 x seed 0, descriptive): n=3 seeds=[0] W/T/L 1/0/2  mean +83.52%  median +47.59%  CI [-4.24,+207.20]  p<0.8750  max +207.20%
+   per dataset: cpu_act +207.20  elevators +47.59  wine_quality -4.24
+0c GPBoost vs LightGBM (6 x seed 0, descriptive): n=3 seeds=[0] W/T/L 1/0/2  mean +33.47%  median +22.18%  CI [-8.14,+86.38]  p<0.6250  max +86.38%
+   per dataset: cpu_act +86.38  elevators +22.18  wine_quality -8.14
+0d GRAFT vs GRAFT_RBF (20 x 3): n=1 seeds=[0, 1, 2] W/T/L 0/0/1  mean +0.22%  median +0.22%  CI [+nan,+nan]  p<1.0000  max +0.22%
+   per dataset: Diabetes130US +0.22
+0d GRAFT vs GRAFT_LAPARD (20 x 3): no complete data
+0e GRAFT vs STACK_GP (20 x 3): n=20 seeds=[0, 1, 2] W/T/L 3/0/17  mean +5.23%  median +1.73%  CI [+1.43,+11.66]  p<0.9998  max +58.66%
+   per dataset: Diabetes130US +1.07  Higgs +1.73  MiniBooNE +1.16  bank-marketing +0.46  covertype +11.92  default-of-cre -0.50  heloc +0.52  jannis +4.06  Brazilian_hous +58.66  MiamiHousing20 +7.93  abalone +3.57  delays_zurich_ +0.27  house_16H_reg +1.91  house_sales +6.76  medical_charge +2.65  nyc-taxi-green +2.10  pol_reg -2.15  sulfur -0.07  superconduct +1.73  yprop_4_1 +0.86
+   0e FAIL (or incomplete)
+0f v1.1 eye_movements: GRAFT vs CatBoost rel +4.45%   (v1.0: -17.97%)
+0f v1.1 electricity: GRAFT vs CatBoost rel +16.25%   (v1.0: -4.48%)
+============================== Directions 1-5, Wave 0 ==============================
+Wave 0 GRAFT_FAST vs GRAFT: n=6 seeds=[0, 1, 2] W/T/L 2/1/3  mean +8.05%  median +0.59%  CI [-0.87,+22.40]  p<0.9062  max +42.67%
+   per dataset: MagicTelescope +0.00  pol -1.36  eye_movements +42.67  cpu_act -1.92  elevators +7.74  wine_quality +1.19
+   time ratio vs CatBoost 8.4 (GRAFT 16.2); nystrom used in 5 jobs
+   Wave 0 GRAFT_FAST: FAIL
+Wave 0 GRAFT_LOOGEO vs GRAFT: n=6 seeds=[0, 1, 2] W/T/L 2/3/1  mean -1.45%  median +0.00%  CI [-4.29,+0.04]  p<0.2500  max +0.12%
+   per dataset: MagicTelescope +0.00  pol +0.00  eye_movements +0.00  cpu_act +0.12  elevators -0.38  wine_quality -8.45
+   Wave 0 GRAFT_LOOGEO: FAIL
+Wave 0 GRAFT_BF vs GRAFT: n=6 seeds=[0, 1, 2] W/T/L 2/3/1  mean -1.16%  median +0.00%  CI [-3.15,+0.06]  p<0.2500  max +0.19%
+   per dataset: MagicTelescope +0.19  pol +0.00  eye_movements -1.30  cpu_act -5.86  elevators +0.00  wine_quality +0.00
+   Wave 0 GRAFT_BF: FAIL
+Wave 0 GRAFT_LGBM vs LightGBM: n=6 seeds=[0, 1, 2] W/T/L 2/4/0  mean -4.42%  median +0.00%  CI [-10.39,+0.00]  p<0.2500  max +0.00%
+   per dataset: MagicTelescope +0.00  pol +0.00  eye_movements -17.91  cpu_act +0.00  elevators -8.58  wine_quality +0.00
+   Wave 0 GRAFT_LGBM: FAIL
+Wave 0 GRAFT_XGB vs XGBoost: n=6 seeds=[0, 1, 2] W/T/L 5/0/1  mean -4.48%  median -1.40%  CI [-10.15,+0.06]  p<0.0312  max +2.15%
+   per dataset: MagicTelescope -0.63  pol +2.15  eye_movements -16.26  cpu_act -2.16  elevators -9.49  wine_quality -0.48
+   Wave 0 GRAFT_XGB: FAIL
+Wave 0 GRAFT_XGB_FIX vs XGBoost: n=6 seeds=[0, 1, 2] W/T/L 2/4/0  mean -4.33%  median +0.00%  CI [-9.83,+0.00]  p<0.2500  max +0.00%
+   per dataset: MagicTelescope +0.00  pol +0.00  eye_movements -16.49  cpu_act +0.00  elevators -9.48  wine_quality +0.00
+   Wave 0 GRAFT_XGB_FIX: FAIL
+Wave 0 GRAFT_LAPLACE vs GRAFT: n=7 seeds=[0, 1, 2] W/T/L 0/4/3  mean +0.12%  median +0.00%  CI [+0.01,+0.33]  p<1.0000  max +0.74%
+   per dataset: electricity +0.05  MagicTelescope +0.00  house_16H +0.00  pol +0.00  credit +0.00  eye_movements +0.74  california +0.05
+   Wave 0 GRAFT_LAPLACE: FAIL
+   GRAFT_LOOGEO: new geometry / second round kept in 49/78 fitted models
+   GRAFT_BF: new geometry / second round kept in 21/78 fitted models
+============================== Confirmation (20 extra datasets x seeds 0-2) ==============================
+Confirm GRAFT_LOOGEO vs GRAFT: n=20 seeds=[0, 1, 2] W/T/L 7/5/8  mean +0.26%  median +0.00%  CI [+0.01,+0.57]  p<0.6401  max +2.11%
+   per dataset: Diabetes130US -0.15  Higgs +0.57  MiniBooNE +1.88  bank-marketing +0.00  covertype +0.00  default-of-cre +0.12  heloc +0.00  jannis -0.62  Brazilian_hous +0.57  MiamiHousing20 +0.14  abalone -0.23  delays_zurich_ -0.02  house_16H_reg +0.00  house_sales +0.55  medical_charge -0.11  nyc-taxi-green -0.14  pol_reg +2.11  sulfur +0.54  superconduct +0.00  yprop_4_1 -0.04
+   GRAFT_LOOGEO vs CatBoost: n=20 seeds=[0, 1, 2] W/T/L 12/5/3  mean -1.14%  median -0.03%  CI [-3.12,-0.04]  p<0.0108  max +0.48%
+Confirm GRAFT_BF vs GRAFT: n=20 seeds=[0, 1, 2] W/T/L 8/5/7  mean -0.02%  median +0.00%  CI [-0.71,+0.66]  p<0.2997  max +4.25%
+   per dataset: Diabetes130US -0.20  Higgs -0.77  MiniBooNE -0.07  bank-marketing +0.00  covertype +2.41  default-of-cre -0.17  heloc +0.00  jannis -1.16  Brazilian_hous +0.00  MiamiHousing20 -0.00  abalone +0.16  delays_zurich_ -0.04  house_16H_reg +0.00  house_sales +0.00  medical_charge +0.00  nyc-taxi-green -0.26  pol_reg -4.53  sulfur +4.25  superconduct +0.00  yprop_4_1 +0.00
+   GRAFT_BF vs CatBoost: n=20 seeds=[0, 1, 2] W/T/L 14/4/2  mean -1.40%  median -0.13%  CI [-3.66,+0.16]  p<0.0159  max +4.19%
+   GRAFT_LOOGEO: Holm p 0.6401 -> FAIL (or incomplete)
+   GRAFT_BF: Holm p 0.5995 -> FAIL (or incomplete)
+Confirm GRAFT_LGBM vs LightGBM: n=20 seeds=[0, 1, 2] W/T/L 9/4/7  mean +0.34%  median +0.00%  CI [-1.59,+2.62]  p<0.3910  max +17.08%
+   per dataset: Diabetes130US +0.41  Higgs -0.96  MiniBooNE -0.46  bank-marketing +0.00  covertype -0.03  default-of-cre +0.81  heloc -0.35  jannis +0.09  Brazilian_hous +17.08  MiamiHousing20 -0.02  abalone +0.00  delays_zurich_ -0.10  house_16H_reg +0.02  house_sales +0.00  medical_charge +1.77  nyc-taxi-green -11.26  pol_reg -0.05  sulfur -0.07  superconduct +0.00  yprop_4_1 +0.02
+   (info) GRAFT_LGBM vs GRAFT: n=20 seeds=[0, 1, 2] W/T/L 3/0/17  mean +4.21%  median +1.59%  CI [+2.02,+6.92]  p<0.9995  max +20.00%
+Confirm GRAFT_XGB_FIX vs XGBoost: n=20 seeds=[0, 1, 2] W/T/L 15/2/3  mean -0.93%  median -0.35%  CI [-2.01,-0.26]  p<0.0033  max +0.50%
+   per dataset: Diabetes130US +0.02  Higgs -0.73  MiniBooNE -1.22  bank-marketing +0.00  covertype -1.21  default-of-cre +0.07  heloc -0.11  jannis -0.03  Brazilian_hous -0.16  MiamiHousing20 -0.46  abalone -0.05  delays_zurich_ -0.25  house_16H_reg -0.45  house_sales -2.40  medical_charge -0.52  nyc-taxi-green -9.73  pol_reg -0.66  sulfur -1.20  superconduct +0.00  yprop_4_1 +0.50
+   (info) GRAFT_XGB_FIX vs GRAFT: n=20 seeds=[0, 1, 2] W/T/L 2/0/18  mean +4.37%  median +2.34%  CI [+2.28,+7.05]  p<0.9998  max +23.58%
+   GRAFT_LGBM: Holm p 0.3910 -> FAIL (or incomplete)
+   GRAFT_XGB_FIX: Holm p 0.0066 -> FAIL (or incomplete)
+============================== Relaxed rule (amendment 05:40) ==============================
+Relaxed Wave 0 GRAFT_LOOGEO vs GRAFT: n=6 seeds=[0, 1, 2] W/T/L 2/3/1  mean -1.45%  median +0.00%  CI [-4.29,+0.04]  p<0.2500  max +0.12%
+   per dataset: MagicTelescope +0.00  pol +0.00  eye_movements +0.00  cpu_act +0.12  elevators -0.38  wine_quality -8.45
+   Relaxed Wave 0 GRAFT_LOOGEO: PASS -> confirmation
+Relaxed Wave 0 GRAFT_BF vs GRAFT: n=6 seeds=[0, 1, 2] W/T/L 2/3/1  mean -1.16%  median +0.00%  CI [-3.15,+0.06]  p<0.2500  max +0.19%
+   per dataset: MagicTelescope +0.19  pol +0.00  eye_movements -1.30  cpu_act -5.86  elevators +0.00  wine_quality +0.00
+   Relaxed Wave 0 GRAFT_BF: PASS -> confirmation
+Relaxed Wave 0 GRAFT_LGBM vs LightGBM: n=6 seeds=[0, 1, 2] W/T/L 2/4/0  mean -4.42%  median +0.00%  CI [-10.39,+0.00]  p<0.2500  max +0.00%
+   per dataset: MagicTelescope +0.00  pol +0.00  eye_movements -17.91  cpu_act +0.00  elevators -8.58  wine_quality +0.00
+   Relaxed Wave 0 GRAFT_LGBM: PASS -> confirmation
+Relaxed Wave 0 GRAFT_XGB_FIX vs XGBoost: n=6 seeds=[0, 1, 2] W/T/L 2/4/0  mean -4.33%  median +0.00%  CI [-9.83,+0.00]  p<0.2500  max +0.00%
+   per dataset: MagicTelescope +0.00  pol +0.00  eye_movements -16.49  cpu_act +0.00  elevators -9.48  wine_quality +0.00
+   Relaxed Wave 0 GRAFT_XGB_FIX: PASS -> confirmation
+Relaxed Wave 0 GRAFT_FAST vs GRAFT: n=6 seeds=[0, 1, 2] W/T/L 2/1/3  mean +8.05%  median +0.59%  CI [-0.87,+22.40]  p<0.9062  max +42.67%
+   per dataset: MagicTelescope +0.00  pol -1.36  eye_movements +42.67  cpu_act -1.92  elevators +7.74  wine_quality +1.19
+   time ratio vs CatBoost 8.4 (GRAFT 16.2)
+   Relaxed Wave 0 GRAFT_FAST: not passed
+Relaxed Wave 0 GRAFT_FAST2 vs GRAFT: n=6 seeds=[0, 1, 2] W/T/L 3/0/3  mean +7.10%  median +1.22%  CI [-0.78,+21.10]  p<0.8438  max +41.58%
+   per dataset: MagicTelescope -1.49  pol +1.27  eye_movements +41.58  cpu_act -2.06  elevators +2.11  wine_quality +1.18
+   time ratio vs CatBoost 22.2 (GRAFT 16.2)
+   Relaxed Wave 0 GRAFT_FAST2: not passed
+Relaxed Wave 0 GRAFT_LAPLACE vs GRAFT: n=7 seeds=[0, 1, 2] W/T/L 0/4/3  mean +0.12%  median +0.00%  CI [+0.01,+0.33]  p<1.0000  max +0.74%
+   per dataset: electricity +0.05  MagicTelescope +0.00  house_16H +0.00  pol +0.00  credit +0.00  eye_movements +0.74  california +0.05
+   Relaxed Wave 0 GRAFT_LAPLACE: not passed
+Relaxed Wave 0 GRAFT_LAPLACE2 vs GRAFT: n=7 seeds=[0, 1, 2] W/T/L 3/3/1  mean -0.27%  median +0.00%  CI [-2.04,+1.75]  p<0.4375  max +5.27%
+   per dataset: electricity -3.61  MagicTelescope +0.00  house_16H +0.00  pol -2.72  credit +0.00  eye_movements +5.27  california -0.82
+   Relaxed Wave 0 GRAFT_LAPLACE2: not passed
+Relaxed confirm GRAFT_LOOGEO vs GRAFT: n=20 seeds=[0, 1, 2] W/T/L 7/5/8  mean +0.26%  median +0.00%  CI [+0.01,+0.57]  p<0.6401  max +2.11%
+   per dataset: Diabetes130US -0.15  Higgs +0.57  MiniBooNE +1.88  bank-marketing +0.00  covertype +0.00  default-of-cre +0.12  heloc +0.00  jannis -0.62  Brazilian_hous +0.57  MiamiHousing20 +0.14  abalone -0.23  delays_zurich_ -0.02  house_16H_reg +0.00  house_sales +0.55  medical_charge -0.11  nyc-taxi-green -0.14  pol_reg +2.11  sulfur +0.54  superconduct +0.00  yprop_4_1 -0.04
+   Holm p 0.8992 -> Inconclusive
+Relaxed confirm GRAFT_BF vs GRAFT: n=20 seeds=[0, 1, 2] W/T/L 8/5/7  mean -0.02%  median +0.00%  CI [-0.71,+0.66]  p<0.2997  max +4.25%
+   per dataset: Diabetes130US -0.20  Higgs -0.77  MiniBooNE -0.07  bank-marketing +0.00  covertype +2.41  default-of-cre -0.17  heloc +0.00  jannis -1.16  Brazilian_hous +0.00  MiamiHousing20 -0.00  abalone +0.16  delays_zurich_ -0.04  house_16H_reg +0.00  house_sales +0.00  medical_charge +0.00  nyc-taxi-green -0.26  pol_reg -4.53  sulfur +4.25  superconduct +0.00  yprop_4_1 +0.00
+   Holm p 0.8992 -> Promising
+Relaxed confirm GRAFT_LGBM vs LightGBM: n=20 seeds=[0, 1, 2] W/T/L 9/4/7  mean +0.34%  median +0.00%  CI [-1.59,+2.62]  p<0.3910  max +17.08%
+   per dataset: Diabetes130US +0.41  Higgs -0.96  MiniBooNE -0.46  bank-marketing +0.00  covertype -0.03  default-of-cre +0.81  heloc -0.35  jannis +0.09  Brazilian_hous +17.08  MiamiHousing20 -0.02  abalone +0.00  delays_zurich_ -0.10  house_16H_reg +0.02  house_sales +0.00  medical_charge +1.77  nyc-taxi-green -11.26  pol_reg -0.05  sulfur -0.07  superconduct +0.00  yprop_4_1 +0.02
+   Holm p 0.8992 -> Inconclusive
+Relaxed confirm GRAFT_XGB_FIX vs XGBoost: n=20 seeds=[0, 1, 2] W/T/L 15/2/3  mean -0.93%  median -0.35%  CI [-2.01,-0.26]  p<0.0033  max +0.50%
+   per dataset: Diabetes130US +0.02  Higgs -0.73  MiniBooNE -1.22  bank-marketing +0.00  covertype -1.21  default-of-cre +0.07  heloc -0.11  jannis -0.03  Brazilian_hous -0.16  MiamiHousing20 -0.46  abalone -0.05  delays_zurich_ -0.25  house_16H_reg -0.45  house_sales -2.40  medical_charge -0.52  nyc-taxi-green -9.73  pol_reg -0.66  sulfur -1.20  superconduct +0.00  yprop_4_1 +0.50
+   Holm p 0.0132 -> Strong Success
+============================== Direction S (stacking), dev 14 x seeds 0-2 ==============================
+(descriptive) STACK_GP vs CatBoost: n=14 seeds=[0, 1, 2] W/T/L 13/0/1  mean -6.62%  median -3.55%  CI [-10.46,-3.38]  p<0.0001  max +0.08%
+   per dataset: electricity -13.49  MagicTelescope -0.85  house_16H -2.22  pol -1.63  credit +0.08  eye_movements -23.24  california -9.84  cpu_act -4.88  elevators -14.82  Ailerons -1.64  houses -10.20  wine_quality -8.68  Bike_Sharing_D -0.35  diamonds -0.95
+(descriptive) STACK_GP vs GRAFT: n=14 seeds=[0, 1, 2] W/T/L 13/0/1  mean -4.19%  median -3.53%  CI [-5.90,-2.51]  p<0.0001  max +0.08%
+   per dataset: electricity -7.35  MagicTelescope -0.85  house_16H -2.22  pol -1.63  credit +0.08  eye_movements -4.84  california -8.30  cpu_act -6.75  elevators -7.73  Ailerons -1.54  houses -8.68  wine_quality -7.55  Bike_Sharing_D -0.32  diamonds -0.95
+(descriptive) GRAFT vs CatBoost: n=14 seeds=[0, 1, 2] W/T/L 8/5/1  mean -2.70%  median -0.06%  CI [-6.06,-0.33]  p<0.0098  max +2.09%
+   per dataset: electricity -7.26  MagicTelescope +0.00  house_16H +0.00  pol +0.00  credit +0.00  eye_movements -20.35  california -1.68  cpu_act +2.09  elevators -7.68  Ailerons -0.10  houses -1.62  wine_quality -1.15  Bike_Sharing_D -0.03  diamonds +0.00
+Relaxed Wave 0 GRAFT_G3 vs GRAFT: n=14 seeds=[0, 1, 2] W/T/L 4/7/3  mean -0.19%  median +0.00%  CI [-0.53,+0.03]  p<0.1875  max +0.29%
+   per dataset: electricity -0.85  MagicTelescope +0.00  house_16H +0.00  pol +0.00  credit +0.00  eye_movements -1.96  california +0.29  cpu_act +0.00  elevators -0.13  Ailerons +0.03  houses -0.08  wine_quality +0.00  Bike_Sharing_D +0.00  diamonds +0.00
+   Relaxed Wave 0 GRAFT_G3: PASS -> confirmation
+Relaxed Wave 0 STACK_GP3 vs STACK_GP: n=14 seeds=[0, 1, 2] W/T/L 1/0/13  mean +2.03%  median +1.58%  CI [+1.14,+3.36]  p<0.9999  max +9.59%
+   per dataset: electricity +1.14  MagicTelescope +0.77  house_16H +1.58  pol +2.18  credit -0.09  eye_movements +1.53  california +2.41  cpu_act +0.12  elevators +1.09  Ailerons +1.58  houses +2.59  wine_quality +1.96  Bike_Sharing_D +1.95  diamonds +9.59
+   Relaxed Wave 0 STACK_GP3: not passed
+   (info) GRAFT_G3 vs CatBoost: n=14 seeds=[0, 1, 2] W/T/L 8/5/1  mean -2.80%  median -0.05%  CI [-6.32,-0.32]  p<0.0098  max +2.09%
+   (info) STACK_GP3 vs CatBoost: n=14 seeds=[0, 1, 2] W/T/L 12/0/2  mean -4.75%  median -2.70%  CI [-8.88,-1.06]  p<0.0083  max +8.54%
+S v1.1 eye_movements: STACK_GP vs CatBoost rel +7.18%
+S v1.1 eye_movements: GRAFT vs CatBoost rel +4.45%
+S v1.1 electricity: STACK_GP vs CatBoost rel -2.43%
+S v1.1 electricity: GRAFT vs CatBoost rel +16.25%
