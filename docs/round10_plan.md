@@ -95,3 +95,10 @@ tính hoá tại mode.
 
 0b → 0a (song song) → Wave 0 của 1, 2, 3, 4, 5 → 0d, 0e, 0f → 0c → xác nhận của các hướng qua Wave 0. Máy có 4 lõi; mỗi
 job chạy 1 luồng.
+
+## Sửa đổi 2026-12-16 04:33 UTC (trước khi có bất kỳ kết quả nào của 0a)
+
+* **0a bỏ Bioresponse**, giống phần xác nhận: sau 9 phút chưa xong job Bioresponse nào (100 cấu hình × 419 đặc trưng),
+  ước tính riêng Bioresponse mất nhiều giờ. 0a chạy trên 20 dataset × 5 seed; tiêu chí giữ nguyên.
+* **Thứ tự**: 0f, 0d/0e, 0c chạy trước, 0a chạy sau cùng. Nếu 0a không kịp xong, báo cáo ghi rõ số cặp (dataset, seed)
+  đã xong và chỉ kiểm định trên các dataset đủ 5 seed, ghi là kết quả một phần.

@@ -77,14 +77,14 @@ def time_ratio(a, ds, seeds, base="CatBoost"):
 
 S3, S5 = [0, 1, 2], [0, 1, 2, 3, 4]
 print("=" * 30, "Direction 0", "=" * 30)
-c = compare("GRAFT", "CatBoost_RS100", EXTRA, S5)
-show("0a GRAFT vs CatBoost_RS100 (21 x 5)", c, S5)
+c = compare("GRAFT", "CatBoost_RS100", EXTRA20, S5)  # amendment 2026-12-16: Bioresponse dropped (cost)
+show("0a GRAFT vs CatBoost_RS100 (20 x 5)", c, S5)
 if c["keep"]:
     print("   per dataset:", per_ds(c))
-    print("   0a", "PASS" if len(c["keep"]) == 21 and c["p"] < 0.05 and c["rel"].mean() < 0 else "FAIL (or incomplete)")
-    show("   (info) CatBoost_RS100 vs CatBoost", compare("CatBoost_RS100", "CatBoost", EXTRA, S5), S5)
-    print("   (info) RS100 tuning time / CatBoost:", round(time_ratio("CatBoost_RS100", EXTRA, S5), 1),
-          " GRAFT:", round(time_ratio("GRAFT", EXTRA, S5), 1))
+    print("   0a", "PASS" if len(c["keep"]) == 20 and c["p"] < 0.05 and c["rel"].mean() < 0 else "FAIL (or incomplete)")
+    show("   (info) CatBoost_RS100 vs CatBoost", compare("CatBoost_RS100", "CatBoost", EXTRA20, S5), S5)
+    print("   (info) RS100 tuning time / CatBoost:", round(time_ratio("CatBoost_RS100", EXTRA20, S5), 1),
+          " GRAFT:", round(time_ratio("GRAFT", EXTRA20, S5), 1))
 B4 = ["nyc-taxi-green-dec-2016", "MiniBooNE", "elevators", "house_sales"]
 for d in B4:
     row = []
