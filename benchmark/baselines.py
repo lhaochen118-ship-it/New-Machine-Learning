@@ -152,7 +152,8 @@ class _ESBoost(BaseEstimator):
             import xgboost as xgb
             m = (xgb.XGBClassifier if clf else xgb.XGBRegressor)(
                 n_estimators=ES_ROUNDS, early_stopping_rounds=ES_PATIENCE, tree_method="hist", n_jobs=1,
-                random_state=self.seed, eval_metric="logloss" if clf else "rmse", **cfg)
+                random_state=self.seed,
+                eval_metric=("mlogloss" if len(np.unique(y)) > 2 else "logloss") if clf else "rmse", **cfg)
             m.fit(Xf, yf, eval_set=[(Xe, ye)], verbose=False)
             self.rounds_ = int(m.best_iteration) + 1
         elif self.lib == "lightgbm":
@@ -204,3 +205,31 @@ register(Algorithm(
 
 BASELINES = ["Linear", "kNN", "SVM", "MLP", "DecisionTree", "RandomForest", "ExtraTrees", "XGBoost", "LightGBM",
              "CatBoost"]
+
+
+# ---------------------------------------------------------------- 11-12. Reference table extras (2026-12-16)
+def make_hgb(cfg, task, seed):
+    from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
+    return (HistGradientBoostingClassifier if task == "clf" else HistGradientBoostingRegressor)(
+        max_iter=ES_ROUNDS, early_stopping=True, validation_fraction=ES_FRAC, n_iter_no_change=ES_PATIENCE,
+        random_state=seed, **cfg)
+
+
+register(Algorithm(
+    "HistGB", "Gradient boosting", [dict(learning_rate=a, max_leaf_nodes=b, min_samples_leaf=c, l2_regularization=e)
+                                    for a, b, c, e in
+                                    [(0.1, 31, 20, 0.0), (0.05, 31, 20, 0.0), (0.1, 15, 20, 0.0), (0.1, 63, 20, 0.0),
+                                     (0.1, 31, 5, 0.0), (0.1, 31, 50, 0.0), (0.1, 31, 20, 10.0), (0.05, 63, 50, 10.0)]],
+    make_hgb, "HistGradientBoosting của scikit-learn, dừng sớm trên 15% nội bộ của tập train.", ES_PARAMS))
+
+
+def make_dummy(cfg, task, seed):
+    from sklearn.dummy import DummyClassifier, DummyRegressor
+    return DummyClassifier(strategy="prior") if task == "clf" else DummyRegressor(strategy="mean")
+
+
+register(Algorithm("Dummy", "Mốc dưới", [{}] * 8, make_dummy,  # 8 identical configs: the registry needs 8
+                   "Dự báo hằng số: tỉ lệ lớp của tập train (phân loại) hoặc trung bình (hồi quy). Mốc để xem một bộ "
+                   "dữ liệu có tín hiệu hay không."))
+
+REFERENCE = BASELINES + ["HistGB", "Dummy"]

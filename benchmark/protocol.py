@@ -225,8 +225,40 @@ def _scores(model, X):
     return np.asarray(model.decision_function(X), float), None
 
 
+def _n_classes(model):
+    c = getattr(model, "classes_", None)
+    if c is None and hasattr(model, "steps"):
+        c = getattr(model.steps[-1][1], "classes_", None)
+    if c is None and hasattr(model, "model_"):
+        c = getattr(model.model_, "classes_", None)
+    return 2 if c is None else len(c)
+
+
+def _evaluate_multiclass(model, X, y):
+    """Multiclass (added 2026-12-16 for the reference table): accuracy is the main metric; ROC-AUC is the macro
+    one-vs-rest AUC from predicted probabilities (NaN for a model without them, e.g. SVC); F1, precision and recall
+    are macro averages."""
+    pred = np.asarray(model.predict(X)).astype(int).ravel()
+    k = _n_classes(model)
+    out = {"accuracy": accuracy_score(y, pred), "roc_auc": float("nan"),
+           "f1": f1_score(y, pred, average="macro", zero_division=0),
+           "precision": precision_score(y, pred, average="macro", zero_division=0),
+           "recall": recall_score(y, pred, average="macro", zero_division=0), "log_loss": float("nan")}
+    if hasattr(model, "predict_proba"):
+        try:
+            P = np.clip(np.asarray(model.predict_proba(X), float), 1e-15, 1)
+            P = P / P.sum(1, keepdims=True)
+            out["log_loss"] = log_loss(y, P, labels=list(range(k)))
+            out["roc_auc"] = roc_auc_score(y, P, multi_class="ovr", average="macro", labels=list(range(k)))
+        except Exception:
+            pass
+    return {kk: float(v) for kk, v in out.items()}
+
+
 def evaluate(task, model, X, y):
     """All metrics of one fitted model on one set. Prediction time is measured by the caller."""
+    if task == "clf" and _n_classes(model) > 2:
+        return _evaluate_multiclass(model, X, y)
     if task == "clf":
         pred = np.asarray(model.predict(X)).astype(int)
         s, P = _scores(model, X)

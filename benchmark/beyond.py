@@ -83,7 +83,7 @@ def load(name):
     y = df[t]
     pt = tm.get("problem_type")
     task = "reg" if pt == "regression" or (pt is None and name.startswith("gc:reg_cat")) else "clf"
-    if task == "clf" and y.nunique() != 2:
+    if task == "clf" and y.nunique() != 2 and not os.environ.get("BENCH_MULTICLASS"):
         raise ValueError(f"{name}: {y.nunique()} classes, round 11 uses binary tasks only")
     yv = pd.factorize(y, sort=True)[0] if task == "clf" else y.to_numpy(float)
     meta = {"time": None, "groups": None, "task_meta": tm}
