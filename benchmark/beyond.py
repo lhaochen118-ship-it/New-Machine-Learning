@@ -6,7 +6,7 @@ to tabular_data/ on main (55 core datasets after the audit). Dataset names are p
 
 Preprocessing is label-free and identical for every model: the group_on column is dropped, datetimes become days,
 categorical/string columns become frequency-ordered integer codes (missing = -1), numeric missing values become the
-column median plus a missing indicator (at most 50 indicators), constant columns are dropped. Splits: validation =
+column median plus a missing indicator (at most 50 indicators), constant columns are dropped. Splits: official repeat = seed, fold 0 (or repeat 0, fold = seed when only one repeat exists); validation =
 20% of the training fold (latest rows when time_on is set, whole groups when group_on is set, stratified otherwise);
 then the usual caps (train 5000, validation 2500, test 5000), keeping the latest training rows for time_on data.
 """
@@ -106,7 +106,9 @@ def split_indices(name, task, y, seed, meta):
         from .protocol import _random_indices
         return _random_indices(task, y, seed)
     sp = json.load(open(os.path.join(_dir(name.split(":", 1)[1]), "experiment_metadata.predictive-ml-splits-mold-v1.json")))
-    tr, te = (np.asarray(a, int) for a in sp["splits"][str(seed)]["0"])
+    S = sp["splits"]
+    rep, fold = (str(seed), "0") if str(seed) in S else ("0", str(seed))  # porto_seguro has one repeat, 3 folds
+    tr, te = (np.asarray(a, int) for a in S[rep][fold])
     if meta["time"] is not None:
         tr = tr[np.argsort(meta["time"][tr], kind="stable")]
         n_va = int(min(N_VAL_MAX, 0.2 * len(tr)))

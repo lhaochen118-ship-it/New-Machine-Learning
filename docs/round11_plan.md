@@ -29,7 +29,7 @@ Mọi bộ core có bài toán phân loại nhị phân hoặc hồi quy, trừ 
 
 ## Giao thức (`benchmark/beyond.py`)
 
-- Seed 0–2 = split chính thức của BeyondArena (repeat = seed, fold 0): đúng cách chia theo thời gian và theo nhóm mà
+- Seed 0–2 = split chính thức của BeyondArena (repeat = seed, fold 0; porto_seguro chỉ có 1 repeat nên dùng fold = seed, sửa sau khi job lỗi, trước khi có kết quả của bộ này): đúng cách chia theo thời gian và theo nhóm mà
   nhóm tác giả định nghĩa. Bộ Grinsztajn dùng cách chia ngẫu nhiên v1.0.
 - Validation = 20% tập train của split (các dòng mới nhất khi có time_on, nguyên nhóm khi có group_on, phân tầng khi
   còn lại). Giới hạn train 5000 (giữ các dòng mới nhất với dữ liệu thời gian), validation 2500, test 5000.
