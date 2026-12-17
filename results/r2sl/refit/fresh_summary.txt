@@ -1,0 +1,8 @@
+R2SL_E vs CB_FULL: n=18 W/T/L 3/0/15 mean +15.88% median +6.35% p 0.9997
+    ba:5g_energy +4.02  ba:airfoil_s +40.03  ba:californi +7.94  ba:concrete_ +45.74  ba:forest_fi +5.20  ba:qsar_aqua +12.62  ba:rossmann_ +32.64  ba:santander +2.38  ba:sat11_han +13.89  ba:sberbank_ +7.50  ba:video_gam -0.91  ba:video_tra -6.11  gc:reg_cat/A +0.50  gc:reg_cat/A +2.27  gc:reg_cat/S +35.33  gc:reg_cat/p +4.56  gc:reg_cat/t -0.88  gc:reg_cat/v +79.17
+R2SL_REFIT vs CB_FULL: n=18 W/T/L 3/14/1 mean -0.08% median +0.00% p 0.1875 Holm 0.3125  gamma>0 in 9% of fits
+    ba:5g_energy +0.00  ba:airfoil_s +0.00  ba:californi +0.10  ba:concrete_ -0.88  ba:forest_fi +0.00  ba:qsar_aqua -0.59  ba:rossmann_ +0.00  ba:santander +0.00  ba:sat11_han +0.00  ba:sberbank_ +0.00  ba:video_gam +0.00  ba:video_tra +0.00  gc:reg_cat/A -0.04  gc:reg_cat/A +0.00  gc:reg_cat/S +0.00  gc:reg_cat/p +0.00  gc:reg_cat/t +0.00  gc:reg_cat/v +0.00
+    tier: Promising
+R2SL_REFIT_CV vs CB_FULL: n=18 W/T/L 4/12/2 mean -0.07% median +0.00% p 0.1562 Holm 0.3125  gamma>0 in 13% of fits
+    ba:5g_energy +0.00  ba:airfoil_s +0.00  ba:californi +0.39  ba:concrete_ -0.88  ba:forest_fi +0.00  ba:qsar_aqua -0.59  ba:rossmann_ +0.00  ba:santander +0.00  ba:sat11_han +0.00  ba:sberbank_ +0.00  ba:video_gam +0.00  ba:video_tra +0.00  gc:reg_cat/A -0.04  gc:reg_cat/A -0.09  gc:reg_cat/S +0.02  gc:reg_cat/p +0.00  gc:reg_cat/t +0.00  gc:reg_cat/v +0.00
+    tier: Promising
