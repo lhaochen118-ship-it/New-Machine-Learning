@@ -100,3 +100,18 @@ for a in ["GRAFT_C64", "STACK_GP_C64"]:
     r = [T[a][k] / T["CatBoost"][k] for k in T[a] if k in T["CatBoost"]]
     if r:
         print(f"time {a} / CatBoost: median {np.median(r):.1f}")
+# Equal-budget check (docs/round10_11_reassessment.md, criteria fixed 2026-12-17 08:40 UTC before any result was read):
+# each method vs CatBoost tuned with 100 configurations (CatBoost_RS100), Holm over the 2 comparisons, same tiers.
+print("=" * 25, "Equal budget: vs CatBoost_RS100 (Holm over 2)", "=" * 25)
+eq = [("GRAFT_C64", "CatBoost_RS100"), ("STACK_GP_C64", "CatBoost_RS100")]
+ce = [compare(a, b) for a, b in eq]
+he = holm([c["p"] for c in ce]) if all(len(c["keep"]) == len(DS) for c in ce) else [np.nan] * 2
+for (a, b), c, hp in zip(eq, ce, he):
+    show(f"{a} vs {b}", c)
+    if c["keep"]:
+        print("   per dataset:", "  ".join(f"{d.split(':')[1][:14]} {r*100:+.2f}" for d, r in zip(c["keep"], c["rel"])))
+        print(f"   Holm p {hp:.4f} -> {tier(c, hp)}")
+show("   (info) CatBoost_RS100 vs CatBoost", compare("CatBoost_RS100", "CatBoost"))
+r = [T["CatBoost_RS100"][k] / T["CatBoost"][k] for k in T["CatBoost_RS100"] if k in T["CatBoost"]]
+if r:
+    print(f"   (info) tuning time CatBoost_RS100 / CatBoost: median {np.median(r):.1f}")

@@ -45,3 +45,13 @@ hội nghị top** nếu chưa có thêm bằng chứng.
 2. So GRAFT_C64 với CatBoost_RS100 trên 38 bộ vòng 11 (cùng ngân sách thời gian), đặt tiêu chí trước khi chạy.
 3. Nếu (2) vẫn hoà: chuyển trọng tâm sang STACK_GP và tìm cách làm nó ổn định (ví dụ chọn trọng số xếp chồng bằng
    kiểm định chéo lồng nhau), vì đó là hướng có lợi ích lớn nhất hiện có.
+
+## Tiêu chí so ngang ngân sách (ghi 17/12/2026 08:40 UTC, trước khi đọc bất kỳ kết quả `r11-rs100-*` nào)
+
+- Dữ liệu: `r11-rs100-1..4` (CatBoost_RS100: 8 cấu hình lưới + 92 cấu hình ngẫu nhiên cố định, chọn trên validation),
+  38 bộ vòng 11, seed 0–2, chỉ số 1−AUC / 1−R² như vòng 11.
+- Hai phép so: GRAFT_C64 so với CatBoost_RS100 và STACK_GP_C64 so với CatBoost_RS100; Wilcoxon một phía trên hiệu
+  trung bình theo seed, Holm trên 2 phép so; bậc như vòng 11 (Strong Success: Holm p < 0,05 và rel trung bình < 0;
+  Promising: rel < 0 và (p < 0,10 hoặc thắng > thua); Inconclusive: |rel| ≤ 0,5%; Failed: rel > +1% và thua > thắng).
+- Chỉ kết luận khi đủ 38 bộ × 3 seed. Thêm vào `experiments/round11_eval.py`, mục "Equal budget".
+- Mô tả kèm: CatBoost_RS100 so với CatBoost, tỉ lệ thời gian tinh chỉnh.
