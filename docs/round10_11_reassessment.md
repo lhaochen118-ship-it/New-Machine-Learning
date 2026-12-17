@@ -1,4 +1,4 @@
-# Đánh giá lại GRAFT sau vòng 10 và 11 (bản nháp, 16/12/2026)
+# Đánh giá lại GRAFT sau vòng 10 và 11 (bản nháp 16/12/2026, cập nhật 17/12/2026)
 
 Nguồn số liệu: `benchmark/results/round11/round11_eval_output.txt`, `benchmark/results/round10/round10_eval_output.txt`
 (tóm tắt trong `docs/batch_20261216_results.md`). Luật đánh giá: mức nới lỏng của Long (05:27, 16/12).
@@ -73,3 +73,36 @@ hội nghị top** nếu chưa có thêm bằng chứng.
 - STACK_GP_C64: lợi thế trung bình đến từ vài bộ rất lớn (video_game_fps −96%, visualizing_soil −65%, rossmann −29%,
   airfoil −21%), còn trung vị +0,11% và số bộ thắng bằng số bộ thua. Đúng như mục 3 ở trên: nếu tiếp tục thì cần làm
   STACK_GP ổn định hơn.
+
+## Cập nhật 17/12/2026: phép so ngang ngân sách trên 38 bộ vòng 11
+
+Nguồn: phần "Equal budget" trong `benchmark/results/round11/round11_eval_output.txt` (114/114 job CatBoost_RS100,
+tiêu chí khoá trong commit 39411e7 trước khi đọc kết quả). Tôi chạy lại `experiments/round11_eval.py` và ra đúng
+các số này.
+
+| So sánh | W/T/L | trung bình | trung vị | Holm p | Mức |
+|---|---|---|---|---|---|
+| GRAFT_C64 so với CatBoost_RS100 | 18/0/20 | +0,62% | +0,05% | 0,98 | âm nhẹ |
+| STACK_GP_C64 so với CatBoost_RS100 | 19/0/19 | −4,32% | +0,11% | 0,98 | âm nhẹ |
+| CatBoost_RS100 so với CatBoost 8 cấu hình (thông tin) | 22/0/16 | +0,01% | −0,23% | 0,18 | |
+
+**Điểm lạ: 100 cấu hình gần như không hơn 8 cấu hình.** Nguyên nhân là chọn cấu hình bị khớp quá vào tập kiểm định:
+trên tập kiểm định, cấu hình tốt nhất trong 100 cấu hình tốt hơn cấu hình tốt nhất trong 8 trên cả 38/38 bộ
+(trung bình −6,4% sai số), nhưng trên tập kiểm tra chỉ tốt hơn ở 22/38 bộ. Tệ nhất là các bộ nhỏ hoặc gần như hoàn hảo
+(video_game_fps +24%, video_transcoding +15%, heart_disease +7%, sat11 +7%, credit_g +5%). Vậy CatBoost_RS100 không
+mạnh hơn đều tay mà nhiễu hơn, và lợi thế nhỏ của GRAFT (trung vị −0,04% so với CatBoost 8 cấu hình) bị nhiễu đó che.
+
+**Hai kết quả không mâu thuẫn:** GRAFT tốt hơn CatBoost 8 cấu hình một cách ổn định nhưng rất ít, và mức tốt hơn đó
+không đủ lớn để còn ý nghĩa khi đối thủ được tinh chỉnh khác đi. Bỏ 1 bộ có sai số tương đối lệch quá 20%
+(visualizing_soil), GRAFT so với CatBoost_RS100 là −0,23% trung bình.
+
+**Mức cập nhật:** GRAFT và STACK_GP đều "âm nhẹ" khi so ngang ngân sách. Theo luật của Long (05:27, 16/12) chưa xếp
+Failed; hướng tiếp theo là biến thể, không phải bỏ.
+
+## Hướng biến thể đề xuất
+
+1. **GRAFT trên nền đã tinh chỉnh kỹ**: dùng chính cấu hình CatBoost_RS100 làm nền rồi hiệu chỉnh GP; nếu hiệu chỉnh
+   vẫn giúp thì đó là bằng chứng sạch cho phần GP, tách khỏi ngân sách tinh chỉnh.
+2. **Chọn cấu hình bằng kiểm định chéo** cho cả CatBoost và GRAFT, để bớt khớp quá vào tập kiểm định (vấn đề vừa thấy).
+3. **Xếp chồng nhiều nền** (CatBoost + ExtraTrees + GP): ExtraTrees và RandomForest tốt nhất ở 13/38 bộ vòng 11, nơi
+   GRAFT bám theo CatBoost nên thua.
