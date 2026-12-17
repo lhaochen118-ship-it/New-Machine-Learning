@@ -36,3 +36,12 @@ STACK_GP_C64 vs best baseline per dataset: n=38 mean +3.37% wins 14
 GRAFT_C64 vs best baseline per dataset: n=38 mean +16.56% wins 13
 time GRAFT_C64 / CatBoost: median 96.6
 time STACK_GP_C64 / CatBoost: median 102.9
+========================= Equal budget: vs CatBoost_RS100 (Holm over 2) =========================
+GRAFT_C64 vs CatBoost_RS100: n=38 W/T/L 18/0/20 mean +0.62% median +0.05% CI [-1.40,+3.10] p<0.4886 max +32.13%
+   per dataset: kick +1.31  hotel_booking_ -3.33  california_hou +0.11  sberbank_housi -0.11  acquire_valued -0.67  musk +2.17  video_game_fps -10.05  video_transcod -9.65  5g_energy_cons -0.35  sat11_hand_alg -4.22  hiva_agnostic -0.39  santander_tran +0.46  kdd_cup_09_app +0.93  aps_failure +16.13  polish_compani -8.77  taiwanese_bank -7.06  give_me_some_c +0.86  santander_cust +1.89  airfoil_self_n -2.87  concrete_compr +1.45  qsar_aquatic_t +0.65  heart_disease_ -4.03  credit_g -5.49  forest_fires -0.55  home_credit_de +1.02  porto_seguro +4.74  ieee_fraud_det -1.10  rossmann_store -2.21  santander_cust +11.62  homesite_quote +0.58  clf_cat/albert -0.48  clf_cat/road-s +4.02  reg_cat/Airlin +0.19  reg_cat/Allsta -0.01  reg_cat/SGEMM_ +3.57  reg_cat/partic -0.16  reg_cat/topo_2 +1.34  reg_cat/visual +32.13
+   Holm p 0.9771 -> mildly negative -> more variants / datasets
+STACK_GP_C64 vs CatBoost_RS100: n=38 W/T/L 19/0/19 mean -4.32% median +0.11% CI [-11.34,+1.12] p<0.7121 max +13.79%
+   per dataset: kick +1.06  hotel_booking_ -8.60  california_hou -3.16  sberbank_housi -0.49  acquire_valued -0.88  musk +4.09  video_game_fps -95.80  video_transcod +12.21  5g_energy_cons -0.71  sat11_hand_alg +13.00  hiva_agnostic +13.79  santander_tran -0.98  kdd_cup_09_app +0.42  aps_failure +12.10  polish_compani -3.43  taiwanese_bank -0.83  give_me_some_c +0.70  santander_cust +2.35  airfoil_self_n -20.74  concrete_compr -6.20  qsar_aquatic_t -4.56  heart_disease_ +3.00  credit_g +3.58  forest_fires +2.49  home_credit_de +2.54  porto_seguro +6.32  ieee_fraud_det -0.05  rossmann_store -28.59  santander_cust +9.15  homesite_quote +2.67  clf_cat/albert -0.32  clf_cat/road-s +3.45  reg_cat/Airlin +0.27  reg_cat/Allsta -2.17  reg_cat/SGEMM_ -14.73  reg_cat/partic -1.44  reg_cat/topo_2 +0.96  reg_cat/visual -64.66
+   Holm p 0.9771 -> mildly negative -> more variants / datasets
+   (info) CatBoost_RS100 vs CatBoost: n=38 W/T/L 22/0/16 mean +0.01% median -0.23% CI [-2.17,+2.27] p<0.1825 max +24.33%
+   (info) tuning time CatBoost_RS100 / CatBoost: median 97.0

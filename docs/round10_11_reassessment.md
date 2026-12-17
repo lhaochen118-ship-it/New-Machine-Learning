@@ -55,3 +55,21 @@ hội nghị top** nếu chưa có thêm bằng chứng.
   Promising: rel < 0 và (p < 0,10 hoặc thắng > thua); Inconclusive: |rel| ≤ 0,5%; Failed: rel > +1% và thua > thắng).
 - Chỉ kết luận khi đủ 38 bộ × 3 seed. Thêm vào `experiments/round11_eval.py`, mục "Equal budget".
 - Mô tả kèm: CatBoost_RS100 so với CatBoost, tỉ lệ thời gian tinh chỉnh.
+
+### Kết quả so ngang ngân sách (17/12/2026, đủ 38 bộ × 3 seed; `round11_eval_output.txt`, mục "Equal budget")
+
+| So sánh | W/T/L | rel trung bình | trung vị | Holm p | Bậc |
+|---|---|---|---|---|---|
+| GRAFT_C64 so với CatBoost_RS100 | 18/0/20 | +0,62% | +0,05% | 0,98 | không đạt (âm nhẹ: rel ∈ (0, +1%]) |
+| STACK_GP_C64 so với CatBoost_RS100 | 19/0/19 | −4,32% | +0,11% | 0,98 | không đạt (thắng = thua; trung bình bị kéo bởi vài bộ) |
+
+- CatBoost_RS100 so với CatBoost 8 cấu hình: 22/0/16, +0,01% trung bình, p = 0,18: trên 38 bộ này, 100 cấu hình gần
+  như không hơn 8 cấu hình. Thời gian tinh chỉnh RS100 ≈ 97× CatBoost, tức ngang GRAFT_C64 (96,6×) và STACK_GP_C64 (102,9×).
+- Vậy ở cùng ngân sách thời gian, **GRAFT_C64 hoà CatBoost_RS100** (giống kết quả 0a của vòng 10 trên 20 bộ EXTRA):
+  mức Strong Success so với CatBoost 8 cấu hình (Holm p = 0,033) không giữ được khi đối thủ được tinh chỉnh ngang
+  ngân sách, dù chính RS100 không tốt hơn CatBoost 8 cấu hình một cách có ý nghĩa. Nhiều cặp chênh lớn theo cả hai
+  hướng (aps_failure +16%, santander_customer_satisfaction +12%, visualizing_soil +32%; video_game_fps −10%,
+  polish_companies −9%).
+- STACK_GP_C64: lợi thế trung bình đến từ vài bộ rất lớn (video_game_fps −96%, visualizing_soil −65%, rossmann −29%,
+  airfoil −21%), còn trung vị +0,11% và số bộ thắng bằng số bộ thua. Đúng như mục 3 ở trên: nếu tiếp tục thì cần làm
+  STACK_GP ổn định hơn.

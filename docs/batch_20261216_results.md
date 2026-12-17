@@ -76,3 +76,9 @@ So với CatBoost trên 38 bộ mới, chỉ số 1−AUC / 1−R², seed 0–2,
 
 1. Xác nhận GRAFT_G3 (đã qua Wave 0 của hướng S) chưa có chunk trong `benchmark/jobs.py`.
 2. GRAFT_LAPLACE2: rà code, thêm một biến thể (luật 05:40), Wave 0 lại.
+
+## Bổ sung 17/12/2026: so ngang ngân sách vòng 11 (`r11-rs100-1..4`, 114/114, Kaggle, canary trùng từng bit)
+
+Tiêu chí ghi trước khi đọc kết quả (`docs/round10_11_reassessment.md`). GRAFT_C64 so với CatBoost_RS100: 18/0/20,
++0,62%, Holm p = 0,98; STACK_GP_C64 so với CatBoost_RS100: 19/0/19, −4,32% (trung vị +0,11%), Holm p = 0,98.
+Không phép so nào đạt. 4 job máy cũ đã chạy được Kaggle chạy lại và cho kết quả trùng hệt (bản trùng không gộp).
