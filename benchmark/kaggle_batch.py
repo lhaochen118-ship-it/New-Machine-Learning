@@ -36,6 +36,8 @@ def _seed_split(name):
         return [[0], [1], [2]]
     if name == "r10-rs100":
         return [[0, 1, 2], [3, 4]]
+    if name.startswith("r11-rs100"):
+        return [[0], [1], [2]]
     return None  # whole chunk in one kernel
 
 
@@ -49,9 +51,11 @@ def units():
             k = name if _seed_split(name) is None else f"{name}-s{''.join(map(str, ss))}"
             U[k] = dict(chunk=name, env=env, algos=algos, datasets=ds, seeds=ss, out=out, skip=skip, limit=LIMIT_S)
     for name, (purpose, cmd, out, tot) in J.SPECIAL.items():
-        for ss in _seed_split(name) or [[0, 1, 2, 3, 4]]:
+        meta = J.SPECIAL_META[name]
+        for ss in _seed_split(name) or [meta["seeds"]]:
             k = f"{name}-s{''.join(map(str, ss))}"
-            U[k] = dict(chunk=name, special=True, datasets=J.EX20, seeds=ss, out=out, env={}, limit=LIMIT_S)
+            U[k] = dict(chunk=name, special=True, datasets=meta["datasets"], seeds=ss, out=out, env=meta["env"],
+                        limit=LIMIT_S)
     U["smoke"] = dict(chunk="smoke", env={"BENCH_CLF_MAIN": "roc_auc"}, algos=["Dummy", "HistGB"],
                       datasets=["electricity", J.R11[0]], seeds=[0], out=os.path.join(J.RES, "kaggle_smoke.jsonl"),
                       skip=[], limit=1800)  # checks a kernel end to end; never merged

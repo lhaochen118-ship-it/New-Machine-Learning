@@ -89,6 +89,15 @@ SPECIAL = {  # chunks that are not a plain benchmark.run
                    "0,1,2,3,4", "--out", os.path.join(RES, "round10", "d0a_catboost_rs100.jsonl")],
                   os.path.join(RES, "round10", "d0a_catboost_rs100.jsonl"), len(EX20) * 5),
 }
+# datasets, seeds and env of each special chunk (used by run_chunk and benchmark/kaggle_batch.py)
+SPECIAL_META = {"r10-rs100": dict(datasets=EX20, seeds=[0, 1, 2, 3, 4], env={})}
+# round 11 equal-budget check (docs/round10_11_reassessment.md): CatBoost with 100 random configs on the 38 sets
+for _i, _part in enumerate(_parts(R11, 4), 1):
+    _out = os.path.join(RES, "round11", f"rs100-{_i}.jsonl")
+    SPECIAL[f"r11-rs100-{_i}"] = ("vòng 11: CatBoost tìm ngẫu nhiên 100 cấu hình (so ngang ngân sách)",
+                                  [sys.executable, "experiments/round10_catboost_rs.py", "--datasets", ",".join(_part),
+                                   "--seeds", "0,1,2", "--out", _out], _out, len(_part) * 3)
+    SPECIAL_META[f"r11-rs100-{_i}"] = dict(datasets=_part, seeds=[0, 1, 2], env={"BENCH_CLF_MAIN": "roc_auc"})
 
 
 def _done(files, key_algo=True):
@@ -130,7 +139,7 @@ def run_chunk(name, jobs):
     else:
         if name not in SPECIAL:
             raise SystemExit(f"unknown chunk {name}; see `python -m benchmark.jobs list`")
-        env, cmd = {}, SPECIAL[name][1] + ["--jobs", str(jobs)]
+        env, cmd = SPECIAL_META[name]["env"], SPECIAL[name][1] + ["--jobs", str(jobs)]
     print("+", " ".join(f"{k}={v}" for k, v in env.items()), " ".join(cmd), flush=True)
     return subprocess.call(cmd, cwd=ROOT, env={**os.environ, **env})
 
