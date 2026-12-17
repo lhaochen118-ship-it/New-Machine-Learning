@@ -22,7 +22,8 @@ Không có job nào ở trạng thái lỗi.
 | `r10-gpboost` | 3/6 | dừng ở giới hạn 4 giờ của kế hoạch (cpu_act, elevators, wine_quality) |
 | `r10-ablation` | 180/180 | Kaggle (8,1 giờ) |
 
-Chưa chạy ở lượt này: `ref-r11-1` (81/330) và `ref-r11-2` (30/330), vẫn thuộc máy cũ.
+`ref-r11-1` (330/330) và `ref-r11-2` (330/330): máy cũ chạy 105 và 30 job, phần còn lại chạy trên Kaggle ngày 17/12
+(6 kernel, 0,1–0,4 giờ mỗi kernel). Không có bản ghi trùng giữa các file của vòng 11.
 
 ## Vòng 11 (`docs/round11_plan.md`; đầy đủ: `benchmark/results/round11/round11_eval_output.txt`)
 
@@ -37,8 +38,11 @@ So với CatBoost trên 38 bộ mới, chỉ số 1−AUC / 1−R², seed 0–2,
 - STACK_GP_C64 dao động rất mạnh: −95% (video_game_fps), −73% (visualizing_soil), nhưng +25% (video_transcoding),
   +18% (sat11). GRAFT_C64 ổn định hơn: tệ nhất +6,7% (santander_customer_satisfaction).
 - Cả hai chậm hơn CatBoost khoảng 100 lần (trung vị thời gian).
-- Phần "so với từng baseline" và "so với baseline tốt nhất mỗi bộ" mới chỉ có trên các bộ của `ref-r11-3/4`
-  (`ref-r11-1/2` chưa xong); cần chạy lại `round11_eval.py` khi đủ.
+- So với từng baseline (đủ 38 bộ, mô tả): GRAFT_C64 thắng LightGBM 28/38 (−5,70%), XGBoost 27/38 (−6,56%),
+  RandomForest 25/38, ExtraTrees 27/38; STACK_GP_C64 thắng LightGBM 30/38 (−8,57%), XGBoost 24/38 (−8,59%).
+- So với baseline tốt nhất của từng bộ: STACK_GP_C64 thắng 14/38 (trung bình +3,37%), GRAFT_C64 thắng 13/38
+  (+16,56%, kéo lên bởi visualizing_soil +413% so với ExtraTrees, nơi 1−R² của ExtraTrees rất nhỏ; musk +74% so với
+  SVM; SGEMM +46%, rossmann +40% so với ExtraTrees).
 
 ## Vòng 10 (`docs/round10_plan.md`; đầy đủ: `benchmark/results/round10/round10_eval_output.txt`)
 
@@ -70,7 +74,5 @@ So với CatBoost trên 38 bộ mới, chỉ số 1−AUC / 1−R², seed 0–2,
 
 ## Việc tiếp theo
 
-1. `ref-r11-1`, `ref-r11-2` (máy cũ, hoặc giao cho Kaggle: `python -m benchmark.kaggle_batch` hỗ trợ chia theo seed),
-   rồi chạy lại `round11_eval.py` và `benchmark.reference`.
-2. Xác nhận GRAFT_G3 (đã qua Wave 0 của hướng S) chưa có chunk trong `benchmark/jobs.py`.
-3. GRAFT_LAPLACE2: rà code, thêm một biến thể (luật 05:40), Wave 0 lại.
+1. Xác nhận GRAFT_G3 (đã qua Wave 0 của hướng S) chưa có chunk trong `benchmark/jobs.py`.
+2. GRAFT_LAPLACE2: rà code, thêm một biến thể (luật 05:40), Wave 0 lại.

@@ -24,15 +24,15 @@ STACK_GP_C64 vs GRAFT_C64: n=38 W/T/L 22/0/16 mean -4.34% median -0.29% CI [-11.
 [temporal] STACK_GP_C64 vs CatBoost: n=5 W/T/L 4/0/1 mean -2.24% median -0.70% CI [-4.77,-0.24] p<0.0625 max +0.18%
 [temporal] GRAFT_C64 vs CatBoost: n=5 W/T/L 4/0/1 mean -0.37% median -0.35% CI [-0.87,+0.11] p<0.1562 max +0.42%
 ========================= Against every baseline (descriptive) =========================
-STACK_GP_C64 vs LightGBM: n=18 W/T/L 15/0/3 mean -7.95% median -2.24% CI [-16.73,-1.72] p<0.0152 max +5.37%
-STACK_GP_C64 vs XGBoost: n=18 W/T/L 11/0/7 mean -8.75% median -2.76% CI [-18.72,-1.34] p<0.0982 max +4.67%
+STACK_GP_C64 vs LightGBM: n=38 W/T/L 30/0/8 mean -8.57% median -3.24% CI [-15.95,-2.69] p<0.0008 max +24.80%
+STACK_GP_C64 vs XGBoost: n=38 W/T/L 24/0/14 mean -8.59% median -2.34% CI [-16.26,-2.42] p<0.0239 max +13.28%
 STACK_GP_C64 vs RandomForest: n=38 W/T/L 26/0/12 mean -6.97% median -4.26% CI [-14.62,-0.29] p<0.0084 max +32.72%
-STACK_GP_C64 vs ExtraTrees: n=18 W/T/L 12/0/6 mean +2.09% median -1.36% CI [-2.18,+7.78] p<0.0907 max +39.99%
-GRAFT_C64 vs LightGBM: n=18 W/T/L 12/0/6 mean -1.41% median -1.59% CI [-5.43,+3.22] p<0.0216 max +28.29%
-GRAFT_C64 vs XGBoost: n=18 W/T/L 12/0/6 mean -3.63% median -2.04% CI [-7.17,-0.77] p<0.0269 max +5.09%
+STACK_GP_C64 vs ExtraTrees: n=38 W/T/L 25/0/13 mean -3.50% median -1.85% CI [-11.10,+3.21] p<0.0304 max +39.99%
+GRAFT_C64 vs LightGBM: n=38 W/T/L 28/0/10 mean -5.70% median -3.95% CI [-11.75,-0.63] p<0.0003 max +32.78%
+GRAFT_C64 vs XGBoost: n=38 W/T/L 27/0/11 mean -6.56% median -2.26% CI [-12.19,-2.18] p<0.0026 max +10.96%
 GRAFT_C64 vs RandomForest: n=38 W/T/L 25/0/13 mean -0.54% median -3.56% CI [-11.91,+14.79] p<0.0023 max +228.38%
-GRAFT_C64 vs ExtraTrees: n=18 W/T/L 13/0/5 mean +26.56% median -2.42% CI [-2.31,+77.68] p<0.0494 max +431.90%
-STACK_GP_C64 vs best baseline per dataset: n=38 mean +1.66% wins 18
-GRAFT_C64 vs best baseline per dataset: n=38 mean +14.79% wins 16
+GRAFT_C64 vs ExtraTrees: n=38 W/T/L 27/0/11 mean +7.32% median -2.42% CI [-9.50,+33.67] p<0.0035 max +431.90%
+STACK_GP_C64 vs best baseline per dataset: n=38 mean +3.37% wins 14
+GRAFT_C64 vs best baseline per dataset: n=38 mean +16.56% wins 13
 time GRAFT_C64 / CatBoost: median 96.6
 time STACK_GP_C64 / CatBoost: median 102.9
